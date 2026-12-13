@@ -15,6 +15,10 @@
     return !!(g && g.cat === 'rhythm') || /리듬|박자|레인|비트|BPM|엇박/.test(t);
   };
   const stop = () => { try { au.pause(); } catch (e) { /* 무시 */ } };
+  // 웹은 사용자가 화면을 누르거나 뗀 뒤에야 소리를 내 줘요. 막히면 다음 조작 때 다시 시도해요
+  let retry = null;
+  const tryAgain = () => { if (retry) { const f = retry; retry = null; f(); } };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, tryAgain, { capture: true, passive: true }));
   function attach(root) {
     if (root.dataset.bgm) return; root.dataset.bgm = '1';
     const own = (id) => !!(window.Shop && Shop.owned(id));
@@ -26,7 +30,7 @@
     const mk = (t) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.type = 'button'; b.textContent = t; head.insertBefore(b, head.querySelector('[data-mg="close"]')); return b; };
     const btn = mk(''), sw = pass ? mk('🔀') : null;
     const paint = () => { btn.textContent = on() ? '🎵 BGM 켬' : '🔇 BGM 끔'; if (sw) sw.title = TRACKS[ti].name; btn.title = TRACKS[ti].name; };
-    const play = () => { if (!on()) { stop(); return; } const u = new URL(TRACKS[ti].src, location.href).href; if (au.src !== u) au.src = u; au.play().catch(() => {}); };
+    const play = () => { if (!on()) { stop(); return; } const u = new URL(TRACKS[ti].src, location.href).href; if (au.src !== u) au.src = u; au.play().catch(() => { retry = play; }); };
     btn.addEventListener('click', () => { ls('moum.bgm', on() ? 'off' : 'on'); paint(); play(); });
     if (sw) sw.addEventListener('click', () => { ti = avail[(avail.indexOf(ti) + 1) % avail.length]; ls('moum.bgmTrack', String(ti)); paint(); if (!on()) ls('moum.bgm', 'on'); paint(); play(); });
     paint(); play();
@@ -48,11 +52,12 @@
   btn.type = 'button'; btn.className = 'menu-bgm'; btn.setAttribute('aria-label', '메뉴 음악 켜고 끄기');
   const paint = () => { btn.textContent = get() ? '🎵' : '🔇'; btn.title = get() ? '메뉴 음악 끄기' : '메뉴 음악 켜기'; };
   const inGame = () => document.body.classList.contains('mg-open') || !!document.querySelector('.mg');
-  const sync = () => { if (armed && get() && !inGame() && !document.hidden) au.play().catch(() => {}); else au.pause(); };
+  const sync = () => { if (armed && get() && !inGame() && !document.hidden) au.play().catch(() => { pend = true; }); else au.pause(); };
+  let pend = false;
   btn.addEventListener('click', () => { try { localStorage.setItem(KEY, get() ? 'off' : 'on'); } catch (e) { /* 무시 */ } armed = true; paint(); sync(); });
   // 브라우저는 첫 터치 뒤에야 소리를 허용해요
-  const arm = () => { armed = true; sync(); document.removeEventListener('pointerdown', arm, true); document.removeEventListener('keydown', arm, true); };
-  document.addEventListener('pointerdown', arm, true); document.addEventListener('keydown', arm, true);
+  const arm = () => { armed = true; if (pend || au.paused) { pend = false; sync(); } };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, arm, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', sync);
   new MutationObserver(sync).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
   paint(); document.body.append(btn);

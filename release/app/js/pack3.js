@@ -138,8 +138,4 @@ P('synonymkr', '비슷한말', '낱말과 뜻이 비슷한 말 고르기. 30초'
       K.setCur({ root, stop() { running = false; clearInterval(iv); document.removeEventListener('keydown', kd); }, pause() { if (running) { running = false; clearInterval(iv); setEnabled(false); out.textContent = '멈췄어요'; go.textContent = '처음부터'; go.hidden = false; } } });
     }, (b) => `최고 ${b.score}개`, { m: true, pc: true });
 
-  /* ---------------- 초 감각 6 ---------------- */
-  const SF = (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`;
-  [['secfour', 4, 1.0], ['secfive', 5, 0.9], ['secsix', 6, 0.85], ['seceight', 8, 0.75], ['sectwelve', 12, 0.6], ['sectwenty', 20, 0.4]]
-    .forEach(([id, n, f]) => add(id, 'sense', `${n}초 감각`, `시계가 사라진 뒤 정확히 ${n}초에 멈추기. 3판`, `${n}초를 머릿속으로 일정하게 세 보세요.`, [700, 850, 950], seconds(`${n}초 감각`, n, f), SF));
 })();

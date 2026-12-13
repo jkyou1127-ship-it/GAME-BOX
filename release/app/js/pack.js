@@ -22,10 +22,11 @@
     const bar = document.createElement('div'); bar.className = 'seg diff'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '난이도');
     const paint = () => { bar.innerHTML = DIFFS.map((d, i) => `<button type="button" data-lv="${i}" class="${i === lv ? 'on' : ''}">${d}</button>`).join(''); };
     paint();
-    bar.addEventListener('click', (ev) => { const b = ev.target.closest('[data-lv]'); if (!b || bar.dataset.lock) return; lv = Number(b.dataset.lv); try { localStorage.setItem(`moum.diff.${id}`, String(lv)); } catch (e) { /* 무시 */ } paint(); const bs = root.querySelector('.mg-best'); if (bs) bs.textContent = bestText(id + SUF[lv]); });
-    const row = root.querySelector('[data-mg="go"]').closest('.row'); row.parentNode.insertBefore(bar, row);
+    bar.addEventListener('click', (ev) => { const b = ev.target.closest('[data-lv]'); if (!b || bar.dataset.lock) return; lv = Number(b.dataset.lv); try { localStorage.setItem(`moum.diff.${id}`, String(lv)); } catch (e) { /* 무시 */ } paint(); const bs = root.querySelector('.mg-best'); if (bs) bs.textContent = bestText(id + SUF[lv]); if (api.onLevel) api.onLevel(); });
+    const anchor = root.querySelector('[data-mg="go"]'); const row = anchor ? anchor.closest('.row') : root.querySelector('.mg-opts'); row.parentNode.insertBefore(bar, row);
     const bs = root.querySelector('.mg-best'); if (bs) bs.textContent = bestText(id + SUF[lv]);
-    return { get lv() { return lv; }, get rid() { return id + SUF[lv]; }, lock(on) { if (on) bar.dataset.lock = '1'; else delete bar.dataset.lock; bar.classList.toggle('locked', !!on); } };
+    const api = { get lv() { return lv; }, get rid() { return id + SUF[lv]; }, lock(on) { if (on) bar.dataset.lock = '1'; else delete bar.dataset.lock; bar.classList.toggle('locked', !!on); } };
+    return api;
   };
   const LIST = []; const REF = {};
   /** cat: brain 두뇌 · memory 기억 · type 타자 · reflex 순발력 · sense 감각. ref = 모드 목표 [쉬움, 보통, 어려움] */
@@ -325,37 +326,36 @@
   /* =========================================================
    * 초 감각: 1초 · 3초 · 10초 — 시계가 사라진 뒤 정확한 시각에 멈추기. 3판
    * ========================================================= */
-  function seconds(title, T, factor) {
+  function seconds(title, Ts, factors) {
     return function game() {
-      const id = LIST.find((g) => g.name === title).id; const R = 3;
+      const id = LIST.find((g) => g.name === title).id; const R = 3; let T = Ts[1]; let factor = factors[1];
       const root = shell(title, frame(`
-        <p class="mg-help">시작하면 숫자가 잠깐 올라가다 사라져요. 속으로 세다가 정확히 <b>${T}초</b>가 되는 순간 <b>멈추기</b>(스페이스)를 누르세요. ${R}판</p>
+        <p class="mg-help">시작하면 숫자가 잠깐 올라가다 사라져요. 속으로 세다가 정확히 <b data-v="tt">${T}</b>초가 되는 순간 <b>멈추기</b>(스페이스)를 누르세요. 난이도: 쉬움 ${Ts[0]}초 · 보통 ${Ts[1]}초 · 어려움 ${Ts[2]}초. ${R}판</p>
         <div class="mg-letter" data-v="clock">0.00</div>
         <div class="mg-laps" data-v="laps"></div>
         <div class="row mg-opts"><button class="btn primary" data-mg="go">시작</button><button class="btn" data-mg="stop" disabled>멈추기</button></div>`, id));
       const clock = $(root, '[data-v="clock"]'); const go = $(root, '[data-mg="go"]'); const stopb = $(root, '[data-mg="stop"]'); const out = $(root, '.mg-out'); const laps = $(root, '[data-v="laps"]');
+      const df = diffUI(root, id); const tt = $(root, '[data-v="tt"]');
       let errs = []; let t0 = 0; let raf = 0; let mode = 'idle';
       const tickShow = () => { if (mode !== 'run') return; const t = (performance.now() - t0) / 1000; clock.textContent = t < Math.min(1, T / 3) ? t.toFixed(2) : '？'; raf = requestAnimationFrame(tickShow); };
-      function begin() { mode = 'run'; go.hidden = true; stopb.disabled = false; clock.textContent = '0.00'; t0 = performance.now(); tickShow(); }
+      function begin() { if (errs.length === 0) { T = Ts[df.lv]; factor = factors[df.lv]; tt.textContent = T; df.lock(true); } mode = 'run'; go.hidden = true; stopb.disabled = false; clock.textContent = '0.00'; t0 = performance.now(); tickShow(); }
       function hit() {
         if (mode !== 'run') return; const t = (performance.now() - t0) / 1000; mode = 'idle'; cancelAnimationFrame(raf); stopb.disabled = true;
         const e = Math.round(Math.abs(t - T) * 1000); errs.push(e); clock.textContent = `${t.toFixed(2)}초`;
         laps.innerHTML = errs.map((x, i) => `<span>${i + 1}판 오차 <b>${x}ms</b></span>`).join('');
         if (errs.length >= R) {
           const avg = Math.round(errs.reduce((a, b) => a + b, 0) / R); const score = Math.max(1, Math.round(1000 - avg * factor));
-          out.innerHTML = `평균 오차 ${avg}ms → <b>${score}점</b>${best(record(root, id, score, { avgErr: avg }))}`; go.textContent = '다시 하기'; errs = []; go.hidden = false;
+          out.innerHTML = `평균 오차 ${avg}ms → <b>${score}점</b>${best(record(root, df.rid, score, { avgErr: avg }))}`; df.lock(false); go.textContent = '다시 하기'; errs = []; go.hidden = false;
         } else { go.textContent = '다음 판'; go.hidden = false; }
       }
       go.addEventListener('click', () => { if (errs.length === 0) { out.textContent = ''; laps.textContent = ''; } begin(); });
       stopb.addEventListener('pointerdown', (ev) => { ev.preventDefault(); hit(); });
       const kd = (ev) => { if (ev.code === 'Space' && !ev.repeat) { ev.preventDefault(); if (mode === 'run') hit(); } };
       document.addEventListener('keydown', kd);
-      K.setCur({ root, stop() { cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); }, pause() { if (mode === 'run') { cancelAnimationFrame(raf); mode = 'idle'; clock.textContent = '멈췄어요'; errs = []; go.textContent = '처음부터'; go.hidden = false; stopb.disabled = true; } } });
+      K.setCur({ root, stop() { cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); }, pause() { if (mode === 'run') { cancelAnimationFrame(raf); mode = 'idle'; clock.textContent = '멈췄어요'; errs = []; go.textContent = '처음부터'; go.hidden = false; stopb.disabled = true; df.lock(false); } } });
     };
   }
-  add('secone', 'sense', '1초 감각', '시계가 사라진 뒤 정확히 1초에 멈추기. 3판', '짧은 1초가 오히려 어려워요. 속으로 "하나"를 말해 보세요.', [700, 850, 950], seconds('1초 감각', 1, 1.5), (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`);
-  add('secthree', 'sense', '3초 감각', '시계가 사라진 뒤 정확히 3초에 멈추기. 3판', '"하나, 둘, 셋"처럼 일정한 속도로 세세요.', [700, 850, 950], seconds('3초 감각', 3, 1), (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`);
-  add('secten', 'sense', '10초 감각', '시계가 사라진 뒤 정확히 10초에 멈추기. 3판', '5초에 한 번 속으로 확인하고, 나머지 5초를 이어 세세요.', [700, 850, 950], seconds('10초 감각', 10, 0.6), (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`);
+  add('seconds', 'sense', '초 감각', '시계가 사라진 뒤 정확한 시각에 멈추기. 난이도: 쉬움 3초 · 보통 10초 · 어려움 30초. 3판', '짧은 시간은 "하나, 둘, 셋"을 일정하게, 긴 시간은 5초씩 덩어리로 나눠 세세요.', [700, 850, 950], seconds('초 감각', [3, 10, 30], [1.2, 0.7, 0.35]), (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`, { diff: true });
 
   /* =========================================================
    * 반응: 소리 · 초록만 · 화살표 — 5번 평균(ms), 낮을수록 좋아요

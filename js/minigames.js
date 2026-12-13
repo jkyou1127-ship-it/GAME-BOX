@@ -217,17 +217,26 @@ const MiniGames = (() => {
   let ac = null;
   function audio() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e2) { ac = null; } } }
-    if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) { /* 무시 */ } }
+    if (ac && ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* 무시 */ } }
     return ac;
   }
+  // 소리 잠금 풀기: 웹(특히 모바일 · 사파리)은 '손가락을 뗄 때(click · touchend · pointerup)'를 사용자 조작으로 쳐서,
+  // 누르는 순간(pointerdown)만으로는 소리가 안 켜지는 경우가 있어요. 그래서 떼는 순간에도 켜고, 무음 소리를 한 번 틀어 확실히 열어요.
+  let unlocked = false;
+  function unlock() {
+    const a = audio(); if (!a) return;
+    if (a.state === 'running') { if (!unlocked) { unlocked = true; try { const b = a.createBuffer(1, 1, 22050); const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch (e) { /* 무시 */ } } return; }
+    try { const b = a.createBuffer(1, 1, 22050); const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch (e) { /* 무시 */ }
+  }
+  ['pointerup', 'touchend', 'click', 'keyup'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   // 첫 터치 · 키 입력 때 미리 켜 둔다 (게임 안에서 처음 켜면 소리가 늦거나 한꺼번에 밀려 나와요)
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => audio(), { capture: true, passive: true }));
   /** sec 초 뒤에 딸깍 (high: 높은 소리, low: 낮은 소리) */
-  function click(sec, tone = 'mid') {
+  function click(sec, tone = 'mid', tries = 0) {
     const a = audio();
     if (!a) return;
     // 아직 소리 엔진이 켜지는 중이면 시계가 멈춰 있어서 소리가 밀린다 → 실제 시간으로 기다렸다 낸다
-    if (a.state !== 'running') { setTimeout(() => click(0, tone), Math.max(0, sec * 1000)); return; }
+    if (a.state !== 'running') { if (tries < 30) setTimeout(() => click(0, tone, tries + 1), tries ? 30 : Math.max(0, sec * 1000)); return; }
     const t = a.currentTime + sec;
     const o = a.createOscillator(); const g = a.createGain();
     o.frequency.value = { high: 1760, mid: 1175, low: 660 }[tone];
@@ -638,10 +647,10 @@ const MiniGames = (() => {
   /* =========================================================
    * 9. 음높이 비교: 두 소리 중 어느 쪽이 높은지. 맞히면 차이가 점점 줄어든다. 목숨 3개
    * ========================================================= */
-  function tone(sec, freq, dur = 0.45) {
+  function tone(sec, freq, dur = 0.45, tries = 0) {
     const a = audio();
     if (!a) return;
-    if (a.state !== 'running') { setTimeout(() => tone(0, freq, dur), Math.max(0, sec * 1000)); return; }
+    if (a.state !== 'running') { if (tries < 30) setTimeout(() => tone(0, freq, dur, tries + 1), tries ? 30 : Math.max(0, sec * 1000)); return; }
     const t = a.currentTime + sec;
     const o = a.createOscillator(); const g = a.createGain();
     o.type = 'triangle'; o.frequency.value = freq;

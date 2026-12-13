@@ -104,9 +104,6 @@
 
   /* ---------------- 초 감각 3 ---------------- */
   const SF = (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`;
-  add('sectwo', 'sense', '2초 감각', '시계가 사라진 뒤 정확히 2초에 멈추기. 3판', '"하나, 둘"을 같은 간격으로 세세요.', [700, 850, 950], seconds('2초 감각', 2, 1.2), SF);
-  add('secseven', 'sense', '7초 감각', '시계가 사라진 뒤 정확히 7초에 멈추기. 3판', '3초 + 4초로 나눠서 느껴 보세요.', [700, 850, 950], seconds('7초 감각', 7, 0.8), SF);
-  add('secfifteen', 'sense', '15초 감각', '시계가 사라진 뒤 정확히 15초에 멈추기. 3판', '5초씩 세 덩어리로 나눠 세세요.', [700, 850, 950], seconds('15초 감각', 15, 0.5), SF);
 
   ['revsch', 'oddsch', 'alphsch', 'minisch', 'hansch'].forEach((id) => window.PACK_LOW.push(id));
 })();
