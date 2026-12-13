@@ -8,7 +8,7 @@
   const txt = (c, s, x, y, col = '#9aa', size = 14) => { c.fillStyle = col; c.font = `${size}px sans-serif`; c.textAlign = 'center'; c.fillText(s, x, y); c.textAlign = 'left'; };
   const apple = (c, x, y, r, col = '#e33') => { circ(c, x, y, r, col); c.fillStyle = '#4a3'; c.fillRect(x - 1, y - r - 5, 3, 8); circ(c, x + r * 0.35, y - r - 3, r * 0.22, '#4a3'); };
   const tone = (f, d = 0.15, delay = 0) => { try { K.tone(delay, f, d); } catch (e) { /* 무시 */ } };
-  const REG = S.newPack('apple', '사과팩', '사과팩! 받으면 2000코인 선물. 껍질 깎기 · 반으로 자르기 · 익은 사과 따기 처럼 사과로 즐기는, 규칙이 모두 다른 게임이에요. 계속 늘어나요.', 2000);
+  const REG = S.newPack('apple', '사과팩', '사과팩! 사면 2000코인이 바로 들어와요. 껍질 깎기 · 반으로 자르기 · 익은 사과 따기 처럼 사과로 즐기는, 규칙이 모두 다른 게임이에요. 계속 늘어나요.', 2000, 500);
 
   window.APPLE = { REG, apple, txt, circ, cl, d2, tone };
 

@@ -50,7 +50,7 @@
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); installEvt = ev; if (state.view === 'settings') render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; toast('웹앱을 설치했어요'); render(); });
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['modes', '모드'], ['shop', '상점'], ['wiki', '위키'], ['community', '랭킹'], ['changelog', '업데이트 로그'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['shop', '상점'], ['wiki', '위키'], ['changelog', '업데이트 로그'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   /* 게임 고르기: 검색 · 분류/기기 필터 · 즐겨찾기(★) · 정렬. 칸을 눌러 시작, 별을 눌러 즐겨찾기 */
@@ -259,7 +259,7 @@
     return { t: g.name, k: `${g.name} ${tag} ${g.desc}`, g, b: `<p>${esc(g.desc)}</p><p class="small">💡 ${esc(g.tip || TIPS[g.id] || '')}</p><p class="muted small">${(() => { const d = devOf(g); return g.x === 'm' ? 'PC 전용 (모바일에서는 안 돼요)' : g.x === 'pc' ? '모바일 전용 (PC에서는 안 돼요)' : d.m && d.pc ? 'CROSS: 모바일 · PC 모두 원활' : d.m ? '모바일(터치) 권장' : 'PC(키보드 · 마우스) 권장'; })()}</p><p class="small muted">모드 목표: ${Modes.TIER.map((t, i) => `${t} ${Modes.goalText(g.id, i)}`).join(' · ')}</p><button class="btn sm" data-act="mg-open" data-game="${g.id}">이 게임 하기</button>`, pre: catTag(g) }; });
   const FAQ = [
     { t: '기록은 어디에 저장돼요?', k: '기록 저장 로그인 동기화', b: '기본은 이 기기에 저장돼요. 설정에서 이메일로 로그인하면 계정에 올라가서 다른 기기에서도 이어져요. 백업 파일은 없고 계정끼리만 옮겨요.' },
-    { t: '로그인 없이도 할 수 있나요?', k: '로그인 게스트', b: '네, 모든 게임을 로그인 없이 할 수 있어요. 랭킹 등록만 이메일 로그인이 필요해요 (게스트는 안 돼요).' },
+    { t: '로그인 없이도 할 수 있나요?', k: '로그인 게스트', b: '네, 모든 게임을 로그인 없이 할 수 있어요.' },
     { t: '기록이 사라졌어요', k: '기록 삭제 초기화', b: '브라우저 데이터를 지우면 이 기기 기록도 지워져요. 로그인해 두면 복구돼요. 키 누르기는 규칙이 바뀌어 베타 중 한 번 초기화했어요.' },
     { t: '업데이트는 어떻게 하나요?', k: '업데이트 새 버전', b: '웹은 새 버전이 나오면 알림 띠가 떠요. 누르면 새로고침돼요. 앱(APK)과 PC(EXE)는 설정에서 업데이트를 확인해요.' },
     { t: 'M · PC · CROSS 표시는 뭐예요?', k: '모바일 pc cross 기기', b: 'M은 모바일 권장, PC는 PC 권장, CROSS는 둘 다 원활해요. 빨간 취소선 글자는 그 기기에서 하기 어렵다는 뜻이에요.' },
@@ -285,28 +285,6 @@
   }
 
   /* ---------- 업데이트 로그: 타임라인. 최신 5개는 펼쳐 두고 나머지는 접어 둔다 ---------- */
-  /* ---------- 랭킹 ---------- */
-  const cm = { game: 'react', rows: null, err: '', busy: false, nickLoaded: false };
-  async function cmLoad() {
-    cm.err = ''; cm.busy = true; if (state.view === 'community') render();
-    try { cm.rows = await Community.ranking(cm.game); } catch (e) { cm.err = e.message; }
-    cm.busy = false; if (state.view === 'community') render();
-  }
-  function viewCommunity() {
-    if (!cm.nickLoaded) { cm.nickLoaded = true; Community.loadNick().then(() => state.view === 'community' && render()); }
-    if (cm.rows === null && !cm.busy) setTimeout(cmLoad, 0);
-    const can = Community.can(), nick = Community.nick;
-    const me = !can ? `<p class="muted small">읽기는 누구나 돼요. 랭킹에 올리려면 설정에서 <b>이메일로 로그인</b>하세요 (게스트는 안 돼요).</p>`
-      : `<form class="row" data-act-form="nick" autocomplete="off"><input type="text" id="nickIn" name="gb-nickname" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" maxlength="12" placeholder="닉네임 (2~12자)" value="${esc(nick)}" style="max-width:200px"><button class="btn" type="submit">${nick ? '닉네임 바꾸기' : '닉네임 정하기'}</button></form>`;
-      const opts = MG_LIST.map((g) => `<option value="${g.id}" ${g.id === cm.game ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
-      const low = !!MG_LOWER_IS_BETTER[cm.game]; const g = MG_LIST.find((x) => x.id === cm.game);
-      const fmt = (r) => MiniGames.fmt(cm.game, r);
-      const rows = (cm.rows || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nick)}</td><td>${esc(fmt(r))}</td></tr>`).join('');
-    const body = `<div class="row"><select id="cmGame">${opts}</select><button class="btn" data-act="cm-submit"${can && nick ? '' : ' disabled'}>전체 기록 올리기</button><button class="btn ghost" data-act="cm-reload">새로고침</button></div>
-        <p class="muted small">${esc(g ? g.name : '')} · ${low ? '낮을수록' : '높을수록'} 좋아요 · 상위 20명. 기록은 기기에서 올리는 값이라 친목용이에요.</p>
-        <div class="table-wrap"><table class="rank"><tbody>${rows || `<tr><td class="muted">${cm.busy ? '불러오는 중…' : '아직 기록이 없어요'}</td></tr>`}</tbody></table></div>`;
-    return `<div class="view-head"><h1>랭킹</h1></div><section class="panel">${me}<p class="acc-msg small" id="cmMsg">${esc(cm.err)}</p><div style="margin-top:12px">${body}</div></section>`;
-  }
 
   function viewChangelog() {
     const plats = Updater.PLATFORM.NAMES;
@@ -453,12 +431,11 @@
           <li><b>이메일 · 이메일 링크 로그인</b>: 이메일 주소, 계정 식별자(UID). 비밀번호는 Google Firebase Authentication이 암호화해서 관리하며 운영자는 볼 수 없어요.</li>
           <li><b>게스트(익명) 로그인</b>: 이메일 없이 임의로 만들어지는 계정 식별자(UID)만 사용해요.</li>
           <li><b>기록 동기화</b>(로그인한 경우): 게임별 최고 기록(점수 등), 기록을 올린 기기 종류(웹 · Android 앱 · PC 앱), 마지막 저장 시각.</li>
-          <li><b>랭킹</b>(이메일 로그인 후 이용 시): 닉네임, 랭킹에 올린 최고 기록. 이 정보는 <b>다른 이용자에게 공개</b>돼요. 계정을 삭제하면 닉네임과 랭킹 기록도 함께 지워져요.</li>
           <li><b>자동으로 처리되는 정보</b>: 로그인 · 서버 이용 중 Google Firebase가 서비스 제공을 위해 접속 기록(IP 주소 등)을 처리할 수 있어요.</li>
         </ul>
 
         <h3>2. 이용 목적</h3>
-        <ul><li>로그인 · 본인 확인</li><li>같은 계정으로 로그인한 여러 기기에서 최고 기록 동기화</li><li>랭킹(닉네임 · 최고 기록) 운영</li><li>비밀번호 재설정 · 로그인 링크 메일 발송</li></ul>
+        <ul><li>로그인 · 본인 확인</li><li>같은 계정으로 로그인한 여러 기기에서 최고 기록 동기화</li><li>비밀번호 재설정 · 로그인 링크 메일 발송</li></ul>
         <p>광고 · 분석(통계) 도구는 쓰지 않으며, 정보를 마케팅에 이용하지 않아요.</p>
 
         <h3>3. 보유 · 이용 기간</h3>
@@ -494,7 +471,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, modes: viewModeHome, shop: viewShop, wiki: viewWiki, community: viewCommunity, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModeHome, shop: viewShop, wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}${k === 'shop' && window.Shop ? ` <span class="coin-chip">🪙${Shop.coins}</span>` : ''}</button>`).join('');
     { const on = $('#tabs .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -519,13 +496,6 @@
     keep.forEach((k) => { const e = document.getElementById(k.id); if (!e) return; e.value = k.v; if (k.f) { e.focus(); try { e.setSelectionRange(k.p, k.p); } catch (x) { /* 무시 */ } } });
   }
 
-  const nickAsked = new Set();
-  // 로그인하면 이름 입력창을 띄우지 않고, 저장된 닉네임만 불러온다 (닉네임은 랭킹 탭에서 정해요)
-  function askNick() {
-    if (!Community.can() || nickAsked.has(Account.user.uid)) return;
-    nickAsked.add(Account.user.uid);
-    Community.loadNick().then(() => { if (state.view === 'community') render(); });
-  }
   const go = (v) => { state.view = v; render(); window.scrollTo(0, 0); };
 
   let toastT = 0;
@@ -548,8 +518,6 @@
 
   /* ---------- 이벤트 ---------- */
   const ACTS = {
-    'cm-reload': () => cmLoad(),
-    'cm-submit': async () => { try { const ids = MG_LIST.map((g) => g.id).filter((id) => Store.data.minigames[id]); toast(`${await Community.submit(ids)}개 기록을 올렸어요`); cmLoad(); } catch (e) { cm.err = e.message; render(); } },
     pwa: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* 무시 */ } installEvt = null; render(); },
     'theme-skin': (el) => { Theme.set({ skin: el.dataset.skin }); render(); },
     'theme-mode': (el) => { Theme.set({ mode: el.dataset.mode }); render(); },
@@ -667,7 +635,6 @@
     resT = setTimeout(() => {
       if (!document.body.classList.contains('mg-open')) return;
       const isNew = !prev || (MG_LOWER_IS_BETTER[rid] ? score < prev.score : score > prev.score);
-      if (isNew && Community.can() && Community.nick) Community.submit([rid]).then(() => { if (state.view === 'community') cmLoad(); }).catch(() => {}); // 새 최고 기록은 랭킹에 자동으로 올라간다
       const last = Modes.last, arc = Modes.arc, sv = Modes.surv;
       $('#resT').textContent = g.name + dl;
       $('#resScore').textContent = MiniGames.fmt(rid, rec);
@@ -733,7 +700,6 @@
   // 처음 켰을 때만 자동으로 보여 준다 (이메일 로그인 링크로 들어온 경우는 건너뜀)
   try { if (localStorage.getItem('moum.tour') !== '1' && !Account.isLink(location.href)) setTimeout(() => tourShow(0), 700); } catch (e) { /* 무시 */ }
   document.addEventListener('submit', (ev) => {
-    if (ev.target.dataset.actForm === 'nick') { ev.preventDefault(); Community.setNick($('#nickIn').value).then(() => { cm.err = ''; toast('닉네임을 저장했어요'); render(); }).catch((e) => { cm.err = e.message; render(); }); return; }
     if (ev.target.dataset.actForm === 'signin') { ev.preventDefault(); account('signIn'); } });
   document.addEventListener('click', (ev) => {
     const nav = ev.target.closest('[data-nav]');
@@ -749,7 +715,6 @@
   });
   document.addEventListener('change', (ev) => {
     if (ev.target.id === 'gameSort') { state.sort = ev.target.value; render(); }
-    if (ev.target.id === 'cmGame') { cm.game = ev.target.value; cm.rows = null; cmLoad(); }
     if (ev.target.id === 'themeCustom') { const cur = Theme.current; Theme.set(cur.skin ? { skinAccent: 'custom', custom: ev.target.value } : { accent: 'custom', custom: ev.target.value }); render(); }
     if (ev.target.id === 'autoUpd') Updater.auto = ev.target.checked;
     if (ev.target.id === 'themeFile' && ev.target.files[0]) {
@@ -771,7 +736,7 @@
   const accStatText = () => { const t = { off: '로그아웃 상태', connecting: '연결하는 중…', idle: '동기화됨', syncing: '동기화됨', offline: Account.error || '오프라인', error: Account.error || '오류' }[Account.status] || ''; const w = Account.lastAt && Account.status !== 'offline' && Account.status !== 'error' ? ` (${new Date(Account.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})` : ''; return `· ${t}${w}`; };
   Account.onChange(() => {
     const key = `${!!Account.user}|${Account.anon}|${Account.email}`;
-    if (key !== accKey) { accKey = key; cm.nickLoaded = false; cm.err = ''; askNick(); const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if ((state.view === 'settings' || state.view === 'community') && !typing) render(); return; }
+    if (key !== accKey) { accKey = key; const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if (state.view === 'settings' && !typing) render(); return; }
     const el = $('#accStat'); if (el) { const t = accStatText(); if (el.textContent !== t) el.textContent = t; }
   });
   Account.onApplied = () => { if (state.view === 'games' && !document.body.classList.contains('mg-open')) render(); toast('다른 기기의 기록을 받았어요'); };

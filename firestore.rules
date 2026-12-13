@@ -8,7 +8,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['minigames', 'rev', 'device', 'app', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['minigames', 'rev', 'device', 'app', 'updatedAt', 'shop'])
         && request.resource.data.minigames is map
         && request.resource.data.minigames.size() <= 1500
         && request.resource.data.updatedAt == request.time;

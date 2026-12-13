@@ -20,7 +20,7 @@
         <div class="row mg-opts"><button class="btn primary" data-mg="go">시작</button></div>`, id));
       const cv = $(root, 'canvas'); const c = cv.getContext('2d'); const go = $(root, '[data-mg="go"]'); const out = $(root, '.mg-out'); const nEl = $(root, '[data-v="n"]');
       let g = null; let raf = 0; let last = 0; let run = false;
-      const pos = (ev) => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cw / r.width, y: (ev.clientY - r.top) * ch / r.height }; };
+      const pos = (ev) => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cw / r.width, y: (ev.clientY - r.top) * ch / r.height, id: ev.pointerId }; };
       const api = {
         W: cw, H: ch, c, score: 0,
         set(s) { api.score = s; nEl.textContent = String(Math.round(s)); },
@@ -210,7 +210,7 @@
   const ids = defs.map((d) => d[0]);
   window.STAGE = { reg(list) { reg(list); list.forEach((d) => ids.push(d[0])); }, W, H,
     /** 새 무료 팩 만들기. 돌려받은 함수로 게임을 넣어요. gift 는 처음 받을 때 한 번 주는 코인 */
-    newPack(id, name, desc, gift) { const my = []; (window.SHOP_PACKS = window.SHOP_PACKS || []).push({ id, name, price: 0, free: true, gift, desc, games: my, store: true }); return (list) => { reg(list, id, name); list.forEach((d) => my.push(d[0])); }; } };
+    newPack(id, name, desc, gift, price = 0) { const my = []; (window.SHOP_PACKS = window.SHOP_PACKS || []).push({ id, name, price, free: price === 0, gift, desc, games: my, store: true }); return (list) => { reg(list, id, name); list.forEach((d) => my.push(d[0])); }; } };
   // 상점에 올려요: 무료 팩은 가격 0 · 자동으로 가진 상태 (free)
   window.SHOP_PACKS = (window.SHOP_PACKS || []).concat([{ id: PACK, name: SERIES, price: 0, free: true, desc: '무료 팩! 규칙이 모두 다른 오락실 게임 모음이에요. 같은 게임을 난이도만 바꿔 늘리지 않아요. 계속 늘어나요.', games: ids, store: true }]);
 })();

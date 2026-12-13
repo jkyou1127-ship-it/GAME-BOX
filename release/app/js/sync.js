@@ -153,7 +153,10 @@ const Account = (() => {
         if (A.onApplied) A.onApplied();
       }
       // 합친 결과가 서버와 다르면(이 기기에 더 좋은 기록이 있으면) 올린다
-      if (JSON.stringify(merged) !== JSON.stringify(remote)) schedulePush(0); else { A.lastAt = Date.now(); set('idle'); }
+      let shopChanged = false;
+      if (snap.exists() && window.Shop && snap.data().shop) { try { shopChanged = Shop.merge(snap.data().shop); } catch (e) { /* 무시 */ } }
+      if (shopChanged || (window.Shop && JSON.stringify(Shop.snapshot()) !== JSON.stringify((snap.exists() && snap.data().shop) || null))) schedulePush(0);
+      else if (JSON.stringify(merged) !== JSON.stringify(remote)) schedulePush(0); else { A.lastAt = Date.now(); set('idle'); }
     }, (e) => {
       set(e && e.code === 'permission-denied' ? 'error' : 'offline',
         e && e.code === 'permission-denied' ? '서버가 기록 저장을 허용하지 않아요 (Firestore 규칙을 확인해 주세요)' : '인터넷이 연결되면 다시 동기화해요');
@@ -166,7 +169,9 @@ const Account = (() => {
     if (!user) return;
     set('syncing');
     try {
-      await fb.setDoc(ref(), { minigames: cleanMinigames(Store.data.minigames), rev: Date.now(), device: deviceLabel(), app: 'game-box', updatedAt: fb.serverTimestamp() });
+      const doc = { minigames: cleanMinigames(Store.data.minigames), rev: Date.now(), device: deviceLabel(), app: 'game-box', updatedAt: fb.serverTimestamp() };
+      try { await fb.setDoc(ref(), window.Shop ? { ...doc, shop: Shop.snapshot() } : doc); }
+      catch (e) { if (e && e.code === 'permission-denied' && window.Shop) await fb.setDoc(ref(), doc); else throw e; } // 규칙에 shop 이 아직 없으면 기록만 올려요
       A.lastAt = Date.now(); set('idle');
     } catch (e) {
       set(e && e.code === 'permission-denied' ? 'error' : 'offline', e && e.code === 'permission-denied' ? '서버가 기록 저장을 허용하지 않아요 (Firestore 규칙을 확인해 주세요)' : '인터넷이 연결되면 다시 올려요');
@@ -175,6 +180,7 @@ const Account = (() => {
   }
 
   Store.onSave(() => schedulePush());
+  setTimeout(() => { if (window.Shop) Shop.onChange(() => schedulePush()); }, 0);
   window.addEventListener('online', () => { if (user && (A.status === 'offline')) schedulePush(0); });
   return A;
 })();

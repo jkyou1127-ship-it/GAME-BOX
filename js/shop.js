@@ -1,5 +1,5 @@
 /* GAME BOX 상점: 게임을 하며 모은 코인으로 추가팩(게임 묶음)을 산다.
- * 코인과 구매 내역은 이 기기에만 저장한다 (계정에는 올라가지 않아요).
+ * 코인과 구매 내역은 이 기기에 저장하고, 로그인하면 계정과 동기화한다.
  * 추가팩 목록은 js/packshop.js 가 window.SHOP_PACKS 로 내놓는다.
  */
 const Shop = (() => {
@@ -14,13 +14,27 @@ const Shop = (() => {
   { const back = st.owned.filter((id) => GONE[id]); if (back.length) { for (const id of back) { st.coins += GONE[id]; st.log.unshift({ n: GONE[id], why: '없어진 팩 환불', at: Date.now() }); } st.owned = st.owned.filter((id) => !GONE[id]); st.log = st.log.slice(0, 20); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } } }
   const MULT = 5; // 코인 얻는 양 ×5
   const fns = new Set();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } fns.forEach((f) => f()); };
+  let quiet = false;
+  const save = () => { if (!quiet) st.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } fns.forEach((f) => f()); };
   const S = {
     get coins() { return st.coins; },
     get total() { return st.total; },
     MULT,
     get log() { return st.log; },
     onChange(fn) { fns.add(fn); },
+    /** 계정 동기화용: 코인 · 구매 내역 */
+    snapshot() { return { coins: st.coins, total: st.total, owned: st.owned.slice(), got: (st.got || []).slice(), gift: !!st.gift, log: st.log.slice(0, 20), at: st.at || 0 }; },
+    /** 서버 값과 합쳐요: 산 팩은 합집합, 코인은 더 나중에 바뀐 쪽. 바뀌었으면 true */
+    merge(r) {
+      if (!r || typeof r !== 'object') return false;
+      const before = JSON.stringify(S.snapshot());
+      const u = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].filter((x) => typeof x === 'string'))];
+      const newer = Number(r.at) > (st.at || 0);
+      st.owned = u(st.owned, r.owned); st.got = u(st.got, r.got); st.gift = st.gift || !!r.gift;
+      if (newer && Number.isFinite(r.coins) && Number.isFinite(r.total)) { st.coins = Math.max(0, Math.floor(r.coins)); st.total = Math.max(0, Math.floor(r.total)); if (Array.isArray(r.log)) st.log = r.log.slice(0, 20); st.at = r.at; }
+      if (JSON.stringify(S.snapshot()) === before) return false;
+      quiet = true; save(); quiet = false; fns.forEach((f) => f()); return true;
+    },
     /** 코인 얻기 */
     add(n, why = '') {
       n = Math.floor(Number(n)) * MULT; if (!(n > 0)) return 0;
@@ -29,7 +43,8 @@ const Shop = (() => {
     /** 팩에 gift(코인)가 있으면 그 팩이 처음 보일 때 한 번 줘요 (예: 사과팩 2000코인) */
     packs() {
       const L = window.SHOP_PACKS || []; if (!Array.isArray(st.got)) st.got = [];
-      for (const p of L) if (p.gift > 0 && !st.got.includes(p.id) && (p.free || st.owned.includes(p.id))) { st.got.push(p.id); st.coins += p.gift; st.total += p.gift; st.log.unshift({ n: p.gift, why: `${p.name} 선물`, at: Date.now() }); st.log = st.log.slice(0, 20); save(); }
+      for (const p of L) if (!p.free && p.gift > 0 && st.got.includes(p.id) && !st.owned.includes(p.id)) { st.owned.push(p.id); save(); } // 예전에 무료로 받은 사람은 그대로 보유
+      for (const p of L) if (p.gift > 0 && !st.got.includes(p.id) && p.free) { st.got.push(p.id); st.coins += p.gift; st.total += p.gift; st.log.unshift({ n: p.gift, why: `${p.name} 선물`, at: Date.now() }); st.log = st.log.slice(0, 20); save(); }
       return L;
     },
     owned(id) { return st.owned.includes(id) || !!S.packs().find((p) => p.id === id && p.free); },
@@ -37,7 +52,9 @@ const Shop = (() => {
     buy(id) {
       const p = S.packs().find((x) => x.id === id);
       if (!p || S.owned(id) || st.coins < p.price) return false;
-      st.coins -= p.price; st.owned.push(id); st.log.unshift({ n: -p.price, why: `${p.name} 구매`, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return true;
+      st.coins -= p.price; st.owned.push(id); st.log.unshift({ n: -p.price, why: `${p.name} 구매`, at: Date.now() });
+      if (p.gift > 0 && !st.got.includes(id)) { st.got.push(id); st.coins += p.gift; st.total += p.gift; st.log.unshift({ n: p.gift, why: `${p.name} 선물`, at: Date.now() }); }
+      st.log = st.log.slice(0, 20); save(); return true;
     },
   };
   window.Shop = S;
