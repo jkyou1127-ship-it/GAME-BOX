@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "mg20",
-  "build": "BOX 20",
+  "versionCode": 21,
+  "versionName": "mg21",
+  "build": "BOX 21",
   "beta": true,
-  "notes": "소리 밀림 수정"
+  "notes": ".tfrg 테마 파일"
 }
