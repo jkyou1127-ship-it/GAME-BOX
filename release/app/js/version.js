@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 27;
-const CODENAME = 'mg27';
-const BUILD = 'BOX 27';
+const VERSION_CODE = 28;
+const CODENAME = 'mg28';
+const BUILD = 'BOX 28';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 28, version: 'mg28', build: 'BOX 28', beta: true, date: '2026-12-13', notes: ['상점에 BGM 한 곡 추가: Pocket Arcade Sunday (200코인, 어느 게임에서나 🔀로 고를 수 있어요)'] },
   { code: 27, version: 'mg27', build: 'BOX 27', beta: true, games: 506, date: '2026-12-13', notes: ['미니게임 대량 추가 (수학 · 상식 제외): 과녁 누르기 140 · 피하기 40 · 순서 기억 40 · 반응 40 · 닮은꼴 30 · 화살표 12 · 초 감각 45 · 리듬 159 (레인 노트 110 + 박자 감각 49). 같은 틀을 난이도 · 모양 · 속도로 나눈 변형이에요','게임 선택 화면이 시리즈별로 묶여요 (시리즈를 누르면 안으로 들어가고, 전체 보기로 바꿀 수도 있어요. 많을 땐 더 보기)','모드 3개 추가: 보스전(하루 3판 · 목숨 1) · 리듬 코스(리듬 5판 · 목숨 2) · 타임 어택(5분 안에 최대한 많이 클리어). 각각 따로 탭이에요','상점 추가: 게임과 모드로 코인을 모아 어드벤처 팩(게임 10종)과 Rhythm Pass · BGM을 살 수 있어요. 코인은 이 기기에만 저장돼요','BGM: 리듬 게임은 Candy Coated Sprint, 다른 게임은 Final Lap이 기본으로 나오고 🎵로 끌 수 있어요. Rhythm Pass는 두 곡을 어디서나 고르게 해 주고, Midnight Arcade Run · Victory Lap은 상점에서 따로 살 수 있어요'] },
   { code: 26, version: 'mg26', build: 'BOX 26', beta: true, date: '2026-12-13', notes: ['암산 러시를 삭제했어요 (스테이지 10은 트릴 연타로 바뀌었어요)'] },
   { code: 25, version: 'mg25', build: 'BOX 25', beta: true, games: 100, date: '2026-12-13', notes: ["미니게임 100종 추가! 리듬 30종(레인 노트 20 · 박자 감각 10) + 두뇌 · 상식 퀴즈 50종 + 초 감각 6종 + 암호 해독 + 앞선 두뇌 게임 정리", "리듬: 느린 · 빠른 · 초고속 레인, 계단 · 지그재그 · 트릴 · 연타 · 동시 · 엇박 · 셋잇단 · 변속 패턴, 박자 유지 · 엇박 치기 · 템포 연타(느림/빠름), 두 · 세 · 네 박에 한 번, 쉬는 박 맞추기", "두뇌 분류의 수학 관련 게임과 나라 · 수도 게임을 모두 삭제하고 말 · 상식 · 이모지 퀴즈로 바꿨어요", "타자 게임과 타자 분류를 삭제했어요. 숫자 타자는 암호 해독(기호표를 보고 숫자로 풀기)으로 새로 만들었어요", "엇박 치기 · 리듬 따라 치기 · BPM 감 잡기는 모바일 권장(M), PC는 불가에 가깝게 표시해요", "닉네임 확인 버튼이 키보드에 가려져 안 눌리던 문제를 고쳤어요 (입력칸 옆으로 옮김)"] },

@@ -27,7 +27,7 @@ const VERSION_FILE = rel('js/version.js');
 const APP_FILES = () => [
   'index.html', 'manifest.webmanifest', 'css/style.css', 'css/fonts/PretendardVariable.woff2',
   ...fs.readdirSync(rel('js')).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f}`),
-  'assets/bgm.mp3', 'assets/bgm2.mp3', 'assets/bgm3.mp3', 'assets/bgm4.mp3',
+  'assets/bgm.mp3', 'assets/bgm2.mp3', 'assets/bgm3.mp3', 'assets/bgm4.mp3', 'assets/bgm5.mp3',
   ...fs.readdirSync(rel('icons')).sort().map((f) => `icons/${f}`),
 ];
 

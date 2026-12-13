@@ -4,7 +4,7 @@
  * - 상점의 Victory Lap BGM 도 같은 방식으로 추가돼요.
  * - 상점의 Midnight Arcade Run BGM 을 사면 세 번째 곡이 어디서나 추가돼요. */
 (() => {
-  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }];
+  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }, { src: 'assets/bgm5.mp3', name: 'Pocket Arcade Sunday' }];
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 무시 */ } return null; };
   const au = new Audio(); au.loop = true; au.preload = 'none'; au.volume = 0.45;
   const on = () => ls('moum.bgm') !== 'off';
@@ -19,7 +19,7 @@
     if (root.dataset.bgm) return; root.dataset.bgm = '1';
     const own = (id) => !!(window.Shop && Shop.owned(id));
     const def = isRhythm(root) ? 0 : 1;
-    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3);
+    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3); if (own('bgm5')) avail.push(4);
     let ti = Number(ls('moum.bgmTrack')); if (!avail.includes(ti)) ti = def;
     const pass = avail.length > 1;
     const head = root.querySelector('.mg-head'); if (!head) return;
