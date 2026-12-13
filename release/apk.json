@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "mg15",
-  "build": "BOX 15",
+  "versionCode": 16,
+  "versionName": "mg16",
+  "build": "BOX 16",
   "beta": true,
-  "notes": "BIG BETA UP: 게임 50종, 새 분류, 커뮤니티, 난이도, 서바이벌, 결과 창, 튜토리얼"
+  "notes": "키 누르기 규칙 변경, 옛 기록 정리"
 }
