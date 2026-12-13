@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'MINI ARCADE';
-const VERSION_CODE = 1;
-const CODENAME = 'mg01';
-const BUILD = 'MINI 01';
+const VERSION_CODE = 2;
+const CODENAME = 'mg02';
+const BUILD = 'MINI 02';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,5 +30,6 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 2, version: 'mg02', build: 'MINI 02', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고를 새 로고로 바꿨어요'] },
   { code: 1, version: 'mg01', build: 'MINI 01', beta: true, date: '2026-12-13', notes: ['MINI ARCADE 첫 베타: BEATLOG 미니게임 탭의 게임 14종(리듬 전용 4 · 순발력 4 · 감각 4 · 힐링 2)을 한곳에 모았어요', '웹 · Android 앱(APK) · PC 앱(exe)으로 배포해요 (BEATLOG와 같은 방식)'] },
 ];
