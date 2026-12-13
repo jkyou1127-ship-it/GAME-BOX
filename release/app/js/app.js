@@ -370,6 +370,12 @@
     kq.push(ev.key.length === 1 ? ev.key.toLowerCase() : ev.key); kq = kq.slice(-KONAMI.length);
     if (kq.join() === KONAMI.join()) { kq = []; document.documentElement.classList.add('egg-rainbow'); setTimeout(() => document.documentElement.classList.remove('egg-rainbow'), 10500); toast('🌈 코나미 코드! 무지개를 드릴게요'); }
   });
+  // 새로고침으로 새 버전이 열렸으면 알린다 (웹은 열 때마다 최신 파일을 받아서 업데이트가 조용히 끝나기 때문)
+  try {
+    const seen = Number(localStorage.getItem('moum.seenCode') || 0);
+    if (seen && seen < VERSION_CODE) setTimeout(() => toast(`${APP_VERSION_LABEL}(으)로 업데이트했어요`), 600);
+    localStorage.setItem('moum.seenCode', String(VERSION_CODE));
+  } catch (e) { /* 무시 */ }
   Account.autoStart();
   if (Account.isLink(location.href)) { state.view = 'settings'; render(); completeLink(location.href, true); }
   render();

@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "mg11",
-  "build": "BOX 11",
+  "versionCode": 12,
+  "versionName": "mg12",
+  "build": "BOX 12",
   "beta": true,
-  "notes": "테마 10종 + 에디터, 스테이지/미션/아케이드 모드, 분류 태그, 이스터 에그",
+  "notes": "웹앱 업데이트 안내 문구",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -26,7 +26,16 @@
     "icons/web-192.png",
     "icons/web-512.png"
   ],
+  "only": [
+    "web"
+  ],
   "recent": [
+    {
+      "code": 12,
+      "only": [
+        "web"
+      ]
+    },
     {
       "code": 11
     },

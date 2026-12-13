@@ -140,8 +140,9 @@ const Updater = (() => {
       if (info.code <= VERSION_CODE || !info.forMe(VERSION_CODE)) { if (!silent) ui.toast(`최신 버전입니다 (${APP_VERSION_LABEL})`); return; }
       if (silent && U.auto && triesFor(info.code) < 2) {
         countTry(info.code);
-        ui.toast(`새 버전 ${info.label}을(를) 받아 설치합니다`);
-        U.install(info).catch((e) => {
+        ui.toast(`새 버전 ${info.label}(으)로 업데이트하겠습니다`);
+        // 웹은 문구가 보이도록 잠깐 두었다가 바꾼다 (바로 새로고침되면 안 보인다)
+        (U.isWeb() ? new Promise((r) => setTimeout(r, 2200)) : Promise.resolve()).then(() => U.install(info)).catch((e) => {
           // 방금 올라온 버전이라 GitHub 파일 서버가 아직 옛 파일을 주는 중: 실패로 알리지 않고 2분 뒤 조용히 다시 받는다
           if (/바뀌는 중|HTTP 404/.test(e.message)) { // 404: 옛 파일 목록에 있던 파일이 이미 지워진 경우
             localStorage.removeItem(TRY_KEY);

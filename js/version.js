@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 11;
-const CODENAME = 'mg11';
-const BUILD = 'BOX 11';
+const VERSION_CODE = 12;
+const CODENAME = 'mg12';
+const BUILD = 'BOX 12';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 12, version: 'mg12', build: 'BOX 12', beta: true, date: '2026-12-13', only: ['web'], notes: ['웹앱: 새 버전이 있으면 "새 버전 …(으)로 업데이트하겠습니다" 문구가 먼저 뜨고, 업데이트가 끝나면 "…(으)로 업데이트했어요"로 알려 줘요'] },
   { code: 11, version: 'mg11', build: 'BOX 11', beta: true, date: '2026-12-13', notes: ['테마 10종(오락실 밤 · 설계도 · 칠판 · 터미널 · 노을 · 커피 · 크림 소다 · 신문 · 벚꽃 · 바다)과 테마 에디터(새 테마 · S-에디터 · ML-에디터)를 추가했어요. 설정에서 바꿔요', '새 모드 탭: 스테이지(12단계) · 오늘의 미션 · 아케이드(랜덤 5판, 목숨 3개)', '게임 이름 앞에 분류 태그(리듬 · 순발 · 감각)를 붙이고, 오리지널(O) 분류는 없앴어요', 'made by cupompu 로고 판이 테마 색을 따라가요', '이스터 에그가 숨어 있어요', '로고 아래 플랫폼 · 버전 배지를 나란히 놓았어요'] },
   { code: 10, version: 'mg10', build: 'BOX 10', beta: true, date: '2026-12-13', notes: ['오리지널 미니게임 9종을 추가했어요: BPM 감 잡기 · 방향 플릭(리듬) / 에임 연습 · 블록 피하기 · 키 누르기(순발력) / 숫자 순서 터치 · 음 맞추기 · 5초 감각 · 암산 러시(감각)', '카드 태그 · 닉네임 정하기를 뺐어요 (이 앱에서만)', '아이콘에 플랫폼 배지를 달았어요: Android 앱 android · 웹앱 wedapp · iOS ios (PC 앱은 배지 없는 원래 아이콘). 앱 로고 아래에도 플랫폼 배지와 버전 배지(코드명)가 보여요', 'PC 앱(exe)은 새 버전을 받으면 자동 업데이트가 켜져 있을 때 3초 뒤 알아서 다시 시작해요 (Android 앱은 켤 때 새 APK를 받아 설치해요)', '시작 · 다시 하기 버튼이 게임 중에도 안 사라지던 문제를 고쳤어요', '개인정보 처리방침에서 문의 항목을 뺐어요'] },
   { code: 9, version: 'mg09', build: 'BOX 09', beta: true, date: '2026-12-13', notes: ['이메일 링크 로그인(비밀번호 없이 메일의 링크로)과 게스트(익명) 로그인을 추가했어요. 게스트 계정은 나중에 이메일을 연결하면 기록 그대로 이어져요', '설정에 계정 삭제를 추가했어요 (서버의 기록과 계정이 지워져요)', '개인정보 처리방침을 추가했어요 (맨 아래 링크 · 설정)'] },
