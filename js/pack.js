@@ -180,7 +180,7 @@
       const FAC = [1.4, 1, 0.72];
       const id = LIST.find((g) => g.name === title).id; const SEC = 20; const S = 340;
       const helps = {
-        mole: '불이 켜진 칸을 눌러 두더지를 잡으세요. 갈수록 빨라져요.',
+        mole: '불이 켜진 칸의 원을 눌러 잡으세요. 갈수록 빨라져요.',
         bomb: '<b>초록 동그라미</b>는 +1, <b>빨간 ✕</b>는 폭탄이에요 (−3). 폭탄은 누르지 마세요.',
         tiny: '아주 작은 동그라미를 눌러 없애세요. 1.4초 안에 못 누르면 사라져요.',
         mover: '계속 움직이는 동그라미를 눌러 잡으세요.',
@@ -248,7 +248,7 @@
     };
   }
   const ar = (id, name, desc, tip, ref, kind, extra) => add(id, 'reflex', name, desc, tip, ref, arena(name, kind), pts, { pc: true, diff: true, ...extra });
-  ar('mole', '두더지 잡기', '불이 켜진 칸을 눌러 두더지 잡기. 갈수록 빨라져요. 20초', '눈은 판 가운데에 두고, 켜지는 칸을 주변시로 보세요.', [10, 16, 22], 'mole', { m: true });
+  ar('mole', '원잡기', '불이 켜진 칸의 원을 눌러 잡기. 갈수록 빨라져요. 20초', '눈은 판 가운데에 두고, 켜지는 칸을 주변시로 보세요.', [10, 16, 22], 'mole', { m: true });
   ar('bomb', '폭탄 피하기', '초록은 누르고 빨간 폭탄은 피하기. 폭탄은 −3. 20초', '빨강이 보이면 손가락을 멈추는 습관을 들이세요.', [8, 14, 20], 'bomb', { m: true });
   ar('tiny', '좁쌀 에임', '아주 작은 동그라미를 눌러 없애기. 20초', '마우스는 손목이 아니라 팔 전체로 움직이면 정확해요.', [6, 10, 14], 'tiny', { m: true });
   ar('mover', '움직이는 과녁', '계속 옮겨 다니는 동그라미 잡기. 20초', '움직임을 따라가지 말고 도착할 곳을 미리 보세요.', [6, 10, 14], 'mover', { m: true });
@@ -359,18 +359,18 @@
    * ========================================================= */
   const EN = ['apple', 'music', 'light', 'river', 'green', 'stone', 'cloud', 'dream', 'ocean', 'story', 'happy', 'sound', 'water', 'rhythm', 'planet', 'garden', 'bridge', 'silver', 'window', 'winter', 'forest', 'pocket', 'rocket', 'castle', 'yellow', 'orange', 'button', 'travel', 'memory', 'future'];
   const KO = ['하늘', '바다', '나무', '구름', '달빛', '노래', '친구', '여행', '그림', '바람', '아침', '저녁', '마음', '사랑', '웃음', '시간', '기억', '오늘', '내일', '약속', '무지개', '도시락', '소나기', '운동화', '별자리', '도서관', '라디오', '일기장', '손가락', '봄바람'];
-  function typing(title, kind) {
+  function typing(title, kind, src) {
     return function game() {
       const id = LIST.find((g) => g.name === title).id; const SEC = 30;
       const root = shell(title, frame(`
-        <p class="mg-help">나온 ${kind === 'num' ? '숫자' : '낱말'}을 <b>똑같이 입력</b>하세요. 맞게 입력하면 바로 다음 문제가 나와요. ${SEC}초 동안 맞힌 개수</p>
+        <p class="mg-help">나온 ${kind === 'num' ? '숫자' : kind === 'x' ? '글자' : '낱말'}을 <b>똑같이 입력</b>하세요. 맞게 입력하면 바로 다음 문제가 나와요. ${SEC}초 동안 맞힌 개수</p>
         <div class="mg-tapstat"><span><b data-v="n">0</b>개</span><span><b data-v="t">${SEC}</b>초</span></div>
         <div class="mg-letter mg-qs" data-v="w" style="font-size:2.4rem">?</div>
         <input type="text" data-v="in" autocomplete="off" autocapitalize="off" spellcheck="false" ${kind === 'num' ? 'inputmode="numeric"' : ''} disabled placeholder="여기에 입력" style="max-width:260px;font-size:1.3rem;text-align:center">
         <div class="row mg-opts"><button class="btn primary" data-mg="go">시작</button></div>`, id));
       const w = $(root, '[data-v="w"]'); const inp = $(root, '[data-v="in"]'); const go = $(root, '[data-mg="go"]'); const out = $(root, '.mg-out'); const v = (k) => $(root, `[data-v="${k}"]`);
       let want = ''; let ok = 0; let end = 0; let iv = 0; let running = false;
-      const next = () => { let n; do { n = kind === 'num' ? String(10000 + ri(90000)) : pick(kind === 'en' ? EN : KO); } while (n === want); want = n; w.textContent = n; inp.value = ''; };
+      const next = () => { let n; do { n = src ? src() : kind === 'num' ? String(10000 + ri(90000)) : pick(kind === 'en' ? EN : KO); } while (n === want); want = n; w.textContent = n; inp.value = ''; };
       function stop(done) {
         running = false; clearInterval(iv); inp.disabled = true; w.textContent = done ? '끝!' : '멈췄어요';
         if (done) out.innerHTML = `<b>${ok}개</b>${best(record(root, id, ok))}`;
@@ -471,6 +471,7 @@
         if (kind === 'arrow' && d !== want) { penalty += 300; pad.textContent = '틀렸어요 +0.3초'; return; }
         done(Math.round(performance.now() - t0) + penalty);
       }
+      pad.addEventListener('pointerdown', (ev) => { if (kind !== 'arrow') { ev.preventDefault(); press(); } });
       go.addEventListener('click', () => { times = []; out.textContent = ''; laps.textContent = ''; go.hidden = true; round(); });
       if (hitb) hitb.addEventListener('pointerdown', (ev) => { ev.preventDefault(); press(); });
       dirs.forEach((b) => b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); press(Number(b.dataset.d)); }));
@@ -487,5 +488,6 @@
   add('gonogo', 'reflex', '초록에만 반응', '초록이면 누르고 빨강이면 참기. 5번 평균(ms)', '빨강일 땐 손가락을 아예 떼고 있다가 초록에서 누르세요.', [550, 450, 360], reaction('초록에만 반응', 'gono'), lowFmt);
   add('arrowrt', 'reflex', '화살표 반응', '나온 화살표 방향을 바로 누르기. 5번 평균(ms)', '네 손가락을 ← ↑ ↓ → 위에 올려 두면 이동 시간이 줄어요.', [650, 520, 420], reaction('화살표 반응', 'arrow'), lowFmt);
 
-  window.PACK_LIST = LIST; window.PACK_REF = REF;
+  window.PACK_LIST = LIST; window.PACK_REF = REF; window.PACK_LOW = ['pairs', 'sndrt', 'gonogo', 'arrowrt'];
+  window.PACK_API = { K, $, rnd, ri, pick, shuffle, frame, record, best, near, EM, pts, add, ch, seconds, typing, diffUI, LIST, REF };
 })();

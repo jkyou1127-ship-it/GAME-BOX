@@ -1,9 +1,9 @@
 {
-  "versionCode": 16,
-  "versionName": "mg16",
-  "build": "BOX 16",
+  "versionCode": 17,
+  "versionName": "mg17",
+  "build": "BOX 17",
   "beta": true,
-  "notes": "키 누르기 규칙 변경, 옛 기록 정리",
+  "notes": "BOX 17: 게임 50종 추가(121종), 모드 탭 분리, 위키 FAQ, 랭킹 자동 등록",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -16,6 +16,7 @@
     "js/modes.js",
     "js/originals.js",
     "js/pack.js",
+    "js/pack2.js",
     "js/store.js",
     "js/sync.js",
     "js/theme.js",
@@ -30,6 +31,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 17
+    },
     {
       "code": 16
     },

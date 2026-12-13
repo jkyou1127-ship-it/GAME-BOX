@@ -1,7 +1,7 @@
 /* 로컬 저장소 (localStorage). 미니게임 최고 기록 { [게임 id]: { score, ..., at } }.
  * 반응 속도(react) · 글자 색(color)은 낮을수록 좋고, 나머지는 높을수록 좋다. */
 const STORE_KEY = 'moum.v1';
-const MG_LOWER_IS_BETTER = { react: true, color: true, schulte: true, pairs: true, sndrt: true, gonogo: true, arrowrt: true };
+const MG_LOWER_IS_BETTER = { react: true, color: true, schulte: true, pairs: true, sndrt: true, gonogo: true, arrowrt: true, revsch: true, oddsch: true, alphsch: true, minisch: true, hansch: true };
 const mgBetter = (id, x, y) => !y || (MG_LOWER_IS_BETTER[id] ? x.score < y.score : x.score > y.score);
 
 /* 점수 규칙이 바뀐 게임은 그 시각 이전 기록을 버린다 (이 기기 · 서버 · 다른 기기에서 받은 기록 모두). 예전 기록이 다시 섞여 들어오지 않게 여기서 걸러요 */

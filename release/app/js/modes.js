@@ -12,7 +12,7 @@ const Modes = (() => {
     ticks: { t: [800, 900, 960], u: '점' }, mathrush: { t: [5, 10, 15], u: '점' },
   };
   // 게임 팩(js/pack.js)의 목표 점수. 낮을수록 좋은 것은 ms 로 표시
-  const PACK_LOW = ['pairs', 'sndrt', 'gonogo', 'arrowrt'];
+  const PACK_LOW = window.PACK_LOW || [];
   for (const [id, t] of Object.entries(window.PACK_REF || {})) REF[id] = PACK_LOW.includes(id) ? { low: 1, t, u: 'ms' } : { t, u: t[2] > 100 ? '점' : '점' };
   const NAME = {}; // id → 이름 (app.js 가 채운다)
   const TIER = ['쉬움', '보통', '어려움'];
