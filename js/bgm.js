@@ -49,6 +49,9 @@
 
 /* 메인 화면 · 메뉴 음악: Pocket Arcade Sunday. 게임을 열면 멈추고 닫으면 다시 나와요. 오른쪽 아래 버튼으로 끄고 켜요. */
 (() => {
+  // 파일이 앱 · 사이트에 없거나 받지 못하면 서버(release/app/assets)에서 받아요
+  const REMOTE = 'https://raw.githubusercontent.com/jkyou1127-ship-it/mini-game-moum/claude/affectionate-bohr-3si2e9/release/app/';
+  const withFallback = (el) => { el.addEventListener('error', () => { const s = el.currentSrc || el.src || ''; if (s && !s.startsWith(REMOTE)) { const m = s.match(/assets\/[^/?#]+\.mp3/); if (m) { el.src = REMOTE + m[0]; try { el.load(); } catch (e) { /* 무시 */ } } } }); return el; };
   const KEY = 'moum.menubgm';
   const get = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } };
   const au = withFallback(new Audio('assets/bgm5.mp3')); au.loop = true; au.preload = 'auto'; au.volume = 0.35;

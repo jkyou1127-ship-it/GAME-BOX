@@ -1,9 +1,9 @@
 {
-  "versionCode": 49,
-  "versionName": "mg49",
-  "build": "1.20",
+  "versionCode": 50,
+  "versionName": "mg50",
+  "build": "1.21",
   "beta": false,
-  "notes": "1.20: 오락실 5팩, BGM 파일 누락 수정",
+  "notes": "1.21: 리듬 마스터팩, 에디터, 1.5기",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -20,6 +20,7 @@
     "js/bnpack.js",
     "js/config.js",
     "js/cursors.js",
+    "js/editor.js",
     "js/minigames.js",
     "js/modes.js",
     "js/originals.js",
@@ -28,7 +29,9 @@
     "js/pack3.js",
     "js/pack4.js",
     "js/packshop.js",
+    "js/puzzle1.js",
     "js/rhythm.js",
+    "js/rhythmpack.js",
     "js/shop.js",
     "js/stage1.js",
     "js/stage2.js",
@@ -50,6 +53,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 50
+    },
     {
       "code": 49
     },
@@ -136,9 +142,6 @@
     },
     {
       "code": 21
-    },
-    {
-      "code": 20
     }
   ]
 }

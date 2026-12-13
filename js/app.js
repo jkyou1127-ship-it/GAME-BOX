@@ -50,7 +50,7 @@
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); installEvt = ev; if (state.view === 'settings') render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; toast('웹앱을 설치했어요'); render(); });
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['modes', '모드'], ['shop', '상점'], ['wiki', '위키'], ['changelog', '업데이트 로그'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['editor', '에디터'], ['shop', '상점'], ['wiki', '위키'], ['changelog', '업데이트 로그'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   /* 게임 고르기: 검색 · 분류/기기 필터 · 즐겨찾기(★) · 정렬. 칸을 눌러 시작, 별을 눌러 즐겨찾기 */
@@ -299,11 +299,13 @@
     };
     // 정식 버전은 그대로, 베타 기간 기록은 접었다 폈다 할 수 있다 (정식이 나오면 기본으로 접혀요)
     const idx = new Map(CHANGELOG.map((c, i) => [c, i]));
-    const official = CHANGELOG.filter((c) => !c.beta), betas = CHANGELOG.filter((c) => c.beta);
+    const HALF = typeof ERA_HALF_FROM === 'number' ? ERA_HALF_FROM : 1e9;
+    const official = CHANGELOG.filter((c) => !c.beta && c.code >= HALF), era1 = CHANGELOG.filter((c) => !c.beta && c.code < HALF), betas = CHANGELOG.filter((c) => c.beta);
     const offHtml = official.length ? `<div class="lg-list">${official.map((c) => item(c, idx.get(c))).join('')}</div>` : '';
     const betaHtml = betas.length ? `<details class="lg-beta" ${(state.betaOpen === undefined ? BETA : state.betaOpen) ? 'open' : ''}><summary>베타 기간 기록 <span class="muted small">${betas.length}개 · 눌러서 접고 펴기</span></summary><div class="lg-list">${betas.map((c) => item(c, idx.get(c))).join('')}</div></details>` : '';
+    const era1Html = era1.length ? `<details class="lg-beta"><summary>1기 기록 <span class="muted small">${era1.length}개 · 눌러서 접고 펴기</span></summary><div class="lg-list">${era1.map((c) => item(c, idx.get(c))).join('')}</div></details>` : '';
     const more = '';
-    const open = offHtml;
+    const open = offHtml + era1Html;
     return `<div class="view-head"><h1>업데이트 로그</h1></div>
       <section class="panel"><p class="muted small">지금 버전 <b>${esc(APP_VERSION_LABEL)}</b> · 최신 버전이 맨 위에 있어요</p>${open}${betaHtml}</section>`;
   }
@@ -471,7 +473,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, modes: viewModeHome, shop: viewShop, wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModeHome, editor: () => (window.EDITOR ? window.EDITOR.html() : '<p>에디터를 불러오지 못했어요</p>'), shop: viewShop, wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}${k === 'shop' && window.Shop ? ` <span class="coin-chip">🪙${Shop.coins}</span>` : ''}</button>`).join('');
     { const on = $('#tabs .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -563,6 +565,7 @@
     'mg-open': (el) => { const g = MG_LIST.find((x) => x.id === el.dataset.game); if (g && isLocked(g)) { toast('상점에서 추가팩을 사면 열려요 🔒'); go('shop'); return; } Modes.cancel(); MiniGames.open(el.dataset.game); },
     buy: (el) => { const ok = Shop.buy(el.dataset.pack); toast(ok ? '구매했어요! 게임 탭에서 플레이해 보세요 🎉' : '코인이 모자라요'); render(); },
     'pack-go': (el) => { state.ser = el.dataset.ser; state.lim = 0; state.vm = 'ser'; go('games'); },
+    'ed-new': (el) => window.EDITOR.act('ed-new', el.dataset), 'ed-play': (el) => window.EDITOR.act('ed-play', el.dataset), 'ed-edit': (el) => window.EDITOR.act('ed-edit', el.dataset), 'ed-code': (el) => window.EDITOR.act('ed-code', el.dataset), 'ed-del': (el) => window.EDITOR.act('ed-del', el.dataset), 'ed-import': (el) => window.EDITOR.act('ed-import', el.dataset),
     'mode-open': (el) => { const pm = (window.PACK_MODES || []).find((m) => m.k === el.dataset.m); if (pm) { pm.open(); return; } state.mode = el.dataset.m; renderModeScreen(); },
     'mode-close': () => { Modes.cancel(); state.mode = null; renderModeScreen(); },
     run: (el) => { if (!Modes.startRun(el.dataset.k)) toast('열 수 없어요. 상점에서 모드를 샀는지 확인해 주세요'); },
@@ -743,6 +746,8 @@
   MG_LIST.forEach((g) => { Modes.NAME[g.id] = g.name; });
   Modes.cat = (id) => { const g = MG_LIST.find((x) => x.id === id); return g ? (g.r ? 'rhythm' : g.cat) : ''; };
   if (window.Shop) Shop.onChange(() => { if (!document.body.classList.contains('mg-open') && (state.view === 'shop' || state.view === 'games')) render(); });
+  window.addEventListener('editor-change', () => { if (!document.body.classList.contains('mg-open')) render(); });
+  window.__toast = toast;
   window.addEventListener('pm-close', () => { if (state.view === 'modes') render(); });
   Modes.onChange((msg) => { if (msg) toast(msg); if (state.mode && !document.body.classList.contains('mg-open')) renderModeScreen(); });
   Modes.favGames = () => favs();

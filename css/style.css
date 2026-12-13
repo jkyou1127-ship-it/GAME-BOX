@@ -466,3 +466,13 @@ body.md-open { overflow: hidden; } body.md-open .menu-bgm { display: none; }
 .rl { max-width: 360px; margin: 0 auto; text-align: center; } .rl-top { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 8px; } .rl-top b { color: #fc4; }
 .rl-wheel { position: relative; width: 300px; margin: 0 auto; } .rl-pin { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: #fc4; font-size: 28px; }
 .rl-msg { min-height: 22px; color: #fda; margin: 10px 0; }
+
+/* 에디터 */
+.ed .md-body { overflow: auto; padding: 12px; display: flex; flex-direction: column; }
+.ed-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .ed-bar label { display: flex; gap: 4px; align-items: center; font-size: 13px; } .ed-bar input, .ed-bar select { background: var(--surface2, #222); color: inherit; border: 1px solid #555; border-radius: 6px; padding: 4px 6px; } #edName { width: 130px; } #edBpm { width: 64px; }
+.ed-actions { display: flex; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.ed-grid { flex: 1; min-height: 240px; overflow-y: auto; border: 1px solid #444; border-radius: 8px; padding: 4px; max-width: 360px; width: 100%; align-self: center; }
+.ed-row { display: flex; gap: 3px; margin-bottom: 3px; align-items: center; } .ed-row.beat .ed-n { color: #fc4; } .ed-row.bar { border-top: 2px solid #667; padding-top: 3px; }
+.ed-n { width: 28px; text-align: right; font-size: 10px; color: #889; padding-right: 4px; }
+.ed-cell { flex: 1; height: 26px; border: 1px solid #445; background: #1c2030; border-radius: 4px; cursor: pointer; } .ed-cell.on.l0 { background: #e55; } .ed-cell.on.l1 { background: #4c6; } .ed-cell.on.l2 { background: #48f; } .ed-cell.on.l3 { background: #fc4; }
+.ed-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #333; } .ed-btns { display: flex; gap: 4px; flex-wrap: wrap; }
