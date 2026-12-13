@@ -202,10 +202,13 @@
     ['mazerun', '미로 탈출', '60초 안에 최대한 많은 미로를 빠져나가기 (방향키 · 쓸어 넘기기)', '출구 쪽을 먼저 보고 막다른 길은 빨리 돌아 나오세요.', [2, 4, 7], maze, 'brain'],
   ];
   const GOALS = (window.PACK_GOALS = window.PACK_GOALS || {});
-  defs.forEach(([id, name, desc, tip, ref, mk, cat]) => {
+  const reg = (list) => list.forEach(([id, name, desc, tip, ref, mk, cat]) => {
     A.LIST.push({ id, cat, name, desc, tip, o: true, pack: PACK, series: SERIES, m: true, pc: true, r: false });
     GOALS[id] = ref; MiniGames.register(id, arcade(id, name, desc, mk), PTS);
   });
+  reg(defs);
+  const ids = defs.map((d) => d[0]);
+  window.STAGE = { reg(list) { reg(list); list.forEach((d) => ids.push(d[0])); }, W, H };
   // 상점에 올려요: 무료 팩은 가격 0 · 자동으로 가진 상태 (free)
-  window.SHOP_PACKS = (window.SHOP_PACKS || []).concat([{ id: PACK, name: SERIES, price: 0, free: true, desc: '무료 팩! 스택 쌓기 · 날개짓 비행 · 점프 달리기 · 벽돌깨기 · 뱀 키우기 · 줄다리기 · 낚시 릴 · 미로 탈출. 규칙이 모두 다른 게임이에요.', games: defs.map((d) => d[0]), store: true }]);
+  window.SHOP_PACKS = (window.SHOP_PACKS || []).concat([{ id: PACK, name: SERIES, price: 0, free: true, desc: '무료 팩! 규칙이 모두 다른 오락실 게임 모음이에요. 같은 게임을 난이도만 바꿔 늘리지 않아요. 계속 늘어나요.', games: ids, store: true }]);
 })();

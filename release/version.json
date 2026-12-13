@@ -1,9 +1,9 @@
 {
-  "versionCode": 39,
-  "versionName": "mg39",
-  "build": "2.0",
+  "versionCode": 40,
+  "versionName": "mg40",
+  "build": "1.11",
   "beta": false,
-  "notes": "2.0: 오락실 1팩, 모바일 BGM, PC 무한로딩 방지",
+  "notes": "1.11: 오락실 1팩 32종",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -26,6 +26,7 @@
     "js/rhythm.js",
     "js/shop.js",
     "js/stage1.js",
+    "js/stage2.js",
     "js/store.js",
     "js/sync.js",
     "js/theme.js",
@@ -40,6 +41,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 40
+    },
     {
       "code": 39
     },
@@ -129,9 +133,6 @@
     },
     {
       "code": 11
-    },
-    {
-      "code": 10
     }
   ]
 }

@@ -26,7 +26,12 @@ const Shop = (() => {
       n = Math.floor(Number(n)) * MULT; if (!(n > 0)) return 0;
       st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return n;
     },
-    packs() { return window.SHOP_PACKS || []; },
+    /** 팩에 gift(코인)가 있으면 그 팩이 처음 보일 때 한 번 줘요 (예: 사과팩 2000코인) */
+    packs() {
+      const L = window.SHOP_PACKS || []; if (!Array.isArray(st.got)) st.got = [];
+      for (const p of L) if (p.gift > 0 && !st.got.includes(p.id) && (p.free || st.owned.includes(p.id))) { st.got.push(p.id); st.coins += p.gift; st.total += p.gift; st.log.unshift({ n: p.gift, why: `${p.name} 선물`, at: Date.now() }); st.log = st.log.slice(0, 20); save(); }
+      return L;
+    },
     owned(id) { return st.owned.includes(id) || !!S.packs().find((p) => p.id === id && p.free); },
     /** 사기: 성공하면 true */
     buy(id) {
