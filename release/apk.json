@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "mg37",
-  "build": "1.8",
+  "versionCode": 38,
+  "versionName": "mg38",
+  "build": "1.9",
   "beta": false,
-  "notes": "1.8: 비슷한 이름 게임을 다른 게임으로 교체"
+  "notes": "1.9: 비슷한 퀴즈를 다른 게임으로 교체, 1.8 변경 원복"
 }
