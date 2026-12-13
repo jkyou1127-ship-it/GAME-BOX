@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 18;
-const CODENAME = 'mg18';
-const BUILD = 'BOX 18';
+const VERSION_CODE = 19;
+const CODENAME = 'mg19';
+const BUILD = 'BOX 19';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 19, version: 'mg19', build: 'BOX 19', beta: true, date: '2026-12-13', notes: ['리듬 게임 10종 추가! 2 · 3 · 4 · 6키 노트, 계단 노트, 동시 노트, 고속 노트, 박자 유지, 엇박 치기, 템포 연타','리듬 따라 치기: 첫 타가 박에서 살짝 어긋나도 전체가 밀린 것으로 보고 채점하고, 채점 직후 실수로 다음 판이 시작되는 문제를 막았어요','결과 창에서 닫기를 누르면 멈추고 무한 로딩되던 버그를 고쳤어요'] },
   { code: 18, version: 'mg18', build: 'BOX 18', beta: true, date: '2026-12-13', notes: ['닉네임이 정해지지 않거나 사라지던 버그를 고쳤어요 (계정별로 저장하고 로그인 직후 다시 불러와요)','닉네임을 입력하는 중에 화면이 새로고침돼 글자가 지워지던 문제를 고쳤어요'] },
   { code: 17, version: 'mg17', build: 'BOX 17', beta: true, games: 50, date: '2026-12-13', notes: ['미니게임 50종 더 추가! (전체 121종) 계산 · 상식 퀴즈 33, 순서 터치 5, 기억 4, 타자 5, 초 감각 3','게임 선택 화면에 보기 방식(격자 · 목록 · 설명)을 추가했어요','리듬 게임은 다시 R 마크로 표시해요','모바일 불가 / PC 불가 표시를 빨간 바탕 + 취소선으로 바꿔 권장 표시와 구분해요','두더지 잡기 → 원잡기로 이름을 바꿨어요','모드가 탭으로 나뉘었어요 (스테이지 · 오늘의 미션 · 특수 미션 · 아케이드 · 서바이벌)','게임이 끝나 결과 창이 뜨면 아래쪽 결과 글은 숨겨요','초록에만 반응: 초록 패널을 직접 눌러도 돼요','위키에 자주 묻는 질문 탭을 추가했어요','새 최고 기록은 로그인(닉네임) 상태면 랭킹에 자동으로 올라가요'] },
   { code: 16, version: 'mg16', build: 'BOX 16', beta: true, date: '2026-12-13', notes: ['키 누르기: 틀리면 맞힌 수가 1개 줄어요 (콤보도 끊겨요)','점수 규칙이 바뀐 키 누르기의 이전 기록은 이 업데이트에서 지워졌어요 (다른 기기 · 서버의 옛 기록도 다시 섞이지 않아요)'] },

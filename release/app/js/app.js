@@ -631,7 +631,7 @@
     }
   });
   // 게임을 닫고 돌아오면 최고 기록을 새로 보여 준다
-  new MutationObserver(() => { if (!document.body.classList.contains('mg-open')) document.body.classList.remove('res-hide'); if (!document.body.classList.contains('mg-open') && state.view === 'games') render(); })
+  new MutationObserver(() => { if (!document.body.classList.contains('mg-open')) { if (document.body.classList.contains('res-hide')) document.body.classList.remove('res-hide'); if (state.view === 'games') render(); } })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // 계정 상태가 바뀌면 설정 화면을 다시 그린다 (입력 중이 아닐 때만). 서버에서 기록을 받았으면 게임 목록의 최고 기록도 새로 그린다

@@ -339,3 +339,13 @@ h1 { font-size: 1.45rem; } .small { font-size: .85rem; } .panel h4.sub { font-si
 
 body.res-hide .mg-out { display: none; }
 .mg-pad { cursor: pointer; }
+
+/* 레인 노트 */
+.rl-stage { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 300px; width: min(100%, 420px); margin: 0 auto 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.rl-lane { position: relative; border-left: 1px solid var(--line); } .rl-lane:first-child { border-left: 0; }
+.rl-note { position: absolute; left: 8%; right: 8%; top: 0; height: 24px; border-radius: 6px; background: var(--accent); will-change: transform; }
+.rl-line { position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; background: var(--text); opacity: .7; pointer-events: none; }
+.rl-pads { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; width: min(100%, 420px); margin: 0 auto 10px; }
+.rl-pads button { height: 64px; border-radius: var(--radius); border: 2px solid var(--text); background: var(--surface); color: var(--text); font: 800 1.1rem var(--mono); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.rl-pads button.hit { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.j-p { color: #27a8e1; } .j-g { color: #22a447; } .j-o { color: #c99a00; } .j-m { color: var(--ng); }

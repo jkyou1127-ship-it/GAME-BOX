@@ -255,7 +255,7 @@ const MiniGames = (() => {
     const btn = root.querySelector('.mg-tap'); const label = btn.querySelector('b');
     const lamp = root.querySelector('.mg-lamp'); const out = root.querySelector('.mg-out'); const laps = root.querySelector('.mg-laps');
     const replay = root.querySelector('[data-mg="replay"]');
-    let round = 0; let pat = []; let taps = []; let timers = []; let scores = []; let endT = 0;
+    let round = 0; let pat = []; let taps = []; let timers = []; let scores = []; let endT = 0; let gradedAt = 0;
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     /** 16칸 중 n 개 (첫 칸은 늘 친다). 갈수록 엇박이 섞인다 */
     function makePattern(n) {
@@ -284,20 +284,26 @@ const MiniGames = (() => {
       listen();
     }
     function grade() {
-      clear();
+      clear(); gradedAt = performance.now();
       btn.dataset.state = 'graded';
-      const base = taps[0];
-      const want = pat.map((k) => base + k * SIX * 1000);
-      const used = new Set(); const hits = {}; let sum = 0; const offs = [];
-      want.forEach((w, idx) => {
-        let best = -1; let d = Infinity;
-        taps.forEach((t, ti) => { if (!used.has(ti) && Math.abs(t - w) < Math.abs(d)) { d = t - w; best = ti; } });
-        const [j, p] = best >= 0 ? judge(d) : ['MISS', 0];
-        if (best >= 0 && j !== 'MISS') used.add(best);
-        if (idx > 0 && j !== 'MISS') offs.push(d);
-        sum += idx === 0 ? 100 : p;
-        hits[pat[idx]] = j.toLowerCase();
-      });
+      // 첫 타가 박에서 살짝 어긋났을 수 있어서, 기준점을 두 번 맞춰 본다 (전체가 한꺼번에 밀린 것은 감점하지 않는다)
+      const match = (base) => {
+        const want = pat.map((k) => base + k * SIX * 1000);
+        const used = new Set(); const hits = {}; let sum = 0; const offs = [];
+        want.forEach((w, idx) => {
+          let best = -1; let d = Infinity;
+          taps.forEach((t, ti) => { if (!used.has(ti) && Math.abs(t - w) < Math.abs(d)) { d = t - w; best = ti; } });
+          const [j, p] = best >= 0 ? judge(d) : ['MISS', 0];
+          if (best >= 0 && j !== 'MISS') used.add(best);
+          if (idx > 0 && j !== 'MISS') offs.push(d);
+          sum += idx === 0 ? 100 : p;
+          hits[pat[idx]] = j.toLowerCase();
+        });
+        return { sum, hits, offs, used };
+      };
+      let r = match(taps[0]);
+      if (r.offs.length) { const sh = r.offs.slice().sort((a, b) => a - b)[Math.floor(r.offs.length / 2)]; const r2 = match(taps[0] + sh); if (r2.sum > r.sum) r = r2; }
+      const { sum, hits, offs, used } = r;
       const extra = taps.length - used.size;
       const sc = Math.max(0, Math.round(sum / pat.length - extra * 10));
       scores.push(sc);
@@ -315,7 +321,7 @@ const MiniGames = (() => {
     function press() {
       const st = btn.dataset.state;
       if (st === 'idle' || st === 'done') { audio(); round = 0; scores = []; laps.innerHTML = ''; next(); return; }
-      if (st === 'graded') { next(); return; }
+      if (st === 'graded') { if (performance.now() - gradedAt > 700) next(); return; }
       if (st !== 'ready') return;
       const now = performance.now();
       taps.push(now);
