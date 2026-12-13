@@ -28,6 +28,5 @@
     { id: 'rpass', name: 'Rhythm Pass', price: 150, desc: '리듬 게임 BGM(Candy Coated Sprint)과 일반 게임 BGM(Final Lap)을 모든 게임에서 골라 들을 수 있어요. 게임 화면의 🎵 로 켜고 끄고 🔀 로 곡을 바꿔요. (패스가 없어도 리듬 게임은 Candy, 다른 게임은 Final Lap 이 기본으로 나와요.)', games: [] },
     { id: 'bgm3', name: 'BGM · Midnight Arcade Run', price: 200, desc: '새 BGM 한 곡이 모든 게임에서 추가돼요. 게임 화면의 🔀 로 곡을 바꿔요.', games: [] },
     { id: 'bgm4', name: 'BGM · Victory Lap', price: 200, desc: '새 BGM 한 곡이 모든 게임에서 추가돼요. 게임 화면의 🔀 로 곡을 바꿔요.', games: [] },
-    { id: 'bgm5', name: 'BGM · Pocket Arcade Sunday', price: 200, desc: '새 BGM 한 곡이 모든 게임에서 추가돼요. 게임 화면의 🔀 로 곡을 바꿔요.', games: [] },
   ];
 })();

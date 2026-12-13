@@ -1,9 +1,9 @@
 {
-  "versionCode": 28,
-  "versionName": "mg28",
-  "build": "BOX 28",
-  "beta": true,
-  "notes": "BOX 28: BGM Pocket Arcade Sunday",
+  "versionCode": 29,
+  "versionName": "mg29",
+  "build": "1.0",
+  "beta": false,
+  "notes": "1.0 정식: 베타 종료, 메뉴 음악",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -44,6 +44,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 29
+    },
     {
       "code": 28
     },

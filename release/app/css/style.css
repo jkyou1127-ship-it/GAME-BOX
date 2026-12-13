@@ -404,3 +404,6 @@ body.res-hide .mg-out { display: none; }
 .pack-games { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 10px; } .pack-games span { font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
 .coinlog { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .coinlog li { display: flex; gap: 10px; align-items: baseline; }
 .tile.locked, .rowi.locked { opacity: .55; } .tile.locked b, .rowi.locked b { filter: grayscale(1); }
+
+.menu-bgm { position: fixed; right: 12px; bottom: 12px; z-index: 40; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; opacity: .85; }
+body.mg-open .menu-bgm { display: none; }

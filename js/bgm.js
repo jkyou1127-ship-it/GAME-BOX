@@ -4,7 +4,7 @@
  * - 상점의 Victory Lap BGM 도 같은 방식으로 추가돼요.
  * - 상점의 Midnight Arcade Run BGM 을 사면 세 번째 곡이 어디서나 추가돼요. */
 (() => {
-  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }, { src: 'assets/bgm5.mp3', name: 'Pocket Arcade Sunday' }];
+  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }];
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 무시 */ } return null; };
   const au = new Audio(); au.loop = true; au.preload = 'none'; au.volume = 0.45;
   const on = () => ls('moum.bgm') !== 'off';
@@ -19,7 +19,7 @@
     if (root.dataset.bgm) return; root.dataset.bgm = '1';
     const own = (id) => !!(window.Shop && Shop.owned(id));
     const def = isRhythm(root) ? 0 : 1;
-    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3); if (own('bgm5')) avail.push(4);
+    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3);
     let ti = Number(ls('moum.bgmTrack')); if (!avail.includes(ti)) ti = def;
     const pass = avail.length > 1;
     const head = root.querySelector('.mg-head'); if (!head) return;
@@ -36,4 +36,24 @@
     if (root) attach(root); else if (!au.paused) stop();
   }).observe(document.body, { childList: true });
   window.Bgm = { stop };
+})();
+
+/* 메인 화면 · 메뉴 음악: Pocket Arcade Sunday. 게임을 열면 멈추고 닫으면 다시 나와요. 오른쪽 아래 버튼으로 끄고 켜요. */
+(() => {
+  const KEY = 'moum.menubgm';
+  const get = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } };
+  const au = new Audio('assets/bgm5.mp3'); au.loop = true; au.preload = 'none'; au.volume = 0.35;
+  let armed = false;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'menu-bgm'; btn.setAttribute('aria-label', '메뉴 음악 켜고 끄기');
+  const paint = () => { btn.textContent = get() ? '🎵' : '🔇'; btn.title = get() ? '메뉴 음악 끄기' : '메뉴 음악 켜기'; };
+  const inGame = () => document.body.classList.contains('mg-open') || !!document.querySelector('.mg');
+  const sync = () => { if (armed && get() && !inGame() && !document.hidden) au.play().catch(() => {}); else au.pause(); };
+  btn.addEventListener('click', () => { try { localStorage.setItem(KEY, get() ? 'off' : 'on'); } catch (e) { /* 무시 */ } armed = true; paint(); sync(); });
+  // 브라우저는 첫 터치 뒤에야 소리를 허용해요
+  const arm = () => { armed = true; sync(); document.removeEventListener('pointerdown', arm, true); document.removeEventListener('keydown', arm, true); };
+  document.addEventListener('pointerdown', arm, true); document.addEventListener('keydown', arm, true);
+  document.addEventListener('visibilitychange', sync);
+  new MutationObserver(sync).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+  paint(); document.body.append(btn);
 })();
