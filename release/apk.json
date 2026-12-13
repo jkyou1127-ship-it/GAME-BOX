@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "mg31",
-  "build": "1.2",
+  "versionCode": 32,
+  "versionName": "mg32",
+  "build": "1.3",
   "beta": false,
-  "notes": "1.2: 기본팩 100, 추가팩 200, 코인 모드 3, 포인터 10"
+  "notes": "1.3: 커뮤니티→랭킹, 게시판 삭제"
 }
