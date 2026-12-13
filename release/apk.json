@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "mg19",
-  "build": "BOX 19",
+  "versionCode": 20,
+  "versionName": "mg20",
+  "build": "BOX 20",
   "beta": true,
-  "notes": "리듬 게임 10종, 결과창 닫기 무한로딩 수정"
+  "notes": "소리 밀림 수정"
 }
