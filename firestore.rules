@@ -15,7 +15,7 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
-    // ---- 커뮤니티 (닉네임 · 랭킹 · 게시판): 읽기는 누구나, 쓰기는 이메일로 로그인한 본인만(게스트 제외) ----
+    // ---- 랭킹 (닉네임 · 랭킹): 읽기는 누구나, 쓰기는 이메일로 로그인한 본인만(게스트 제외) ----
     match /profiles/{uid} {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid
@@ -33,16 +33,6 @@ service cloud.firestore {
         && request.resource.data.score is number
         && request.resource.data.at == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
-    }
-    match /board/{id} {
-      allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'nick', 'text', 'at'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12 && !request.resource.data.nick.matches('.*@.*')
-        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
-        && request.resource.data.at == request.time;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
   }
 }

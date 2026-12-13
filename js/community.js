@@ -1,7 +1,6 @@
-/* 커뮤니티: 닉네임 · 게임별 랭킹 · 게시판 (Firestore). 읽기는 누구나, 쓰기는 이메일로 로그인한 사람만(게스트 제외).
+/* 랭킹: 닉네임 · 게임별 랭킹 (Firestore). 읽기는 누구나, 쓰기는 이메일로 로그인한 사람만(게스트 제외).
  *   profiles/{uid}              { nick, updatedAt }
  *   ranks/{게임 id}/entries/{uid} { uid, nick, score, at }   — 게임마다 내 기록 하나
- *   board/{글 id}               { uid, nick, text, at }
  * 규칙은 firestore.rules. 랭킹 점수는 기기에서 올리는 값이라 친목용이에요(조작 가능).
  */
 const Community = (() => {
@@ -47,20 +46,6 @@ const Community = (() => {
       }
       return n;
     },
-    async posts() {
-      const { fb, db } = await Account.store();
-      try { const s = await fb.getDocs(fb.query(fb.collection(db, 'board'), fb.orderBy('at', 'desc'), fb.limit(50))); return s.docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) { throw err(e); }
-    },
-    async post(text) {
-      text = String(text || '').trim();
-      if (!text) throw new Error('내용을 적어 주세요');
-      if (text.length > 200) throw new Error('200자까지 쓸 수 있어요');
-      if (!can()) throw new Error('이메일로 로그인한 뒤에 쓸 수 있어요');
-      if (!C.nick) throw new Error('먼저 닉네임을 정해 주세요');
-      const { fb, db, user } = await Account.store();
-      try { await fb.addDoc(fb.collection(db, 'board'), { uid: user.uid, nick: C.nick, text, at: fb.serverTimestamp() }); } catch (e) { throw err(e); }
-    },
-    async remove(id) { const { fb, db } = await Account.store(); try { await fb.deleteDoc(fb.doc(db, 'board', id)); } catch (e) { throw err(e); } },
   };
   return C;
 })();

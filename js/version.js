@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 31;
-const CODENAME = 'mg31';
-const BUILD = '1.2';
+const VERSION_CODE = 32;
+const CODENAME = 'mg32';
+const BUILD = '1.3';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 32, version: 'mg32', build: '1.3', beta: false, date: '2026-12-13', notes: ['커뮤니티 탭이 랭킹으로 바뀌었어요','게시판 기능을 없앴어요 (글쓰기 · 글 목록 · 삭제)'] },
   { code: 31, version: 'mg31', build: '1.2', beta: false, games: 300, date: '2026-12-13', notes: ['기본 게임팩 5개(새싹 · 물방울 · 바람개비 · 반딧불 · 풍선, 팩마다 20종) 100종 추가 — 무료예요','상점 추가팩 20개(별빛 · 바다 · 숲 … 팩마다 10종) 200종 추가. 게임 탭에서 "구매한 팩만 보기"로 산 팩만 모아 볼 수 있어요','코인으로 여는 모드 3개: 마라톤 · 리듬 러시 · 팩 챌린지','마우스 포인터 10개 추가: 기본 5개 + 상점에서 코인으로 사는 5개 (설정 > 게임 포인터)','시작할 때 기본 코인 1000개를 선물로 주고, 코인 얻는 양이 5배가 됐어요','모바일에서 맨 위 탭이 잘려 새 모드 탭에 못 들어가던 문제를 고쳤어요 (옆으로 밀어서 볼 수 있어요)'] },
   { code: 30, version: 'mg30', build: '1.1', beta: false, date: '2026-12-13', notes: ['GAME BOX 1기를 선언합니다! 베타를 지나 정식으로 문을 연 첫 시즌이에요'] },
   { code: 29, version: 'mg29', build: '1.0', beta: false, date: '2026-12-13', notes: ['베타가 끝났어요! GAME BOX 1.0 정식 버전이에요','메인 화면과 메뉴에서 음악(Pocket Arcade Sunday)이 흘러요. 오른쪽 아래 🎵 버튼으로 끄고 켜요. 게임을 열면 멈추고 닫으면 다시 나와요'] },
