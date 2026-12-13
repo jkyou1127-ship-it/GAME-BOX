@@ -5,9 +5,9 @@
 
   /* ---------- 미니게임 목록 ----------
    * r: 리듬게임 관련이면 R 표식 · m: 모바일(터치) 권장이면 M 표식 */
-  const MG_CATS = [['rhythm', '<i class="mg-r">R</i> 리듬 전용'], ['reflex', '순발력'], ['sense', '감각']];
-  /* 'orig' 는 분류가 아니라 필터: o 표시가 붙은 오리지널 게임만 모은다 (전체 보기에서는 각자 분류에 들어 있다) */
-  const mgIn = (g, k) => (k === 'orig' ? !!g.o : k === 'rhythm' ? !!g.r : !g.r && g.cat === k);
+  const MG_CATS = [['rhythm', '<i class="mg-tag">리듬</i> 리듬 전용'], ['reflex', '<i class="mg-tag t-reflex">순발</i> 순발력'], ['sense', '<i class="mg-tag t-sense">감각</i> 감각']];
+  const TAGS = { rhythm: ['리듬', ''], reflex: ['순발', 't-reflex'], sense: ['감각', 't-sense'] };
+  const mgIn = (g, k) => (k === 'rhythm' ? !!g.r : !g.r && g.cat === k);
   const MG_LIST = [
     { id: 'copy', cat: 'rhythm', r: true, name: '리듬 따라 치기', desc: '한 마디 리듬을 듣고 똑같이 치기. 5판, 갈수록 어려워져요 (소리 나요)' },
     { id: 'trill', m: true, cat: 'rhythm', r: true, name: '트릴 연타 (10초)', desc: '왼쪽 · 오른쪽 번갈아 치기. 같은 쪽 두 번이면 콤보 끊김 (F · J)' },
@@ -32,26 +32,104 @@
     { id: 'ticks', o: true, cat: 'sense', name: '5초 감각', desc: '시계가 사라진 뒤에도 속으로 세다가 정확히 5.00초에 멈추기. 3판' },
     { id: 'mathrush', o: true, cat: 'sense', name: '암산 러시', desc: '보기 4개 중 답 고르기 (1~4 키). 30초, 맞힌 수 − 틀린 수' },
   ];
-  const mgCard = (g) => `<button class="mg-card" data-act="mg-open" data-game="${g.id}"><b>${g.o ? '<i class="mg-o" title="오리지널">O</i>' : ''}${g.r ? '<i class="mg-r" title="리듬게임 관련">R</i>' : ''}${g.m ? '<i class="mg-m" title="모바일 권장">M</i>' : ''}${esc(g.name)}</b><span>${esc(g.desc)}</span><small>${esc(MiniGames.best(g.id))}</small></button>`;
+  const mgCard = (g) => `<button class="mg-card" data-act="mg-open" data-game="${g.id}"><b><i class="mg-tag ${TAGS[g.r ? 'rhythm' : g.cat][1]}">${TAGS[g.r ? 'rhythm' : g.cat][0]}</i>${g.m ? '<i class="mg-m" title="모바일 권장">M</i>' : ''}${esc(g.name)}</b><span>${esc(g.desc)}</span><small>${esc(MiniGames.best(g.id))}</small></button>`;
 
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['changelog', '업데이트 내역'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['changelog', '업데이트 내역'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   function viewGames() {
     const c = state.cat;
-    const chips = [['all', '전체'], ...MG_CATS, ['orig', '<i class="mg-o">O</i> 오리지널']].map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l} <span>${k === 'all' ? MG_LIST.length : MG_LIST.filter((g) => mgIn(g, k)).length}</span></button>`).join('');
-    const groups = (c === 'orig' ? [['orig', '오리지널']] : MG_CATS.filter(([k]) => c === 'all' || c === k))
+    const chips = [['all', '전체'], ...MG_CATS].map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l} <span>${k === 'all' ? MG_LIST.length : MG_LIST.filter((g) => mgIn(g, k)).length}</span></button>`).join('');
+    const groups = MG_CATS.filter(([k]) => c === 'all' || c === k)
       .map(([k, l]) => `${c === 'all' ? `<h4 class="sub">${l}</h4>` : ''}<div class="mg-list">${MG_LIST.filter((g) => mgIn(g, k)).map(mgCard).join('')}</div>`).join('');
     return `<div class="view-head"><h1>미니게임</h1></div>
       <section class="panel"><div class="seg mg-cats" role="tablist">${chips}</div>${groups}
-        <p class="muted small"><i class="mg-o">O</i> 오리지널(이 앱에서 새로 만든 게임) · <i class="mg-r">R</i> 리듬게임 관련 · <i class="mg-m">M</i> 모바일 권장 (손가락으로 하면 더 좋아요). 최고 기록은 이 기기에 저장돼요.</p>
+        <p class="muted small">앞의 태그는 분류예요 · <i class="mg-m">M</i> 모바일 권장 (손가락으로 하면 더 좋아요). 최고 기록은 이 기기에 저장돼요.</p>
+      </section>`;
+  }
+
+  /* ---------- 모드: 스테이지 · 미션 · 아케이드 ---------- */
+  const gname = (id) => (MG_LIST.find((g) => g.id === id) || { name: id }).name;
+  function viewModes() {
+    Modes.ensureDay();
+    const m = Modes.st, arc = Modes.arc;
+    const stages = Modes.STAGES.map((x, i) => `<button class="stage ${i < m.stage ? 'clear' : i > m.stage ? 'lock' : ''}" data-act="stage" data-i="${i}"${i > m.stage ? ' disabled' : ''}><b>스테이지 ${i + 1}</b><span>${esc(gname(x.g))}</span><span>${Modes.TIER[x.tier]} · ${Modes.goalText(x.g, x.tier)}</span></button>`).join('');
+    const ms = m.missions.map((x, i) => `<div class="mission ${x.done ? 'done' : ''}"><div><b>${esc(gname(x.g))}</b><br><span class="muted small">${Modes.TIER[x.tier]} · 목표 ${Modes.goalText(x.g, x.tier)}</span></div>${x.done ? '<span>완료 ✓</span>' : `<button class="btn sm primary" data-act="mission" data-i="${i}">도전</button>`}</div>`).join('');
+    let arcade;
+    if (!arc) arcade = `<p class="muted small">랜덤 게임 5판. 판마다 목표를 넘기면 점수(쉬움 100 · 보통 200 · 어려움 300), 못 넘기면 목숨이 하나 줄어요. 목숨은 3개예요.</p><button class="btn primary" data-act="arcade">시작</button>`;
+    else if (arc.over) arcade = `<div class="arc-box"><b>끝! ${arc.points}점${arc.newBest ? ' · 최고 기록!' : ''}</b><span class="muted small">${arc.log.map((x) => `${esc(gname(x.g))} ${x.lvl < 0 ? '✗' : '✓'}`).join(' · ')}</span><button class="btn primary" data-act="arcade">다시 하기</button></div>`;
+    else arcade = `<div class="arc-box"><span class="arc-lives">${'♥'.repeat(arc.lives)}${'♡'.repeat(3 - arc.lives)}</span><b>${arc.n + 1} / ${arc.games.length} 판 · ${arc.points}점</b><span class="muted small">다음: ${esc(gname(arc.games[arc.n]))} (쉬움 목표 ${Modes.goalText(arc.games[arc.n], 0)})</span><button class="btn primary" data-act="arcade-next">다음 게임</button></div>`;
+    return `<div class="view-head"><h1>모드</h1></div>
+      <section class="panel modes">
+        <div><h4 class="sub">스테이지 <span class="muted small">${m.stage} / ${Modes.STAGES.length} 클리어</span></h4><div class="stages">${stages}</div>
+          <p class="muted small">앞 스테이지를 깨면 다음 스테이지가 열려요. 목표 점수를 넘기면 클리어예요.</p></div>
+        <div><h4 class="sub">오늘의 미션 <span class="muted small">${m.streak ? `${m.streak}일 연속` : ''}</span></h4>${ms}
+          <p class="muted small">미션은 매일 바뀌어요. 셋 다 하면 연속 일수가 올라가요.</p></div>
+        <div><h4 class="sub">아케이드 <span class="muted small">최고 ${m.arcadeBest}점</span></h4>${arcade}</div>
       </section>`;
   }
 
   function viewChangelog() {
     const logs = CHANGELOG.map((c) => `<div class="log"><h3>${esc(versionLabel(c.build, c.version, c.beta))} <span class="muted small">${esc(c.date || '')} · 코드 ${c.code}</span></h3><ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
     return `<div class="view-head"><h1>업데이트 내역</h1></div><section class="panel">${logs}</section>`;
+  }
+
+  /* ---------- 테마 ---------- */
+  function themeUi() {
+    const cur = Theme.current, skins = Theme.all();
+    const skinBtn = (sk) => `<button class="skin ${cur.skin === (sk ? sk.id : '') ? 'on' : ''}" data-act="theme-skin" data-skin="${sk ? sk.id : ''}"${sk ? ` style="--sb:${sk.bg};--ss:${sk.surface2};--sa:${sk.accent};--st:${sk.text}"` : ' style="--sb:#0f0f0e;--ss:#1b1b19;--sa:#f2c200;--st:#eee"'}><i></i>${sk ? esc(sk.name) : '기본'}</button>`;
+    const acc = cur.skin ? cur.skinAccent : cur.accent;
+    const swatches = Theme.ACCENTS.map((a) => `<button class="swatch ${acc === a.id ? 'on' : ''}" data-act="theme-accent" data-accent="${a.id}" style="--c:${a.color}"><span></span>${a.name}</button>`).join('')
+      + `<label class="swatch ${acc === 'custom' ? 'on' : ''}">직접 <input type="color" id="themeCustom" value="${cur.custom}"></label>`
+      + (cur.skin ? `<button class="swatch ${!acc ? 'on' : ''}" data-act="theme-accent" data-accent="">테마 색</button>` : '');
+    const mine = (cur.mine || []).find((m) => m.id === cur.skin);
+    return `<div class="skins">${skinBtn(null)}${skins.map(skinBtn).join('')}</div>
+      ${cur.skin ? '' : `<div class="seg">${Theme.MODES.map(([k, l]) => `<button class="${cur.mode === k ? 'on' : ''}" data-act="theme-mode" data-mode="${k}">${l}</button>`).join('')}</div>`}
+      <div class="swatches">${swatches}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="theme-make" data-lv="0">새 테마 만들기</button><button class="btn" data-act="theme-make" data-lv="1">S-에디터</button><button class="btn" data-act="theme-make" data-lv="2">ML-에디터</button>
+        ${mine ? `<button class="btn" data-act="theme-edit">지금 테마 고치기</button><button class="btn danger" data-act="theme-del">지우기</button>` : ''}</div>
+      <p class="muted small">S-에디터는 모서리 · 그림자 · 글꼴 · 무늬 같은 세부, ML-에디터는 내용 폭 · 간격 · 글자 크기까지 바꿔요. 이 기기에만 저장돼요.</p>`;
+  }
+  /* 입력 창 만들기 (BEATLOG 와 같은 방식). fields: {k,label,type,...}. onInput 은 값이 바뀔 때마다(미리 보기용) */
+  function openForm(title, fields, init, onSave, onInput) {
+    const dlg = $('#modal'), body = $('#modalBody'), form = $('#modalForm');
+    $('#modalTitle').textContent = title;
+    body.innerHTML = '<div class="fields">' + fields.map((f) => {
+      if (f.type === 'section') return `<div class="field-section">${esc(f.label)}</div>`;
+      const v = init[f.k];
+      let inp;
+      if (f.type === 'select') inp = `<select name="${f.k}">${f.opts.map(([o, l]) => `<option value="${o}"${o === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      else if (f.type === 'range') inp = `<input type="range" name="${f.k}" min="${f.min}" max="${f.max}" step="1" value="${v}">`;
+      else inp = `<input type="${f.type}" name="${f.k}" value="${esc(v)}"${f.type === 'text' ? ' maxlength="20"' : ''}>`;
+      return `<div class="field ${f.half ? 'half' : ''}"><label>${esc(f.label)}</label>${inp}</div>`;
+    }).join('') + '</div>';
+    const read = () => { const o = {}; fields.forEach((f) => { if (f.type === 'section') return; const e = form.elements[f.k]; o[f.k] = f.type === 'range' ? Number(e.value) : e.value; }); return o; };
+    form.oninput = () => onInput && onInput(read());
+    form.onsubmit = null;
+    dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue === 'ok') { try { onSave(read()); } catch (e) { toast(e.message); } } Theme.apply(); render(); };
+    dlg.returnValue = ''; dlg.showModal();
+  }
+  const LV = [['normal', '보통'], ['narrow', '좁게'], ['wide', '넓게'], ['full', '꽉 차게']];
+  function themeForm(editId, lv) {
+    const base = editId ? (Theme.all().find((m) => m.id === editId) || Theme.snapshot()) : Theme.snapshot();
+    const a = base.adv || {};
+    const init = { ...base, ok: a.ok || '#008a17', ng: a.ng || '#d63a3b', radius: a.radius == null ? 4 : a.radius, rule: a.rule || 'dashed', shadow: a.shadow || 'none', pattern: a.pattern || 'none', font: a.font || 'default', mark: a.mark || 'thin', markAlpha: a.markAlpha == null ? 40 : a.markAlpha, width: a.width || 'normal', density: a.density || 'normal', topbar: a.topbar || 'sticky', fontScale: a.fontScale || 100 };
+    const col = (k, label) => ({ k, label, type: 'color', half: true });
+    const sel = (k, label, opts) => ({ k, label, type: 'select', opts, half: true });
+    const fields = [{ k: 'name', label: '이름', type: 'text' }, sel('base', '밝기', [['dark', '어두움'], ['light', '밝음']]),
+      col('accent', '강조색'), col('bg', '배경'), col('surface', '카드'), col('surface2', '카드(진하게)'), col('line', '선'), col('text', '글자'), col('text2', '연한 글자')];
+    if (lv >= 1) fields.push({ type: 'section', label: 'S-에디터 · 세부' }, col('ok', '맞음 색'), col('ng', '틀림 색'),
+      { k: 'radius', label: '모서리 둥글기', type: 'range', min: 0, max: 20 },
+      sel('rule', '구분선', [['dashed', '점선'], ['solid', '실선'], ['none', '없음']]), sel('shadow', '그림자', [['none', '없음'], ['soft', '부드럽게'], ['strong', '진하게']]),
+      sel('pattern', '배경 무늬', [['none', '없음'], ['dots', '점'], ['grid', '격자'], ['lines', '줄']]), sel('font', '글꼴', [['default', '기본'], ['mono', '고정폭'], ['serif', '명조']]),
+      sel('mark', '형광펜', [['thin', '얇게'], ['thick', '굵게']]), { k: 'markAlpha', label: '형광펜 진하기', type: 'range', min: 10, max: 100 });
+    if (lv >= 2) fields.push({ type: 'section', label: 'ML-에디터 · 레이아웃' }, sel('width', '내용 폭', LV), sel('density', '간격', [['normal', '보통'], ['compact', '촘촘히'], ['roomy', '넉넉히']]),
+      sel('topbar', '위쪽 바', [['sticky', '따라다니게'], ['static', '고정 안 함']]), { k: 'fontScale', label: '글자 크기 %', type: 'range', min: 80, max: 130 });
+    const build = (v) => ({ name: v.name, base: v.base, accent: v.accent, bg: v.bg, surface: v.surface, surface2: v.surface2, line: v.line, text: v.text, text2: v.text2,
+      adv: { ok: v.ok, ng: v.ng, radius: v.radius, rule: v.rule, shadow: v.shadow, pattern: v.pattern, font: v.font, mark: v.mark, markAlpha: v.markAlpha, width: v.width, density: v.density, topbar: v.topbar, fontScale: v.fontScale } });
+    openForm(editId ? '테마 고치기' : lv ? (lv === 2 ? 'ML-에디터' : 'S-에디터') : '새 테마', fields, init, (v) => { Theme.saveMine(build(v), editId); toast('테마를 저장했어요'); }, (v) => Theme.preview(build(v)));
+    Theme.preview(build(init));
   }
 
   function viewSettings() {
@@ -86,6 +164,7 @@
     return `<div class="view-head"><h1>설정</h1></div>
       <section class="panel">
         <h4 class="sub">계정 · 기록 동기화</h4>${acc}
+        <h4 class="sub">테마</h4>${themeUi()}
         <h4 class="sub">게임 안 마우스 포인터</h4>
         <div class="seg">${curChips}</div>
         <p class="muted small">미니게임을 하는 동안 마우스 포인터 모양이에요 (컴퓨터에서만 보여요).</p>
@@ -153,7 +232,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModes, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}</button>`).join('');
     $('#versionChip').textContent = APP_VERSION_LABEL;
@@ -192,9 +271,19 @@
 
   /* ---------- 이벤트 ---------- */
   const ACTS = {
+    'theme-skin': (el) => { Theme.set({ skin: el.dataset.skin }); render(); },
+    'theme-mode': (el) => { Theme.set({ mode: el.dataset.mode }); render(); },
+    'theme-accent': (el) => { Theme.set(Theme.current.skin ? { skinAccent: el.dataset.accent } : { accent: el.dataset.accent }); render(); },
+    'theme-make': (el) => themeForm('', Number(el.dataset.lv)),
+    'theme-edit': () => themeForm(Theme.current.skin, 2),
+    'theme-del': () => { if (confirm('이 테마를 지울까요?')) { Theme.removeMine(Theme.current.skin); render(); } },
+    stage: (el) => Modes.startStage(Number(el.dataset.i)),
+    mission: (el) => Modes.startMission(Number(el.dataset.i)),
+    arcade: () => Modes.startArcade(),
+    'arcade-next': () => Modes.nextArcade(),
     cat: (el) => { state.cat = el.dataset.cat; render(); },
     cur: (el) => { MiniGames.setCursor(el.dataset.cur); render(); },
-    'mg-open': (el) => MiniGames.open(el.dataset.game),
+    'mg-open': (el) => { Modes.cancel(); MiniGames.open(el.dataset.game); },
     export: () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([Store.exportJson()], { type: 'application/json' }));
@@ -253,6 +342,7 @@
     if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el);
   });
   document.addEventListener('change', (ev) => {
+    if (ev.target.id === 'themeCustom') { const cur = Theme.current; Theme.set(cur.skin ? { skinAccent: 'custom', custom: ev.target.value } : { accent: 'custom', custom: ev.target.value }); render(); }
     if (ev.target.id === 'autoUpd') Updater.auto = ev.target.checked;
     if (ev.target.id === 'importFile' && ev.target.files[0]) {
       ev.target.files[0].text().then((t) => { Store.importJson(t); toast('기록을 가져왔어요'); render(); }).catch(() => toast('가져오지 못했어요: 올바른 백업 파일이 아니에요'));
@@ -265,6 +355,21 @@
   // 계정 상태가 바뀌면 설정 화면을 다시 그린다 (입력 중이 아닐 때만). 서버에서 기록을 받았으면 게임 목록의 최고 기록도 새로 그린다
   Account.onChange(() => { const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if (state.view === 'settings' && !typing) render(); });
   Account.onApplied = () => { if (state.view === 'games' && !document.body.classList.contains('mg-open')) render(); toast('다른 기기의 기록을 받았어요'); };
+  Modes.onChange((msg) => { if (msg) toast(msg); if (state.view === 'modes' && !document.body.classList.contains('mg-open')) render(); });
+
+  /* ---------- 이스터 에그 ---------- */
+  // 1) 로고 아이콘을 7번 빠르게 누르면 빙글 돈다  2) ↑↑↓↓←→←→ B A 를 누르면 무지개
+  let eggN = 0, eggT = 0;
+  document.addEventListener('click', (ev) => {
+    const img = ev.target.closest('.brand-icon img'); if (!img) return;
+    clearTimeout(eggT); eggT = setTimeout(() => { eggN = 0; }, 900);
+    if (++eggN >= 7) { eggN = 0; img.classList.add('egg-spin'); setTimeout(() => img.classList.remove('egg-spin'), 900); toast('🎮 GAME BOX 를 찾아 주셔서 고마워요! — cupompu'); }
+  });
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; let kq = [];
+  document.addEventListener('keydown', (ev) => {
+    kq.push(ev.key.length === 1 ? ev.key.toLowerCase() : ev.key); kq = kq.slice(-KONAMI.length);
+    if (kq.join() === KONAMI.join()) { kq = []; document.documentElement.classList.add('egg-rainbow'); setTimeout(() => document.documentElement.classList.remove('egg-rainbow'), 10500); toast('🌈 코나미 코드! 무지개를 드릴게요'); }
+  });
   Account.autoStart();
   if (Account.isLink(location.href)) { state.view = 'settings'; render(); completeLink(location.href, true); }
   render();

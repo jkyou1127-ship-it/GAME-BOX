@@ -14,7 +14,9 @@ const MiniGames = (() => {
   /* 최고 기록은 기록(Store.data.minigames)에 둬서 로그인하면 계정으로 동기화된다 (js/store.js 의 mergeMinigames) */
   const best = (id) => (Store.data.minigames || {})[id] || null;
   /** 최고 기록이면 저장하고 true */
+  const resultFns = []; // 모드(스테이지 · 미션 · 아케이드)가 판이 끝날 때마다 점수를 받는다
   const saveBest = (id, rec) => {
+    resultFns.forEach((f) => { try { f(id, rec.score); } catch (e) { /* 모드 오류가 게임을 막지 않게 */ } });
     if (!MG_LOWER_IS_BETTER[id] && !(rec.score > 0)) return false; // 0점은 기록하지 않는다
     const r = { ...rec, at: Date.now() };
     if (!mgBetter(id, r, best(id))) return false;
@@ -865,7 +867,7 @@ const MiniGames = (() => {
 
   const GAMES = { simon, react, tap, copy, trill, hold, speed, circle, knob, pitch, color, stop };
   return {
-    open(id) { if (GAMES[id]) GAMES[id](); }, close, best: bestText,
+    open(id) { if (GAMES[id]) GAMES[id](); }, close, best: bestText, onResult(fn) { resultFns.push(fn); },
     /** 오리지널 게임 등록: id 는 영문 소문자 2~12자(기록 키). fmt(기록) → 목록에 보일 최고 기록 문구 */
     register(id, fn, fmt) { GAMES[id] = fn; EXT_FMT[id] = fmt; },
     /** 게임을 만들 때 쓰는 공통 도구 */

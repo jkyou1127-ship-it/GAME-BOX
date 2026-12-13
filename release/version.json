@@ -1,9 +1,9 @@
 {
-  "versionCode": 10,
-  "versionName": "mg10",
-  "build": "BOX 10",
+  "versionCode": 11,
+  "versionName": "mg11",
+  "build": "BOX 11",
   "beta": true,
-  "notes": "오리지널 9종, 플랫폼 아이콘 · 배지, 자동 재시작",
+  "notes": "테마 10종 + 에디터, 스테이지/미션/아케이드 모드, 분류 태그, 이스터 에그",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -11,9 +11,11 @@
     "js/app.js",
     "js/config.js",
     "js/minigames.js",
+    "js/modes.js",
     "js/originals.js",
     "js/store.js",
     "js/sync.js",
+    "js/theme.js",
     "js/updater.js",
     "js/version.js",
     "icons/icon-192.png",
@@ -25,6 +27,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 11
+    },
     {
       "code": 10
     },
