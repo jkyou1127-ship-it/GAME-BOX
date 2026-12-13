@@ -186,12 +186,12 @@
   }
 
   /* =========================================================
-   * 6. 키 누르기: 나온 글자 키를 누른다 (A S D F J K L). 20초, 맞힌 수. 틀리면 콤보만 끊긴다
+   * 6. 키 누르기: 나온 글자 키를 누른다 (A S D F J K L). 20초, 맞힌 수. 틀리면 맞힌 수가 1개 줄고 콤보가 끊긴다
    * ========================================================= */
   function keys() {
     const SEC = 20; const L = ['A', 'S', 'D', 'F', 'J', 'K', 'L'];
     const root = shell('키 누르기', frame(`
-      <p class="mg-help">나온 글자와 <b>같은 키</b>를 누르세요 (화면의 글자 버튼도 돼요). ${SEC}초 동안 맞힌 수. 틀리면 콤보가 끊겨요</p>
+      <p class="mg-help">나온 글자와 <b>같은 키</b>를 누르세요 (화면의 글자 버튼도 돼요). ${SEC}초 동안 맞힌 수. <b>틀리면 맞힌 수가 1개 줄고</b> 콤보가 끊겨요</p>
       <div class="mg-tapstat"><span><b data-v="n">0</b>개</span><span>콤보 <b data-v="c">0</b></span><span><b data-v="t">${SEC}</b>초</span></div>
       <div class="mg-letter" data-v="big">?</div>
       <div class="mg-opts4 mg-keys">${L.map((c) => `<button data-k="${c}">${c}</button>`).join('')}</div>
@@ -203,7 +203,7 @@
     function press(c) {
       if (!running) return;
       if (c === want) { ok++; combo++; maxC = Math.max(maxC, combo); v('n').textContent = String(ok); v('c').textContent = String(combo); next(); }
-      else { combo = 0; v('c').textContent = '0'; big.classList.add('bad'); setTimeout(() => big.classList.remove('bad'), 120); }
+      else { combo = 0; v('c').textContent = '0'; ok = Math.max(0, ok - 1); v('n').textContent = String(ok); big.classList.add('bad'); setTimeout(() => big.classList.remove('bad'), 120); }
     }
     function stop(done) {
       running = false; clearInterval(iv); big.textContent = done ? '끝!' : '멈췄어요';

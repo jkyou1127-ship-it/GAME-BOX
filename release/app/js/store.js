@@ -4,10 +4,13 @@ const STORE_KEY = 'moum.v1';
 const MG_LOWER_IS_BETTER = { react: true, color: true, schulte: true, pairs: true, sndrt: true, gonogo: true, arrowrt: true };
 const mgBetter = (id, x, y) => !y || (MG_LOWER_IS_BETTER[id] ? x.score < y.score : x.score > y.score);
 
+/* 점수 규칙이 바뀐 게임은 그 시각 이전 기록을 버린다 (이 기기 · 서버 · 다른 기기에서 받은 기록 모두). 예전 기록이 다시 섞여 들어오지 않게 여기서 걸러요 */
+const RESET_BEFORE = { keys: 1797151433101 }; // 키 누르기: 틀리면 맞힌 수 −1 규칙 (BOX 16)
+
 /** 기록 정리: 게임 id · 점수가 올바른 것만 */
 function cleanMinigames(m) {
   const out = {};
-  if (m && typeof m === 'object') for (const [k, r] of Object.entries(m)) if (/^[a-z]{2,16}$/.test(k) && r && typeof r === 'object' && Number.isFinite(r.score)) out[k] = r;
+  if (m && typeof m === 'object') for (const [k, r] of Object.entries(m)) if (/^[a-z]{2,16}$/.test(k) && r && typeof r === 'object' && Number.isFinite(r.score) && !(RESET_BEFORE[k] && !(r.at >= RESET_BEFORE[k]))) out[k] = r;
   return out;
 }
 /** 두 기기의 기록: 게임마다 더 좋은 쪽. 그래서 어느 쪽이 먼저든 같은 결과가 되고 충돌이 없다 */
@@ -27,7 +30,7 @@ const Store = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-      if (d && typeof d === 'object' && d.minigames && typeof d.minigames === 'object') this.data.minigames = d.minigames;
+      if (d && typeof d === 'object' && d.minigames && typeof d.minigames === 'object') this.data.minigames = cleanMinigames(d.minigames);
     } catch (e) { /* 깨진 저장값은 무시 */ }
   },
   save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); } catch (e) { /* 저장 공간 없음 */ } this.listeners.forEach((f) => f()); },
