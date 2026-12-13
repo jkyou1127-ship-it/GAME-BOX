@@ -1,0 +1,123 @@
+/* 계정 · 기록 동기화 (Firebase Auth 이메일/비밀번호 + Firestore users/{uid})
+ *
+ * 로그인하면 최고 기록을 계정에 올려 두고, 같은 계정으로 로그인한 웹 · PC 앱 · Android 앱이 같은 기록을 쓴다.
+ * 기록은 게임마다 "더 좋은 쪽"으로 합친다(js/store.js mergeMinigames). 어느 쪽이 먼저든 결과가 같아서 충돌이 없다.
+ *   - 로그인 직후: 서버 기록과 이 기기 기록을 합쳐서 양쪽에 반영
+ *   - 기록이 바뀔 때: 잠깐 모아서 올림 (1.5초)
+ *   - 다른 기기에서 바뀌면: 실시간으로 받아서 합침
+ * Firebase SDK 는 로그인했거나 로그인 화면에서 필요할 때만 불러온다 (처음 켤 때는 받지 않는다).
+ * users/{uid}: { minigames, rev, device, app, updatedAt } — 규칙은 firestore.rules
+ */
+const Account = (() => {
+  const SDK = 'https://www.gstatic.com/firebasejs/11.0.2/';
+  const HINT = 'moum.signedIn'; // 이 기기에서 로그인한 적이 있으면 켤 때 바로 연결한다
+  const PUSH_MS = 1500;
+  let fb = null; let auth = null; let db = null;
+  let user = null; let unsub = null; let pushT = 0; let loading = null;
+  const listeners = new Set();
+
+  const A = {
+    status: 'off',   // off(로그아웃) | connecting | idle | syncing | offline | error
+    error: '',
+    lastAt: 0,
+    onApplied: null, // 서버 기록을 받아 이 기기 기록이 바뀌었을 때 (화면을 다시 그린다)
+    get user() { return user; },
+    get email() { return user ? user.email : ''; },
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+
+    /** 켤 때: 이 기기에서 로그인한 적이 있으면 SDK 를 불러 자동으로 이어 간다 */
+    autoStart() {
+      let hint = false; try { hint = localStorage.getItem(HINT) === '1'; } catch (e) { /* 무시 */ }
+      if (hint) A.ready().catch(() => {});
+    },
+
+    async signUp(email, password) { await A.ready(); try { await fb.createUserWithEmailAndPassword(auth, email.trim(), password); } catch (e) { throw authError(e); } },
+    async signIn(email, password) { await A.ready(); try { await fb.signInWithEmailAndPassword(auth, email.trim(), password); } catch (e) { throw authError(e); } },
+    async resetPassword(email) { await A.ready(); try { await fb.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw authError(e); } },
+    async signOut() { await A.ready(); await fb.signOut(auth); }, // 이 기기의 기록은 그대로 남는다
+    /** 지금 동기화 (버튼) */
+    async syncNow() { if (!user) return; clearTimeout(pushT); await push(); },
+
+    /** SDK 를 불러 Firebase 를 시작한다 (한 번만) */
+    ready() {
+      if (auth) return Promise.resolve();
+      if (!loading) {
+        loading = (async () => {
+          if (typeof FIREBASE_CONFIG === 'undefined') throw new Error('Firebase 설정이 없습니다');
+          set('connecting');
+          const [app, au, fs] = await Promise.all([import(`${SDK}firebase-app.js`), import(`${SDK}firebase-auth.js`), import(`${SDK}firebase-firestore.js`)]);
+          fb = { ...au, ...fs };
+          const a = app.initializeApp(FIREBASE_CONFIG);
+          auth = au.getAuth(a); db = fs.getFirestore(a);
+          fb.onAuthStateChanged(auth, onUser);
+        })().catch((e) => { loading = null; fb = auth = db = null; set('error', '서버에 연결하지 못했어요. 인터넷을 확인해 주세요'); throw e; });
+      }
+      return loading;
+    },
+
+    /** 테스트용: 가짜 Firebase 를 넣는다 */
+    _use(f, a, d) { fb = f; auth = a; db = d; loading = Promise.resolve(); fb.onAuthStateChanged(auth, onUser); },
+  };
+
+  function set(status, error = '') { A.status = status; A.error = error; listeners.forEach((f) => f()); }
+  const deviceLabel = () => (window.moumAndroid ? 'Android 앱' : window.moumDesktop ? 'PC 앱' : '웹');
+  const ref = () => fb.doc(db, 'users', user.uid);
+
+  function authError(e) {
+    const m = {
+      'auth/invalid-email': '이메일 형식이 올바르지 않아요',
+      'auth/missing-password': '비밀번호를 입력해 주세요',
+      'auth/weak-password': '비밀번호는 6자 이상이어야 해요',
+      'auth/email-already-in-use': '이미 가입된 이메일이에요. 로그인해 주세요',
+      'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요',
+      'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않아요',
+      'auth/user-not-found': '이메일 또는 비밀번호가 맞지 않아요',
+      'auth/too-many-requests': '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요',
+      'auth/network-request-failed': '인터넷 연결을 확인해 주세요',
+      'auth/operation-not-allowed': 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜야 해요',
+    }[e && e.code];
+    return new Error(m || `로그인에 실패했어요 (${(e && (e.code || e.message)) || '알 수 없는 오류'})`);
+  }
+
+  function onUser(u) {
+    if (unsub) { unsub(); unsub = null; }
+    clearTimeout(pushT);
+    user = u || null;
+    try { if (u) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); } catch (e) { /* 무시 */ }
+    if (!u) { set('off'); return; }
+    set('syncing');
+    // 실시간 구독: 처음 받을 때 이 기기 기록과 합치고, 이후 다른 기기에서 바뀌면 받는다
+    unsub = fb.onSnapshot(ref(), { includeMetadataChanges: false }, (snap) => {
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; // 내가 방금 쓴 것
+      const remote = snap.exists() ? cleanMinigames(snap.data().minigames) : {};
+      const merged = mergeMinigames(Store.data.minigames, remote);
+      if (JSON.stringify(merged) !== JSON.stringify(cleanMinigames(Store.data.minigames))) {
+        Store.setMinigames(merged);
+        if (A.onApplied) A.onApplied();
+      }
+      // 합친 결과가 서버와 다르면(이 기기에 더 좋은 기록이 있으면) 올린다
+      if (JSON.stringify(merged) !== JSON.stringify(remote)) schedulePush(0); else { A.lastAt = Date.now(); set('idle'); }
+    }, (e) => {
+      set(e && e.code === 'permission-denied' ? 'error' : 'offline',
+        e && e.code === 'permission-denied' ? '서버가 기록 저장을 허용하지 않아요 (Firestore 규칙을 확인해 주세요)' : '인터넷이 연결되면 다시 동기화해요');
+    });
+  }
+
+  function schedulePush(ms = PUSH_MS) { if (!user) return; clearTimeout(pushT); pushT = setTimeout(() => push().catch(() => {}), ms); }
+
+  async function push() {
+    if (!user) return;
+    set('syncing');
+    try {
+      await fb.setDoc(ref(), { minigames: cleanMinigames(Store.data.minigames), rev: Date.now(), device: deviceLabel(), app: 'game-box', updatedAt: fb.serverTimestamp() });
+      A.lastAt = Date.now(); set('idle');
+    } catch (e) {
+      set(e && e.code === 'permission-denied' ? 'error' : 'offline', e && e.code === 'permission-denied' ? '서버가 기록 저장을 허용하지 않아요 (Firestore 규칙을 확인해 주세요)' : '인터넷이 연결되면 다시 올려요');
+      throw e;
+    }
+  }
+
+  Store.onSave(() => schedulePush());
+  window.addEventListener('online', () => { if (user && (A.status === 'offline')) schedulePush(0); });
+  return A;
+})();

@@ -387,3 +387,8 @@ body.mg-open { overflow: hidden; }
 
 
 @keyframes egg-in { from { transform: scale(.4); opacity: 0; } }
+
+/* 계정 */
+form.acc .row input { flex: 1; min-width: 150px; }
+.acc-msg { min-height: 1.3em; margin: 6px 0 0; color: var(--ng); }
+.acc-msg.muted { color: var(--text-2); }

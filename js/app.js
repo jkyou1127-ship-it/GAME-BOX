@@ -53,8 +53,20 @@
       <h4 class="sub">앱 받기</h4>
       <div class="row"><a class="btn" href="${Updater.apkUrl()}">Android 앱 (APK)</a><a class="btn" href="${Updater.exeUrl()}">Windows 앱 (exe, 설치 없이 실행)</a></div>
       <p class="muted small">iOS는 웹 전용이에요: Safari → 공유 → 홈 화면에 추가. 그 밖의 브라우저(Chrome · Edge)는 주소창의 설치 버튼으로 웹 앱을 설치할 수 있어요.</p>` : '';
+    const stText = { off: '로그아웃 상태', connecting: '연결하는 중…', idle: '동기화됨', syncing: '동기화하는 중…', offline: Account.error || '오프라인', error: Account.error || '오류' };
+    const acc = Account.user ? `
+        <p>${esc(Account.email)} <span class="muted small">· ${esc(stText[Account.status] || '')}${Account.lastAt && Account.status === 'idle' ? ` (${new Date(Account.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})` : ''}</span></p>
+        <div class="row"><button class="btn" data-act="sync">지금 동기화</button><button class="btn ghost" data-act="signout">로그아웃</button></div>
+        <p class="muted small">같은 계정으로 로그인한 웹 · PC 앱 · Android 앱이 같은 최고 기록을 써요. 기기마다 기록이 다르면 게임마다 더 좋은 기록이 남아요.</p>` : `
+        <form class="acc" data-act-form="signin" autocomplete="on">
+          <div class="row"><input type="email" id="accEmail" placeholder="이메일" autocomplete="username" required><input type="password" id="accPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" required></div>
+          <div class="row"><button class="btn primary" type="submit">로그인</button><button class="btn" type="button" data-act="signup">가입</button><button class="btn ghost" type="button" data-act="reset">비밀번호 재설정</button></div>
+        </form>
+        <p class="acc-msg small ${Account.status === 'error' ? '' : 'muted'}" id="accMsg">${esc(Account.error || '')}</p>
+        <p class="muted small">로그인하면 최고 기록이 계정에 저장돼서 다른 기기에서도 이어져요. 로그인하지 않아도 모든 게임을 할 수 있고, 기록은 이 기기에 저장돼요.</p>`;
     return `<div class="view-head"><h1>설정</h1></div>
       <section class="panel">
+        <h4 class="sub">계정 · 기록 동기화</h4>${acc}
         <h4 class="sub">게임 안 마우스 포인터</h4>
         <div class="seg">${curChips}</div>
         <p class="muted small">미니게임을 하는 동안 마우스 포인터 모양이에요 (컴퓨터에서만 보여요).</p>
@@ -112,7 +124,23 @@
     check: () => Updater.check(ui, false),
     install, later: () => { state.update = null; render(); },
     restart: () => window.moumDesktop && window.moumDesktop.restartExe(),
+    signup: () => account('signUp'),
+    reset: async () => {
+      const email = ($('#accEmail') || {}).value || '';
+      if (!email.trim()) { accMsg('비밀번호를 재설정할 이메일을 입력해 주세요'); return; }
+      try { await Account.resetPassword(email); accMsg('재설정 메일을 보냈어요. 메일함을 확인해 주세요', true); } catch (e) { accMsg(e.message); }
+    },
+    sync: () => Account.syncNow().then(() => toast('동기화했어요')).catch(() => toast('동기화하지 못했어요')),
+    signout: () => Account.signOut().then(() => toast('로그아웃했어요. 기록은 이 기기에 남아 있어요')),
   };
+  const accMsg = (t, ok) => { const el = $('#accMsg'); if (el) { el.textContent = t; el.classList.toggle('muted', !!ok); } };
+  async function account(kind) {
+    const email = ($('#accEmail') || {}).value || ''; const pw = ($('#accPw') || {}).value || '';
+    if (!email.trim() || !pw) { accMsg('이메일과 비밀번호를 입력해 주세요'); return; }
+    accMsg('처리하는 중…', true);
+    try { await Account[kind](email, pw); toast(kind === 'signUp' ? '가입했어요. 기록을 동기화해요' : '로그인했어요'); } catch (e) { accMsg(e.message); }
+  }
+  document.addEventListener('submit', (ev) => { if (ev.target.dataset.actForm === 'signin') { ev.preventDefault(); account('signIn'); } });
   document.addEventListener('click', (ev) => {
     const nav = ev.target.closest('[data-nav]');
     if (nav) { go(nav.dataset.nav); return; }
@@ -129,6 +157,10 @@
   new MutationObserver(() => { if (!document.body.classList.contains('mg-open') && state.view === 'games') render(); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
+  // 계정 상태가 바뀌면 설정 화면을 다시 그린다 (입력 중이 아닐 때만). 서버에서 기록을 받았으면 게임 목록의 최고 기록도 새로 그린다
+  Account.onChange(() => { const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if (state.view === 'settings' && !typing) render(); });
+  Account.onApplied = () => { if (state.view === 'games' && !document.body.classList.contains('mg-open')) render(); toast('다른 기기의 기록을 받았어요'); };
+  Account.autoStart();
   render();
   if (window.moumDesktop && window.moumDesktop.onExeReady) window.moumDesktop.onExeReady((info) => { state.exeReady = info || {}; render(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) Updater.autoCheck(ui); });
