@@ -1,9 +1,9 @@
 {
-  "versionCode": 47,
-  "versionName": "mg47",
-  "build": "1.18",
+  "versionCode": 48,
+  "versionName": "mg48",
+  "build": "1.19",
   "beta": false,
-  "notes": "1.18: 오락실 3팩(게임 9종 + 전용 화면 모드 5종)",
+  "notes": "1.19: 오락실 4팩(게임 8종)",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -14,6 +14,7 @@
     "js/apple2.js",
     "js/arcade2.js",
     "js/arcade3.js",
+    "js/arcade4.js",
     "js/bgm.js",
     "js/bnpack.js",
     "js/config.js",
@@ -48,6 +49,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 48
+    },
     {
       "code": 47
     },
@@ -134,9 +138,6 @@
     },
     {
       "code": 19
-    },
-    {
-      "code": 18
     }
   ]
 }
