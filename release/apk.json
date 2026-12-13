@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "mg39",
-  "build": "2.0",
+  "versionCode": 40,
+  "versionName": "mg40",
+  "build": "1.11",
   "beta": false,
-  "notes": "2.0: 오락실 1팩, 모바일 BGM, PC 무한로딩 방지"
+  "notes": "1.11: 오락실 1팩 32종"
 }
