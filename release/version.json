@@ -1,14 +1,15 @@
 {
-  "versionCode": 6,
-  "versionName": "mg06",
-  "build": "BOX 06",
+  "versionCode": 7,
+  "versionName": "mg07",
+  "build": "BOX 07",
   "beta": true,
-  "notes": "Android 앱에 Firebase 설정 연결",
+  "notes": "웹 앱에 Firebase 설정 추가",
   "files": [
     "index.html",
     "manifest.webmanifest",
     "css/style.css",
     "js/app.js",
+    "js/config.js",
     "js/minigames.js",
     "js/store.js",
     "js/updater.js",
@@ -21,10 +22,10 @@
     "icons/web-192.png",
     "icons/web-512.png"
   ],
-  "only": [
-    "android"
-  ],
   "recent": [
+    {
+      "code": 7
+    },
     {
       "code": 6,
       "only": [
