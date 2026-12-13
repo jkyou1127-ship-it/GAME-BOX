@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "mg13",
-  "build": "BOX 13",
+  "versionCode": 14,
+  "versionName": "mg14",
+  "build": "BOX 14",
   "beta": true,
-  "notes": "로고 배경 투명"
+  "notes": "위키, Pretendard 글꼴"
 }
