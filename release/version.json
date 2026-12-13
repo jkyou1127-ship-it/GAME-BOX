@@ -1,9 +1,9 @@
 {
-  "versionCode": 29,
-  "versionName": "mg29",
-  "build": "1.0",
+  "versionCode": 30,
+  "versionName": "mg30",
+  "build": "1.1",
   "beta": false,
-  "notes": "1.0 정식: 베타 종료, 메뉴 음악",
+  "notes": "GAME BOX 1기 선언",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -44,6 +44,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 30
+    },
     {
       "code": 29
     },
