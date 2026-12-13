@@ -21,7 +21,7 @@ const Modes = (() => {
   const STAGES = ['react', 'tap', 'stop', 'copy', 'aim', 'keys', 'bpm', 'schulte', 'dodge', 'trill', 'simon', 'flick']
     .map((g, i) => ({ g, tier: Math.min(2, Math.floor(i / 4)) }));
 
-  let st = { survBest: 0, special: [], stage: 0, arcadeBest: 0, day: '', missions: [], streak: 0, lastDone: '' };
+  let st = { bossDay: '', bossWins: 0, courseBest: 0, taBest: 0, survBest: 0, special: [], stage: 0, arcadeBest: 0, day: '', missions: [], streak: 0, lastDone: '' };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 기본값 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } };
 
@@ -91,9 +91,40 @@ const Modes = (() => {
   }
   function nextArcade() {
     if (!arc || arc.over) return;
-    if (arc.n >= arc.games.length || arc.lives <= 0) { arc.over = true; if (arc.points > st.arcadeBest) { st.arcadeBest = arc.points; arc.newBest = true; save(); } onChange(); return; }
+    if (arc.n >= arc.games.length || arc.lives <= 0) { arc.over = true; if (arc.points > st.arcadeBest) { st.arcadeBest = arc.points; arc.newBest = true; save(); } coin(Math.round(arc.points / 20), '아케이드'); onChange(); return; }
     sess = { mode: 'arcade', g: arc.games[arc.n], tier: 0 }; MiniGames.open(sess.g);
   }
+  /* 코인: 상점(js/shop.js)이 있으면 모드를 끝낼 때 코인을 준다 */
+  const coin = (n, why) => { if (n > 0 && window.Shop) window.Shop.add(n, why); };
+  /* 보스전: 오늘의 보스 3판을 어려움 목표로 연속 클리어. 목숨 1개. 하루에 한 번 보상 */
+  let boss = null;
+  function startBoss() {
+    const r = seeded('boss' + today()); const ids = Object.keys(REF), games = [];
+    while (games.length < 3) { const g = ids[Math.floor(r() * ids.length)]; if (!games.includes(g)) games.push(g); }
+    boss = { games, n: 0, over: false, won: false, log: [] }; nextBoss();
+  }
+  function nextBoss() { if (!boss || boss.over) return; sess = { mode: 'boss', g: boss.games[boss.n], tier: 2 }; MiniGames.open(sess.g); }
+  /* 리듬 코스: 리듬 게임 5판을 보통 목표로 이어서. 목숨 2개 */
+  let course = null;
+  function startCourse() {
+    const ids = Object.keys(REF).filter((g) => Modes.cat(g) === 'rhythm').sort(() => Math.random() - 0.5).slice(0, 5);
+    course = { games: ids, n: 0, lives: 2, points: 0, log: [], over: false }; nextCourse();
+  }
+  function nextCourse() {
+    if (!course || course.over) return;
+    if (course.n >= course.games.length || course.lives <= 0) { course.over = true; if (course.points > st.courseBest) { st.courseBest = course.points; course.newBest = true; save(); } coin(Math.round(course.points / 8), '리듬 코스'); onChange(); return; }
+    sess = { mode: 'course', g: course.games[course.n], tier: 1 }; MiniGames.open(sess.g);
+  }
+  /* 타임 어택: 5분 안에 랜덤 게임을 쉬움 목표로 최대한 많이 클리어. 실패해도 다음 게임으로 */
+  let ta = null; const TA_SEC = 300;
+  function startTA() { ta = { end: Date.now() + TA_SEC * 1000, n: 0, tries: 0, over: false, log: [] }; nextTA(); }
+  function nextTA() {
+    if (!ta || ta.over) return;
+    if (Date.now() >= ta.end) { endTA(); return; }
+    const ids = Object.keys(REF); let g; do { g = ids[Math.floor(Math.random() * ids.length)]; } while (ta.log.length && ta.log[ta.log.length - 1].g === g);
+    ta.cur = g; sess = { mode: 'timeattack', g, tier: 0 }; MiniGames.open(g);
+  }
+  function endTA() { ta.over = true; if (ta.n > st.taBest) { st.taBest = ta.n; ta.newBest = true; save(); } coin(ta.n * 10, '타임 어택'); onChange(); }
   MiniGames.onResult((rid, score) => {
     // 난이도 기록: 쉬움(ez)은 모드에 인정하지 않고, 어려움(hd)은 보통과 같은 게임으로 친다
     if (/ez$/.test(rid) && REF[rid.slice(0, -2)]) return;
@@ -105,12 +136,21 @@ const Modes = (() => {
     const ok = meets(id, score, s.tier);
     let msg;
     if (s.mode === 'stage') {
-      if (ok) { if (s.i === st.stage && st.stage < STAGES.length) st.stage++; save(); msg = `스테이지 ${s.i + 1} 클리어!`; } else msg = `아쉬워요. 목표 ${goalText(id, s.tier)}`;
+      if (ok) { if (s.i === st.stage && st.stage < STAGES.length) { st.stage++; coin(20, '스테이지'); } save(); msg = `스테이지 ${s.i + 1} 클리어!`; } else msg = `아쉬워요. 목표 ${goalText(id, s.tier)}`;
     } else if (s.mode === 'mission') {
-      if (ok) { st.missions[s.i].done = true; if (st.missions.every((m) => m.done) && st.lastDone !== st.day) { st.streak = (st.lastDone === prevDay(st.day) ? st.streak : 0) + 1; st.lastDone = st.day; } save(); msg = '미션 완료!'; } else msg = `아쉬워요. 목표 ${goalText(id, s.tier)}`;
+      if (ok) { st.missions[s.i].done = true; coin(30, '오늘의 미션'); if (st.missions.every((m) => m.done) && st.lastDone !== st.day) { st.streak = (st.lastDone === prevDay(st.day) ? st.streak : 0) + 1; st.lastDone = st.day; } save(); msg = '미션 완료!'; } else msg = `아쉬워요. 목표 ${goalText(id, s.tier)}`;
     } else if (s.mode === 'survival') {
       if (ok) { surv.n++; surv.log.push({ g: id }); surv.tier = Math.min(2, Math.floor(surv.n / 3)); msg = `${surv.n}연속 클리어! 다음 목표: ${TIER[surv.tier]}`; if (surv.n > st.survBest) { st.survBest = surv.n; save(); } }
-      else { surv.over = true; msg = `서바이벌 끝! ${surv.n}판 연속`; surv.cur = ''; }
+      else { surv.over = true; msg = `서바이벌 끝! ${surv.n}판 연속`; surv.cur = ''; coin(surv.n * 8, '서바이벌'); }
+    } else if (s.mode === 'boss') {
+      if (ok) { boss.n++; boss.log.push(id); if (boss.n >= boss.games.length) { boss.over = true; boss.won = true; st.bossWins++; if (st.bossDay !== today()) { st.bossDay = today(); coin(100, '보스전'); boss.reward = true; } save(); msg = '보스 격파! 🎉'; } else msg = `${boss.n}번째 클리어! 다음 보스가 기다려요`; }
+      else { boss.over = true; msg = `보스에게 졌어요. 목표 ${goalText(id, 2)}`; }
+    } else if (s.mode === 'course') {
+      if (ok) { course.points += 100; msg = '+100점 (코스 통과)'; } else { course.lives--; msg = `목표 ${goalText(id, 1)} 실패 · 목숨 -1`; }
+      course.log.push({ g: id, ok }); course.n++;
+    } else if (s.mode === 'timeattack') {
+      ta.tries++; if (ok) ta.n++; ta.log.push({ g: id, ok }); msg = ok ? `클리어! ${ta.n}개째` : `아쉬워요 (목표 ${goalText(id, 0)})`;
+      if (Date.now() >= ta.end) endTA();
     } else {
       let lvl = -1; for (let t = 2; t >= 0; t--) if (meets(id, score, t)) { lvl = t; break; }
       if (lvl >= 0) { arc.points += (lvl + 1) * 100; msg = `+${(lvl + 1) * 100}점 (${TIER[lvl]} 목표 달성)`; } else { arc.lives--; msg = `목표 ${goalText(id, 0)} 실패 · 목숨 -1`; }
@@ -122,5 +162,5 @@ const Modes = (() => {
   function prevDay(day) { const [y, m, d] = day.split('-').map(Number); const t = new Date(y, m - 1, d - 1); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; }
   const cancel = () => { sess = null; };
   const Modes = { cat: () => '' };
-  return Object.defineProperties(Modes, Object.getOwnPropertyDescriptors({ STAGES, GIMMICKS, NAME, TIER, goalText, get st() { return st; }, get arc() { return arc; }, get surv() { return surv; }, get last() { return last; }, startSurvival, nextSurvival, resetSurvival() { surv = null; }, startStage, startMission, startArcade, nextArcade, cancel, ensureDay, onChange(fn) { onChange = fn; }, resetArcade() { arc = null; } }));
+  return Object.defineProperties(Modes, Object.getOwnPropertyDescriptors({ STAGES, GIMMICKS, NAME, TIER, goalText, get st() { return st; }, get arc() { return arc; }, get surv() { return surv; }, get last() { return last; }, startSurvival, nextSurvival, startBoss, nextBoss, startCourse, nextCourse, startTA, nextTA, TA_SEC, get boss() { return boss; }, get course() { return course; }, get ta() { return ta; }, resetBoss() { boss = null; }, resetCourse() { course = null; }, resetTA() { ta = null; }, resetSurvival() { surv = null; }, startStage, startMission, startArcade, nextArcade, cancel, ensureDay, onChange(fn) { onChange = fn; }, resetArcade() { arc = null; } }));
 })();

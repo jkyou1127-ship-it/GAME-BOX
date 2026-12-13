@@ -8,7 +8,7 @@
   const { shell, tone } = K;
   const dev = { r: true, m: true, pc: true };
   const PTS = (b) => `최고 ${b.score}점`;
-  const KEYSETS = { 2: ['f', 'j'], 3: ['d', 'f', 'j'], 4: ['d', 'f', 'j', 'k'], 6: ['s', 'd', 'f', 'j', 'k', 'l'] };
+  const KEYSETS = { 2: ['f', 'j'], 3: ['d', 'f', 'j'], 4: ['d', 'f', 'j', 'k'], 5: ['s', 'd', 'f', 'j', 'k'], 6: ['s', 'd', 'f', 'j', 'k', 'l'], 8: ['a', 's', 'd', 'f', 'j', 'k', 'l', ';'] };
   const J = [['PERFECT', 45, 100, 'p'], ['GREAT', 90, 70, 'g'], ['GOOD', 140, 40, 'o']];
 
   /* ---------------- 레인 노트: 위에서 내려오는 노트를 판정선에서 친다 ---------------- */

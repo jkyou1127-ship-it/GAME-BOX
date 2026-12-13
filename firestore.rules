@@ -10,7 +10,7 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['minigames', 'rev', 'device', 'app', 'updatedAt'])
         && request.resource.data.minigames is map
-        && request.resource.data.minigames.size() <= 400
+        && request.resource.data.minigames.size() <= 1500
         && request.resource.data.updatedAt == request.time;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
