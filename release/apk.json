@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "mg24",
-  "build": "BOX 24",
+  "versionCode": 25,
+  "versionName": "mg25",
+  "build": "BOX 25",
   "beta": true,
-  "notes": "모서리 둥글기 전체 적용"
+  "notes": "BOX 25: 리듬 30종 · 퀴즈 · 암호 해독, 수학/타자 정리"
 }
