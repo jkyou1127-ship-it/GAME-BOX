@@ -1,6 +1,6 @@
 {
-  "name": "BEAT BOX",
-  "short_name": "BEAT BOX",
+  "name": "GAME BOX",
+  "short_name": "GAME BOX",
   "description": "리듬게임 · 반응 · 감각 미니게임 모음집",
   "lang": "ko",
   "start_url": "./",

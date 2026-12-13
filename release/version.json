@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "mg03",
-  "build": "BOX 03",
+  "versionCode": 4,
+  "versionName": "mg04",
+  "build": "BOX 04",
   "beta": true,
-  "notes": "앱 이름을 BEAT BOX로 변경",
+  "notes": "앱 이름을 GAME BOX로 변경",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -22,6 +22,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 4
+    },
     {
       "code": 3
     },

@@ -1,11 +1,11 @@
-/* BEAT BOX 업데이트 (ControlPad와 같은 방식)
+/* GAME BOX 업데이트 (ControlPad와 같은 방식)
  *
  * 채널은 하나(release/)다. 지금은 베타라 이름에 BETA 가 붙는다(js/version.js 의 BETA). 정식은 1.0 부터.
  * release/version.json 을 보고 versionCode 가 지금보다 크면 app/ 아래 파일을 받아 바꾼다.
  *   - 웹 · 모바일(PWA): 앱 안 업데이트를 하지 않는다. 열 때마다 서버(GitHub Pages)의 최신 파일을 쓴다(sw.js 가 네트워크 먼저).
  *     (아래 install() 의 웹 경로는 남아 있지만 부르지 않는다)
  *   - PC(Electron): 데스크톱 앱이 파일을 받아 저장하고 다시 시작한다.
- *   - Android 앱(APK): apk.json 을 보고 BeatBox.apk 를 받아 설치한다(ControlPad와 같음).
+ *   - Android 앱(APK): apk.json 을 보고 GameBox.apk 를 받아 설치한다(ControlPad와 같음).
  *     APK는 GitHub Actions(.github/workflows/android.yml)가 빌드해 채널 폴더에 넣는다.
  */
 const Updater = (() => {
@@ -113,9 +113,9 @@ const Updater = (() => {
     /** 웹(브라우저 · 설치한 웹 앱 · iOS): 앱 안 업데이트 없이 열 때마다 서버의 최신 파일을 쓴다 */
     isWeb: () => !window.moumAndroid && !window.moumDesktop,
     /** 각 채널의 APK 주소 (웹에서 APK 다운로드 링크로도 쓴다) */
-    apkUrl: () => `${BASE}BeatBox.apk`,
+    apkUrl: () => `${BASE}GameBox.apk`,
     /** Windows PC 앱 (설치 없이 실행하는 exe) */
-    exeUrl: () => `${BASE}BeatBox.exe`,
+    exeUrl: () => `${BASE}GameBox.exe`,
 
     /** 그 채널의 최신 버전 정보 (받지 못하면 null). */
     async latest() {

@@ -1,8 +1,8 @@
 {
   "name": "moum-desktop",
-  "productName": "BEAT BOX",
+  "productName": "GAME BOX",
   "version": "1.0.0",
-  "description": "BEAT BOX — 리듬게임 · 반응 · 감각 미니게임 모음집 (데스크톱)",
+  "description": "GAME BOX — 리듬게임 · 반응 · 감각 미니게임 모음집 (데스크톱)",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -17,8 +17,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.beatbox.app",
-    "productName": "BEAT BOX",
+    "appId": "com.gamebox.app",
+    "productName": "GAME BOX",
     "files": [
       "main.js",
       "app-main.js",
@@ -46,7 +46,7 @@
       "icon": "web/icons/icon-512.png"
     },
     "portable": {
-      "artifactName": "BeatBox.exe"
+      "artifactName": "GameBox.exe"
     }
   }
 }

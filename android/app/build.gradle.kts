@@ -1,5 +1,5 @@
 /*
- * BEAT BOX 안드로이드 앱 (패키지 com.beatbox.app)
+ * GAME BOX 안드로이드 앱 (패키지 com.gamebox.app)
  * 웹 앱 파일을 그대로 넣어 WebView로 연다. 버전(versionCode · versionName=코드명)은 웹 앱의 js/version.js 에서 읽는다.
  *
  *   ./gradlew assembleRelease                              저장소의 지금 웹 앱 파일로 빌드
@@ -25,11 +25,11 @@ val syncWeb by tasks.registering(Sync::class) {
 }
 
 android {
-    namespace = "com.beatbox.app"
+    namespace = "com.gamebox.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.beatbox.app"
+        applicationId = "com.gamebox.app"
         minSdk = 26
         targetSdk = 34
         versionCode = versionConst("VERSION_CODE").toInt()

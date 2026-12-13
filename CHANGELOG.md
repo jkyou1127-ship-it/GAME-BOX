@@ -1,12 +1,16 @@
-# BEAT BOX 업데이트 내역
+# GAME BOX 업데이트 내역
 
 `js/version.js`의 `CHANGELOG`에서 만들어지는 파일입니다(`scripts/publish.mjs`). 직접 고치지 말고 `js/version.js`를 고치세요.
 
 표시는 `빌드 번호 (코드명)`, 괄호 앞은 화면 표시용 빌드 번호, 괄호 안은 버전 확인용 코드명입니다.
 
+## BOX 04 BETA (mg04) — 2026-12-13 · 코드 4
+
+- 앱 이름을 GAME BOX로 바꿨어요 (APK · exe 파일 이름 GameBox, Android 패키지 com.gamebox.app)
+
 ## BOX 03 BETA (mg03) — 2026-12-13 · 코드 3
 
-- 앱 이름을 BEAT BOX로 바꿨어요 (APK · exe 파일 이름 BeatBox, Android 패키지 com.beatbox.app)
+- 앱 이름을 BEAT BOX로 바꿨어요
 
 ## MINI 02 BETA (mg02) — 2026-12-13 · 코드 2
 

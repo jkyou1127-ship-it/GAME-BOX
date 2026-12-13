@@ -1,4 +1,4 @@
-package com.beatbox.app
+package com.gamebox.app
 
 import android.app.Activity
 import android.content.Intent
