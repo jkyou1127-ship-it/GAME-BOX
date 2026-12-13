@@ -10,6 +10,8 @@
   const tone = (f, d = 0.15, delay = 0) => { try { K.tone(delay, f, d); } catch (e) { /* 무시 */ } };
   const REG = S.newPack('apple', '사과팩', '사과팩! 받으면 2000코인 선물. 껍질 깎기 · 반으로 자르기 · 익은 사과 따기 처럼 사과로 즐기는, 규칙이 모두 다른 게임이에요. 계속 늘어나요.', 2000);
 
+  window.APPLE = { REG, apple, txt, circ, cl, d2, tone };
+
   const peel = (a) => { const pts = []; for (let i = 0; i < 160; i++) { const t = i / 160; const r = 110 - t * 90; pts.push({ x: W / 2 + Math.cos(t * 16) * r, y: 240 + Math.sin(t * 16) * r }); } let k = 0; let dn = false; let tl = 25; let off = 0; return {
     update(dt) { tl -= dt; if (tl <= 0) a.end(); },
     draw() { const c = a.c; apple(c, W / 2, 240, 118, '#c33'); c.strokeStyle = '#efc'; c.lineWidth = 8; c.beginPath(); pts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); c.strokeStyle = '#4d8'; c.lineWidth = 8; c.beginPath(); pts.slice(0, k).forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); txt(c, `껍질을 바깥에서 안쪽으로 끊기지 않게 따라가요 · ${Math.ceil(tl)}초`, W / 2, 24, '#9aa', 12); void off; },

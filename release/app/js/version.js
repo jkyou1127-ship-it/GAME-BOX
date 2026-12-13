@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 44;
-const CODENAME = 'mg44';
-const BUILD = '1.15';
+const VERSION_CODE = 45;
+const CODENAME = 'mg45';
+const BUILD = '1.16';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 45, version: 'mg45', build: '1.16', beta: false, date: '2026-12-13', notes: ['사과팩이 18종에서 34종으로 늘었어요 (사과 조각 맞추기 · 매듭 풀기 · 틀린 곳 · 그림자 고르기 · 주스 분류 · 신호 · 소리 기억 · 화살표와 글자 · 가운데 화살표 · 다음 과일 · 거품 쏘기 · 긁기 · 손전등 · 줄 밀기 · 폭탄 해체 · 점의 흐름). 모두 규칙이 달라요'] },
   { code: 44, version: 'mg44', build: '1.15', beta: false, date: '2026-12-13', store: true, notes: ['사과팩 등장! 상점에서 무료로 받으면 2000코인 선물이에요 (한 번만). 사과 껍질 깎기 · 사과 반으로 · 익은 사과 따기 · 사과 크기 순서 · 사과 색 맞추기 · 줄기 길이 재기 · 가려진 사과 · 반대편 사과 · 두 번 전 과일 · 돌린 사과 모양 · 사과 관 따라가기 · 사과 화살표 기억 · 사과 칠하기 · 사과 그림자 · 사과 물길 · 사과 음 높낮이 · 긴 소리 찾기 · 사과 돌리기 (18종, 계속 늘어나요)'] },
   { code: 43, version: 'mg43', build: '1.14', beta: false, date: '2026-12-13', store: true, notes: ['오락실 1팩이 100종이 됐어요! (74종 → 100종, 무료). 점 먹기 미로 · 블록 쌓기 · 침략자 격퇴 · 얼음 미끄럼 · 상자 밀기 · 구슬 굴리기 · 결투 · 회전 방향 · 큰 원 고르기 · 모양 찾기 · 거울 글자 · 선로 전환 · 쌍둥이 피하기 · 볼링 · 길 기억 · 나무 베기 · 깃발 사이로 · 바위 캐기 · 강 건너기 · 핀볼 · 회전 포탑 · 짝 지우기 · 연쇄 폭발 · 모양 맞추기 · 미사일 방어 · 손 떨지 않기. 같은 이름 · 난이도 돌려막기 없이 모두 다른 규칙이에요'] },
   { code: 42, version: 'mg42', build: '1.13', beta: false, date: '2026-12-13', notes: ['오락실 1팩이 59종에서 74종으로 늘었어요 (운석 부수기 · 번개 피하기 · 빨간불 초록불 · 틈 사이로 · 컬링 · 점 이어 가기 · 오목 대결 · 바늘 맞추기 · 막대 만나기 · 색 분류기 · 상자 저울 · 버거 주문 · 점 많은 쪽 · 색 슬라이드 · 탑 옮기기)'] },
