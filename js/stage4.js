@@ -1,0 +1,101 @@
+/* 오락실 1팩 4묶음 */
+(() => {
+  const S = window.STAGE; const A = window.PACK_API; if (!S || !A) return;
+  const { ri } = A; const { W, H } = S;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const d2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
+  const circ = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const txt = (c, s, x, y, col = '#9aa', size = 14) => { c.fillStyle = col; c.font = `${size}px sans-serif`; c.textAlign = 'center'; c.fillText(s, x, y); c.textAlign = 'left'; };
+  const COLS = ['#e55', '#4d8', '#48f', '#fc4', '#a6f'];
+
+  const asteroid = (a) => { let rs = []; let sp = 0.5; let n = 0; return {
+    update(dt) { sp -= dt; if (sp <= 0) { const an = Math.random() * 6.28; rs.push({ x: W / 2 + Math.cos(an) * 280, y: 240 + Math.sin(an) * 280, big: true, r: 26 }); sp = Math.max(0.5, 1.2 - n * 0.01); } for (const r of rs) { const dx = W / 2 - r.x; const dy = 240 - r.y; const l = Math.hypot(dx, dy) || 1; const v = (r.big ? 50 : 75) + n * 0.5; r.x += dx / l * v * dt + (r.vx || 0) * dt; r.y += dy / l * v * dt + (r.vy || 0) * dt; if (l < 28) { a.end(); return; } } },
+    draw() { const c = a.c; circ(c, W / 2, 240, 22, '#4cf'); rs.forEach((r) => circ(c, r.x, r.y, r.r, r.big ? '#a86' : '#c98')); txt(c, '큰 돌은 누르면 둘로 쪼개져요. 작은 돌을 누르면 사라져요', W / 2, 24); },
+    down(p) { for (let i = rs.length - 1; i >= 0; i--) { const r = rs[i]; if (d2(p.x, p.y, r.x, r.y) < (r.r + 8) ** 2) { rs.splice(i, 1); if (r.big) { rs.push({ x: r.x - 14, y: r.y, big: false, r: 14, vx: -40, vy: 20 }, { x: r.x + 14, y: r.y, big: false, r: 14, vx: 40, vy: -20 }); } else { n++; a.set(n); } a.beep(r.big ? 250 : 600, 0.04); return; } } } }; };
+
+  const lightning = (a) => { let px = W / 2; let st = []; let sp = 0.5; let t = 0; const mv = (p) => { px = cl(p.x, 14, W - 14); }; return {
+    update(dt) { t += dt; a.set(t * 5); sp -= dt; if (sp <= 0) { const k = 1 + Math.floor(t / 15); for (let i = 0; i < k; i++) st.push({ x: 30 + Math.random() * (W - 60), w: 40, age: 0 }); sp = Math.max(0.6, 1.3 - t * 0.012); } st.forEach((s) => { s.age += dt; }); for (const s of st) if (s.age > 0.8 && s.age < 0.95 && Math.abs(px - s.x) < s.w / 2 + 6) { a.end(); return; } st = st.filter((s) => s.age < 1); },
+    draw() { const c = a.c; st.forEach((s) => { if (s.age < 0.8) { c.fillStyle = 'rgba(255,220,80,.2)'; c.fillRect(s.x - s.w / 2, 0, s.w, H); } else { c.fillStyle = '#fff'; c.fillRect(s.x - s.w / 2, 0, s.w, H); } }); circ(c, px, H - 40, 12, '#4cf'); txt(c, '노랗게 깜박이는 길에 번개가 쳐요. 비켜 서세요', W / 2, 24); }, move: mv, down: mv }; };
+
+  const redlight = (a) => { let x = 0; let hold = false; let red = false; let tl = 1.5; let lv = 0; const nx = () => { tl = (red ? 0.9 + Math.random() * 1 : 1.2 + Math.random() * 2) / (1 + lv * 0.1); }; return {
+    update(dt) { if (hold && !red) x += 90 * dt; tl -= dt; if (tl <= 0) { red = !red; if (!red) lv += 0.2; nx(); this.warn = red ? 0.35 : 0; } if (this.warn > 0) { this.warn -= dt; } else if (red && hold && (this.warn || 0) <= 0) { a.end(); return; } if (x >= W - 40) { a.set(a.score + 1); x = 0; a.beep(900, 0.1); } },
+    draw() { const c = a.c; c.fillStyle = red ? '#e33' : '#3c5'; c.fillRect(0, 0, W, 90); txt(c, red ? '멈춰!' : '가요!', W / 2, 60, '#fff', 40); c.fillStyle = '#334'; c.fillRect(0, 300, W, 6); circ(c, 20 + x, 285, 14, '#4cf'); c.fillStyle = '#fc4'; c.fillRect(W - 20, 240, 8, 66); txt(c, '꾹 누르면 가요. 빨간불일 때는 손을 떼세요 (살짝 늦게 뗄 시간은 있어요)', W / 2, 400); },
+    down() { hold = true; }, up() { hold = false; }, key(k, d) { if (k === ' ' || k === 'ArrowRight') { hold = d; return true; } } }; };
+
+  const holefall = (a) => { let px = W / 2; let rows = []; let sp = 0; let t = 0; const mv = (p) => { px = cl(p.x, 12, W - 12); }; return {
+    update(dt) { t += dt; a.set(t * 5); sp -= dt; if (sp <= 0) { rows.push({ y: H + 10, gx: 40 + Math.random() * (W - 120), gw: Math.max(62, 110 - t) }); sp = 0.9; } rows.forEach((r) => { r.y -= (110 + t * 3) * dt; }); rows = rows.filter((r) => r.y > -20); for (const r of rows) if (Math.abs(r.y - 120) < 8 && (px < r.gx + 6 || px > r.gx + r.gw - 6)) { a.end(); return; } },
+    draw() { const c = a.c; c.fillStyle = '#668'; rows.forEach((r) => { c.fillRect(0, r.y, r.gx, 14); c.fillRect(r.gx + r.gw, r.y, W, 14); }); circ(c, px, 120, 10, '#fc4'); txt(c, '올라오는 판의 틈으로 공을 옮겨요', W / 2, 24); }, move: mv, down: mv }; };
+
+  const curling = (a) => { let st = []; let cur = null; let drag = null; let n = 0; const T = { x: W / 2, y: 110 }; const score = () => st.reduce((s, q) => { const d = Math.sqrt(d2(q.x, q.y, T.x, T.y)); return s + (d < 20 ? 10 : d < 45 ? 6 : d < 75 ? 3 : 0); }, 0); return {
+    update(dt) { if (!cur) return; cur.x += cur.vx * dt; cur.y += cur.vy * dt; const f = Math.pow(0.45, dt); cur.vx *= f; cur.vy *= f; if (cur.x < 10 || cur.x > W - 10) cur.vx = -cur.vx; if (Math.hypot(cur.vx, cur.vy) < 8 || cur.y < -10) { if (cur.y > 0) st.push(cur); cur = null; n++; a.set(score()); if (n >= 6) a.end(); } },
+    draw() { const c = a.c; [75, 45, 20].forEach((r, i) => circ(c, T.x, T.y, r, ['#48f', '#fff', '#e55'][i])); st.forEach((q) => circ(c, q.x, q.y, 10, '#fc4')); if (cur) circ(c, cur.x, cur.y, 10, '#fc4'); else circ(c, drag ? drag.x : W / 2, drag ? drag.y : 410, 10, '#fc4'); txt(c, `당겼다 놓아 과녁 가운데에 멈추게 해요 · 남은 돌 ${6 - n}`, W / 2, 24); },
+    down(p) { if (!cur) drag = { x: W / 2, y: cl(p.y, 380, 450) }; }, move(p) { if (drag) drag = { x: cl(p.x, 30, W - 30), y: cl(p.y, 380, 460) }; }, up() { if (!drag) return; const vx = (W / 2 - drag.x) * 5; const vy = (410 - drag.y) * 8 - 120; cur = { x: W / 2, y: 410, vx, vy: -Math.abs(vy) }; drag = null; } }; };
+
+  const tracepath = (a) => { let pts = []; let idx = 0; let n = 0; let tl = 6; let dn = false; const gen = () => { pts = Array.from({ length: 4 + Math.min(4, n) }, () => ({ x: 40 + Math.random() * (W - 80), y: 60 + Math.random() * (H - 140) })); idx = 0; tl = 6 + pts.length * 0.5; }; gen(); return {
+    update(dt) { tl -= dt; if (tl <= 0) a.end(); },
+    draw() { const c = a.c; c.strokeStyle = '#335'; c.lineWidth = 2; c.beginPath(); pts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); pts.forEach((p, i) => { circ(c, p.x, p.y, 16, i < idx ? '#4d8' : i === idx ? '#fc4' : '#556'); txt(c, String(i + 1), p.x, p.y + 5, '#000', 14); }); txt(c, `점을 1번부터 순서대로 훑어요 · ${Math.ceil(tl)}초 · 푼 판 ${n}`, W / 2, 24); },
+    hit(p) { const q = pts[idx]; if (q && d2(p.x, p.y, q.x, q.y) < 22 * 22) { idx++; a.beep(400 + idx * 60, 0.03); if (idx >= pts.length) { n++; a.set(n); gen(); } } },
+    down(p) { dn = true; this.hit(p); }, move(p) { if (dn) this.hit(p); }, up() { dn = false; } }; };
+
+  const gomoku = (a) => { const N = 9; let g = Array(N * N).fill(0); let n = 0; const s = 38; const win = (v) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { let k = 0; for (; k < 5; k++) { const X = x + dx * k; const Y = y + dy * k; if (X < 0 || Y < 0 || X >= N || Y >= N || g[Y * N + X] !== v) break; } if (k === 5) return true; } return false; }; const line = (x, y, v) => { let best = 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { let k = 1; for (const sg of [1, -1]) for (let i = 1; i < 5; i++) { const X = x + dx * i * sg; const Y = y + dy * i * sg; if (X < 0 || Y < 0 || X >= N || Y >= N || g[Y * N + X] !== v) break; k++; } best = Math.max(best, k); } return best; }; const ai = () => { let b = -1; let bs = -1; for (let i = 0; i < N * N; i++) { if (g[i]) continue; const x = i % N; const y = Math.floor(i / N); const sc = line(x, y, 2) * 10 + line(x, y, 1) * 9 + Math.random() * 3 - Math.hypot(x - 4, y - 4) * 0.2; if (sc > bs) { bs = sc; b = i; } } return b; }; const reset = () => { g = Array(N * N).fill(0); }; return {
+    update() {}, draw() { const c = a.c; c.fillStyle = '#c94'; c.fillRect(8, 40, N * s, N * s); c.strokeStyle = '#642'; for (let i = 0; i < N; i++) { c.beginPath(); c.moveTo(8 + s / 2, 40 + s / 2 + i * s); c.lineTo(8 + s / 2 + (N - 1) * s, 40 + s / 2 + i * s); c.stroke(); c.beginPath(); c.moveTo(8 + s / 2 + i * s, 40 + s / 2); c.lineTo(8 + s / 2 + i * s, 40 + s / 2 + (N - 1) * s); c.stroke(); } g.forEach((v, i) => { if (v) circ(c, 8 + s / 2 + (i % N) * s, 40 + s / 2 + Math.floor(i / N) * s, 15, v === 1 ? '#111' : '#fff'); }); txt(c, `검은 돌이 나예요. 다섯 개를 먼저 이으면 승리 · 연승 ${n}`, W / 2, 24); },
+    down(p) { const x = Math.floor((p.x - 8) / s); const y = Math.floor((p.y - 40) / s); if (x < 0 || y < 0 || x >= N || y >= N || g[y * N + x]) return; g[y * N + x] = 1; a.beep(300, 0.02); if (win(1)) { n++; a.set(n); reset(); return; } if (g.every((v) => v)) { reset(); return; } const m = ai(); g[m] = 2; if (win(2)) a.end(); else if (g.every((v) => v)) reset(); } }; };
+
+  const anglematch = (a) => { let target = 0; let ang = 0; let hold = false; let ph = 'turn'; let rd = 0; let tot = 0; let msg = ''; const newT = () => { target = Math.random() * 6.28; ang = 0; ph = 'turn'; }; newT(); return {
+    update(dt) { if (ph === 'turn' && hold) ang += (2.2 + rd * 0.3) * dt; },
+    draw() { const c = a.c; const cx = W / 2; const cy = 220; circ(c, cx, cy, 90, '#223'); c.strokeStyle = 'rgba(255,200,80,.6)'; c.lineWidth = 6; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(target) * 90, cy + Math.sin(target) * 90); c.stroke(); c.strokeStyle = '#4cf'; c.lineWidth = 6; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang) * 90, cy + Math.sin(ang) * 90); c.stroke(); txt(c, `꾹 누르면 파란 바늘이 돌고, 놓으면 멈춰요. 노란 선에 맞춰요 · ${rd + 1}/6 · ${msg}`, W / 2, 24, '#9aa', 12); },
+    down() { if (ph === 'turn') hold = true; }, up() { if (!hold) return; hold = false; const d = Math.abs(((ang - target + Math.PI * 3) % (Math.PI * 2)) - Math.PI); const e = Math.PI - d; const pts = e < 0.08 ? 10 : e < 0.2 ? 7 : e < 0.4 ? 4 : e < 0.8 ? 1 : 0; tot += pts; a.set(tot); msg = `${pts}점`; rd++; if (rd >= 6) a.end(); else newT(); }, key(k, d) { if (k === ' ') { if (d) this.down(); else this.up(); return true; } } }; };
+
+  const equalbars = (a) => { let L = 0; let R = 0; let vl = 120; let vr = 160; let n = 0; let life = 3; let tl = 0; return {
+    update(dt) { L = (L + vl * dt) % 300; R = (R + vr * dt) % 300; },
+    draw() { const c = a.c; c.fillStyle = '#48f'; c.fillRect(60, 400 - L, 90, L); c.fillStyle = '#e55'; c.fillRect(210, 400 - R, 90, R); txt(c, `두 막대의 길이가 같아지는 순간 누르세요 · 목숨 ${'❤'.repeat(life)}`, W / 2, 24); void tl; },
+    down() { const d = Math.abs(L - R); if (d < 14) { n++; a.set(n); a.beep(800, 0.05); vl = 90 + Math.random() * 100; vr = 90 + Math.random() * 130 + n * 5; if (Math.abs(vl - vr) < 30) vr += 50; } else { life--; a.beep(150, 0.1); if (life <= 0) a.end(); } }, key(k) { if (k === ' ') { this.down(); return true; } } }; };
+
+  const sorter = (a) => { const RULES = [['빨강은 ←  파랑은 →', 0, 2], ['초록은 ←  노랑은 →', 1, 3]]; let rule = RULES[0]; let item = null; let tl = 1.6; let n = 0; let sx = 0; let sy = 0; let dn = false; const nxt = () => { const ok = Math.random() < 0.7; const cs = rule.slice(1); item = ok ? cs[ri(2)] : [0, 1, 2, 3][ri(4)]; if (!cs.includes(item)) { item = rule === RULES[0] ? [1, 3][ri(2)] : [0, 2][ri(2)]; } tl = Math.max(0.6, 1.6 - n * 0.02); if (n && n % 8 === 0) rule = RULES[(RULES.indexOf(rule) + 1) % 2]; }; nxt(); const ans = (left) => { const want = left ? rule[1] : rule[2]; if (item === want) { n++; a.set(n); nxt(); a.beep(600, 0.03); } else if (item !== rule[1] && item !== rule[2]) { n++; a.set(n); nxt(); } else a.end(); }; return {
+    update(dt) { tl -= dt; if (tl <= 0) { if (item !== rule[1] && item !== rule[2]) { n++; a.set(n); nxt(); } else a.end(); } },
+    draw() { const c = a.c; circ(c, W / 2, 200, 50, ['#e55', '#4d8', '#48f', '#fc4'][item]); txt(c, rule[0], W / 2, 90, '#fff', 20); txt(c, `규칙에 없는 색은 그냥 두세요 · 규칙이 8개마다 바뀌어요`, W / 2, 330, '#9aa', 12); c.fillStyle = '#223'; c.fillRect(30, 400, W - 60, 10); c.fillStyle = '#fc4'; c.fillRect(30, 400, (W - 60) * cl(tl / 1.6, 0, 1), 10); },
+    down(p) { dn = true; sx = p.x; sy = p.y; }, up(p) { if (!dn) return; dn = false; const dx = p.x - sx; if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(p.y - sy)) ans(dx < 0); }, key(k) { if (k === 'ArrowLeft') { ans(true); return true; } if (k === 'ArrowRight') { ans(false); return true; } } }; };
+
+  const seesaw = (a) => { let tilt = 0; let cur = null; let n = 0; let wL = 0; let wR = 0; const nxt = () => { cur = { w: 1 + ri(4), x: W / 2, y: 40 }; }; nxt(); return {
+    update(dt) { if (cur) { cur.y += (140 + n * 4) * dt; if (cur.y > 250) { /* 내려 놓지 않으면 빠져요 */ a.end(); return; } } tilt += (wR - wL) * 0.015 * dt * 60 * 0.2; tilt = cl(tilt, -1.2, 1.2); if (Math.abs(wR - wL) > 9) a.end(); },
+    draw() { const c = a.c; c.save(); c.translate(W / 2, 330); c.rotate(cl((wR - wL) * 0.06, -0.5, 0.5)); c.fillStyle = '#889'; c.fillRect(-140, -6, 280, 12); c.fillStyle = '#c84'; c.fillRect(-140, -6 - wL * 6, 50, wL * 6); c.fillRect(90, -6 - wR * 6, 50, wR * 6); c.restore(); c.fillStyle = '#556'; c.beginPath(); c.moveTo(W / 2, 336); c.lineTo(W / 2 - 20, 380); c.lineTo(W / 2 + 20, 380); c.fill(); if (cur) { c.fillStyle = '#fc4'; c.fillRect(cur.x - 10 - cur.w * 3, cur.y, 20 + cur.w * 6, 20 + cur.w * 4); txt(c, String(cur.w), cur.x, cur.y + 16, '#000', 14); } txt(c, `상자를 왼쪽 · 오른쪽 저울판에 보내요. 한쪽이 9 넘게 무거우면 끝 · ${n}`, W / 2, 24, '#9aa', 12); },
+    put(left) { if (!cur) return; if (left) wL += cur.w; else wR += cur.w; n++; a.set(n); a.beep(300, 0.03); nxt(); if (n % 6 === 0) { wL = Math.max(0, wL - 3); wR = Math.max(0, wR - 3); } }, down(p) { this.put(p.x < W / 2); }, key(k) { if (k === 'ArrowLeft') { this.put(true); return true; } if (k === 'ArrowRight') { this.put(false); return true; } } }; };
+
+  const burger = (a) => { const IN = ['🍞', '🥬', '🧀', '🥩', '🍅']; let order = []; let built = []; let ph = 'show'; let t = 0; let n = 0; const mk = () => { order = Array.from({ length: 3 + Math.min(4, n) }, () => ri(5)); built = []; ph = 'show'; t = 0; }; mk(); return {
+    update(dt) { t += dt; if (ph === 'show' && t > 1 + order.length * 0.6) ph = 'build'; },
+    draw() { const c = a.c; c.font = '36px sans-serif'; c.textAlign = 'center'; if (ph === 'show') { order.forEach((v, i) => c.fillText(IN[v], W / 2, 300 - i * 38)); txt(c, '주문을 기억하세요 (아래에서 위로)', W / 2, 60, '#fc4', 18); } else { built.forEach((v, i) => c.fillText(IN[v], W / 2, 300 - i * 38)); IN.forEach((e, i) => { c.fillStyle = '#334'; c.fillRect(10 + i * 68, 400, 62, 62); c.fillStyle = '#fff'; c.fillText(e, 41 + i * 68, 442); }); txt(c, '기억한 순서대로 재료를 쌓아요', W / 2, 60, '#fc4', 18); } c.textAlign = 'left'; },
+    down(p) { if (ph !== 'build' || p.y < 400) return; const i = Math.floor((p.x - 10) / 68); if (i < 0 || i > 4) return; if (order[built.length] === i) { built.push(i); a.beep(400 + i * 80, 0.03); if (built.length >= order.length) { n++; a.set(n); mk(); } } else a.end(); } }; };
+
+  const moredots = (a) => { let L = []; let R = []; let ph = 'show'; let t = 0; let n = 0; let life = 3; const mk = () => { const base = 8 + Math.min(18, n); const diff = Math.max(2, 8 - Math.floor(n / 2)); const lc = base + (Math.random() < 0.5 ? diff : 0); const rc = base + (lc === base ? diff : 0); const cl2 = (k) => Array.from({ length: k }, () => ({ x: Math.random() * 150 + 8, y: Math.random() * 280 + 100 })); L = cl2(lc); R = cl2(rc); ph = 'show'; t = 0; }; mk(); return {
+    update(dt) { t += dt; if (ph === 'show' && t > 0.9) ph = 'pick'; },
+    draw() { const c = a.c; if (ph === 'show') { L.forEach((d) => circ(c, d.x, d.y, 4, '#4cf')); R.forEach((d) => circ(c, d.x + 190, d.y, 4, '#fc4')); } else { c.fillStyle = '#223'; c.fillRect(8, 100, 164, 280); c.fillRect(188, 100, 164, 280); txt(c, '?', 90, 250, '#fff', 60); txt(c, '?', 270, 250, '#fff', 60); } txt(c, `점이 더 많았던 쪽을 누르세요 · ${'❤'.repeat(life)}`, W / 2, 24); },
+    pick(left) { if (ph !== 'pick') return; if ((L.length > R.length) === left) { n++; a.set(n); a.beep(700, 0.04); mk(); } else { life--; if (life <= 0) a.end(); else mk(); } }, down(p) { this.pick(p.x < W / 2); }, key(k) { if (k === 'ArrowLeft') { this.pick(true); return true; } if (k === 'ArrowRight') { this.pick(false); return true; } } }; };
+
+  const slidepuzzle = (a) => { const N = 3; let g; let n = 0; let tl = 120; const s = 100; const gen = () => { g = [0, 1, 2, 3, 4, 5, 6, 7, -1]; let e = 8; for (let i = 0; i < 60; i++) { const nb = []; const x = e % N; const y = Math.floor(e / N); if (x > 0) nb.push(e - 1); if (x < 2) nb.push(e + 1); if (y > 0) nb.push(e - 3); if (y < 2) nb.push(e + 3); const k = nb[ri(nb.length)]; g[e] = g[k]; g[k] = -1; e = k; } }; gen(); return {
+    update(dt) { tl -= dt; if (tl <= 0) a.end(); },
+    draw() { const c = a.c; g.forEach((v, i) => { if (v >= 0) { c.fillStyle = `hsl(${v * 40},70%,${45 + v * 2}%)`; c.fillRect(30 + (i % N) * s, 80 + Math.floor(i / N) * s, s - 4, s - 4); } }); txt(c, `색이 이어지는 순서로 맞춰요 (빨강→…→보라, 빈칸은 오른쪽 아래) · ${Math.ceil(tl)}초 · ${n}판`, W / 2, 30, '#9aa', 12); },
+    down(p) { const x = Math.floor((p.x - 30) / s); const y = Math.floor((p.y - 80) / s); if (x < 0 || y < 0 || x > 2 || y > 2) return; const i = y * N + x; const e = g.indexOf(-1); const ex = e % N; const ey = Math.floor(e / N); if (Math.abs(ex - x) + Math.abs(ey - y) !== 1) return; g[e] = g[i]; g[i] = -1; a.beep(300, 0.02); if (g.every((v, k) => v === (k < 8 ? k : -1))) { n++; a.set(n); tl += 30; gen(); a.beep(900, 0.1); } } }; };
+
+  const hanoi = (a) => { let pegs; let sel = -1; let n = 0; let moves = 0; let D = 3; let tl = 90; const gen = () => { pegs = [Array.from({ length: D }, (_, i) => D - i), [], []]; moves = 0; sel = -1; }; gen(); return {
+    update(dt) { tl -= dt; if (tl <= 0) a.end(); },
+    draw() { const c = a.c; for (let i = 0; i < 3; i++) { const x = 60 + i * 120; c.fillStyle = i === sel ? '#fc4' : '#556'; c.fillRect(x - 4, 150, 8, 220); c.fillRect(x - 50, 370, 100, 8); pegs[i].forEach((d, k) => { c.fillStyle = COLS[d % 5]; c.fillRect(x - 12 - d * 8, 350 - k * 24, 24 + d * 16, 20); }); } txt(c, `원판을 다른 기둥으로 옮겨요 (큰 것을 작은 것 위에 둘 수 없어요) · ${Math.ceil(tl)}초 · ${n}판`, W / 2, 30, '#9aa', 12); },
+    down(p) { const i = Math.floor((p.x - 0) / 120); if (i < 0 || i > 2) return; if (sel < 0) { if (pegs[i].length) sel = i; return; } if (sel !== i) { const d = pegs[sel][pegs[sel].length - 1]; const top = pegs[i][pegs[i].length - 1]; if (!top || d < top) { pegs[i].push(pegs[sel].pop()); moves++; a.beep(400, 0.03); if (pegs[2].length === D) { n++; a.set(n); tl += 25; if (n % 2 === 0) D = Math.min(5, D + 1); gen(); a.beep(900, 0.1); } } } sel = -1; } }; };
+
+  S.reg([
+    ['rockbreak', '운석 부수기', '다가오는 큰 돌은 쪼개고 작은 돌은 없애기. 가운데 기지에 닿으면 끝', '큰 돌부터 눌러야 쪼개져 작아져요.', [10, 25, 50], asteroid, 'reflex'],
+    ['stormdodge', '번개 피하기', '노랗게 깜박이는 길에 곧 번개가 쳐요. 옆으로 피하기', '깜박이는 곳이 없는 빈 곳에 서 있으세요.', [60, 150, 300], lightning, 'reflex'],
+    ['redgreen', '빨간불 초록불', '꾹 눌러 걷다가 빨간불이면 손을 떼기. 끝까지 가면 한 번 더', '불이 바뀌는 소리가 아니라 색만 보세요.', [2, 5, 10], redlight, 'sense'],
+    ['holefloor', '틈 사이로', '올라오는 판의 틈으로 공을 옮겨 통과하기', '다음 틈이 올라올 때까지 가운데에서 기다리세요.', [60, 150, 300], holefall, 'reflex'],
+    ['stonecurl', '컬링', '당겼다 놓아 돌을 과녁 한가운데에 멈추게 하기. 6개', '살살 당겨야 가운데 멈춰요.', [20, 35, 50], curling, 'sense'],
+    ['dotpath', '점 이어 가기', '번호 순서대로 점을 훑어 이어 가기. 갈수록 점이 늘어요', '다음 점 위치를 미리 눈으로 찾아 두세요.', [4, 8, 14], tracepath, 'reflex'],
+    ['stonefive', '오목 대결', '컴퓨터와 9×9 오목. 다섯 개를 먼저 이으면 승리', '가운데 근처에서 시작하세요.', [1, 3, 5], gomoku, 'brain'],
+    ['needlematch', '바늘 맞추기', '꾹 눌러 바늘을 돌리다 놓아 노란 선과 겹치기. 6번', '바늘이 조금 못 미칠 때 놓아도 돼요.', [20, 35, 50], anglematch, 'sense'],
+    ['barmeet', '막대 만나기', '두 막대가 같은 길이일 때 누르기. 3번 놓치면 끝', '더 빠른 막대가 느린 막대를 따라잡는 순간을 보세요.', [4, 9, 16], equalbars, 'sense'],
+    ['colorsort', '색 분류기', '규칙대로 왼쪽 · 오른쪽으로 쓸어 넘기기. 규칙에 없는 색은 두기', '규칙이 바뀌면 소리 내어 다시 읽으세요.', [10, 25, 45], sorter, 'brain'],
+    ['scalebox', '상자 저울', '상자를 왼쪽 · 오른쪽 저울판에 올려 균형 맞추기', '가벼운 쪽에 무거운 상자를 올리세요.', [15, 35, 60], seesaw, 'brain'],
+    ['burgerorder', '버거 주문', '잠깐 보여 주는 재료 순서를 기억해 그대로 쌓기. 갈수록 길어져요', '재료 이름을 소리 내어 이어 외우세요.', [3, 6, 10], burger, 'memory'],
+    ['dotcompare', '점 많은 쪽', '두 무리의 점이 잠깐 보였다 사라져요. 더 많았던 쪽 고르기', '하나씩 세지 말고 한눈에 넓이를 보세요.', [6, 12, 20], moredots, 'sense'],
+    ['colorslide', '색 슬라이드', '색 조각 8개를 밀어 무지개 순서로 맞추기. 120초', '맨 윗줄부터 맞추고 아래를 푸세요.', [1, 3, 5], slidepuzzle, 'brain'],
+    ['towermove', '탑 옮기기', '기둥 셋에서 원판을 옮겨 오른쪽 기둥에 쌓기', '작은 원판을 번갈아 옮기는 규칙을 찾아보세요.', [1, 3, 5], hanoi, 'brain'],
+  ]);
+})();

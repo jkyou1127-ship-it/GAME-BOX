@@ -1,9 +1,9 @@
 {
-  "versionCode": 41,
-  "versionName": "mg41",
-  "build": "1.12",
+  "versionCode": 42,
+  "versionName": "mg42",
+  "build": "1.13",
   "beta": false,
-  "notes": "1.12: 오락실 1팩 59종",
+  "notes": "1.13: 오락실 1팩 74종",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -28,6 +28,7 @@
     "js/stage1.js",
     "js/stage2.js",
     "js/stage3.js",
+    "js/stage4.js",
     "js/store.js",
     "js/sync.js",
     "js/theme.js",
@@ -42,6 +43,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 42
+    },
     {
       "code": 41
     },
@@ -128,12 +132,6 @@
     },
     {
       "code": 13
-    },
-    {
-      "code": 12,
-      "only": [
-        "web"
-      ]
     }
   ]
 }
