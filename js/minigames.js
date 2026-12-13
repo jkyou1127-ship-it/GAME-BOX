@@ -23,9 +23,11 @@ const MiniGames = (() => {
     Store.save();
     return true;
   };
+  const EXT_FMT = {}; // 오리지널 게임(js/originals.js)이 등록하는 최고 기록 문구
   const bestText = (id) => {
     const b = best(id);
     if (!b) return '아직 기록 없음';
+    if (EXT_FMT[id]) return EXT_FMT[id](b);
     if (id === 'trill') return `최고 ${b.score}타 · ${b.maxCombo}콤보`;
     if (['copy', 'hold', 'speed'].includes(id)) return `최고 ${b.score}점`;
     if (id === 'circle') return `최고 ${Number(b.score).toFixed(1)}%`;
@@ -1137,6 +1139,10 @@ const MiniGames = (() => {
   const GAMES = { simon, react, tap, copy, trill, hold, speed, circle, knob, pitch, color, stop, name, card };
   return {
     open(id) { if (GAMES[id]) GAMES[id](); }, close, best: bestText,
+    /** 오리지널 게임 등록: id 는 영문 소문자 2~12자(기록 키). fmt(기록) → 목록에 보일 최고 기록 문구 */
+    register(id, fn, fmt) { GAMES[id] = fn; EXT_FMT[id] = fmt; },
+    /** 게임을 만들 때 쓰는 공통 도구 */
+    kit: { shell, setCur(c) { cur = c; }, saveBest, bestText, tone, click, audio, esc },
     cursors: () => Object.entries(CURSORS).map(([id, c]) => ({ id, name: c.name, css: c.css })),
     getCursor: curPref,
     setCursor(k) { if (CURSORS[k]) { try { localStorage.setItem('moum.mgCursor', k); } catch (e) { /* 무시 */ } } },

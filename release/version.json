@@ -1,9 +1,9 @@
 {
-  "versionCode": 8,
-  "versionName": "mg08",
-  "build": "BOX 08",
+  "versionCode": 9,
+  "versionName": "mg09",
+  "build": "BOX 09",
   "beta": true,
-  "notes": "로그인 + 기록 동기화",
+  "notes": "이메일 링크 · 게스트 로그인, 계정 삭제, 개인정보 처리방침",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -24,6 +24,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 9
+    },
     {
       "code": 8
     },

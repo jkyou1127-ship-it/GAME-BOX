@@ -1,4 +1,4 @@
-/* 계정 · 기록 동기화 (Firebase Auth 이메일/비밀번호 + Firestore users/{uid})
+/* 계정 · 기록 동기화 (Firebase Auth: 이메일/비밀번호 · 이메일 링크 · 익명(게스트) + Firestore users/{uid})
  *
  * 로그인하면 최고 기록을 계정에 올려 두고, 같은 계정으로 로그인한 웹 · PC 앱 · Android 앱이 같은 기록을 쓴다.
  * 기록은 게임마다 "더 좋은 쪽"으로 합친다(js/store.js mergeMinigames). 어느 쪽이 먼저든 결과가 같아서 충돌이 없다.
@@ -11,6 +11,9 @@
 const Account = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/11.0.2/';
   const HINT = 'moum.signedIn'; // 이 기기에서 로그인한 적이 있으면 켤 때 바로 연결한다
+  const LINK_EMAIL = 'moum.linkEmail'; // 로그인 링크를 보낼 때 쓴 이메일 (링크를 열 때 필요)
+  /** 이메일 링크가 열릴 웹 주소. 링크는 브라우저에서 열리고, 앱(Android · PC)은 메일의 링크를 붙여넣어 로그인한다 */
+  const WEB_URL = 'https://jkyou1127-ship-it.github.io/mini-game-moum/';
   const PUSH_MS = 1500;
   let fb = null; let auth = null; let db = null;
   let user = null; let unsub = null; let pushT = 0; let loading = null;
@@ -22,7 +25,9 @@ const Account = (() => {
     lastAt: 0,
     onApplied: null, // 서버 기록을 받아 이 기기 기록이 바뀌었을 때 (화면을 다시 그린다)
     get user() { return user; },
-    get email() { return user ? user.email : ''; },
+    get email() { return user ? user.email || '' : ''; },
+    /** 게스트(익명) 계정인지 */
+    get anon() { return !!(user && user.isAnonymous); },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
     /** 켤 때: 이 기기에서 로그인한 적이 있으면 SDK 를 불러 자동으로 이어 간다 */
@@ -31,8 +36,49 @@ const Account = (() => {
       if (hint) A.ready().catch(() => {});
     },
 
-    async signUp(email, password) { await A.ready(); try { await fb.createUserWithEmailAndPassword(auth, email.trim(), password); } catch (e) { throw authError(e); } },
+    /** 가입. 게스트 계정이면 그 계정에 이메일을 연결해서 기록 · 계정을 그대로 이어 간다 */
+    async signUp(email, password) {
+      await A.ready();
+      try {
+        if (user && user.isAnonymous) { await fb.linkWithCredential(user, fb.EmailAuthProvider.credential(email.trim(), password)); set(A.status); }
+        else await fb.createUserWithEmailAndPassword(auth, email.trim(), password);
+      } catch (e) { throw authError(e); }
+    },
     async signIn(email, password) { await A.ready(); try { await fb.signInWithEmailAndPassword(auth, email.trim(), password); } catch (e) { throw authError(e); } },
+    /** 게스트(익명) 로그인: 이메일 없이 바로 쓴다. 나중에 가입하면 같은 계정에 이메일이 연결된다 */
+    async signInGuest() { await A.ready(); try { await fb.signInAnonymously(auth); } catch (e) { throw authError(e); } },
+    /** 이메일 링크 로그인: 메일로 로그인 링크를 보낸다 (비밀번호 없이) */
+    async sendLink(email) {
+      await A.ready();
+      try { await fb.sendSignInLinkToEmail(auth, email.trim(), { url: WEB_URL, handleCodeInApp: true }); } catch (e) { throw authError(e); }
+      try { localStorage.setItem(LINK_EMAIL, email.trim()); } catch (e) { /* 무시 */ }
+    },
+    /** 주소가 이메일 로그인 링크인지 (SDK 를 부르기 전에 확인) */
+    isLink(url) { return /[?&]mode=signIn\b/.test(url || '') && /[?&]oobCode=/.test(url || ''); },
+    get linkEmail() { try { return localStorage.getItem(LINK_EMAIL) || ''; } catch (e) { return ''; } },
+    /** 링크로 로그인. email 이 없으면 링크를 보낼 때 저장해 둔 이메일을 쓴다 */
+    async completeLink(url, email) {
+      await A.ready();
+      const em = (email || A.linkEmail).trim();
+      if (!em) throw new Error('링크를 요청할 때 쓴 이메일을 입력해 주세요');
+      if (!fb.isSignInWithEmailLink(auth, url)) throw new Error('올바른 로그인 링크가 아니에요');
+      try {
+        if (user && user.isAnonymous) {
+          try { await fb.linkWithCredential(user, fb.EmailAuthProvider.credentialWithLink(em, url)); set(A.status); } catch (e) {
+            if (e && /credential-already-in-use|email-already-in-use/.test(e.code)) await fb.signInWithEmailLink(auth, em, url); else throw e;
+          }
+        } else await fb.signInWithEmailLink(auth, em, url);
+      } catch (e) { throw authError(e); }
+      try { localStorage.removeItem(LINK_EMAIL); } catch (e) { /* 무시 */ }
+    },
+    /** 계정 삭제: 서버의 기록과 계정을 지운다. 이 기기의 기록은 남는다 */
+    async deleteAccount() {
+      await A.ready();
+      if (!user) return;
+      if (unsub) { unsub(); unsub = null; } // 지운 문서를 다시 올리지 않게
+      clearTimeout(pushT);
+      try { await fb.deleteDoc(ref()); await fb.deleteUser(user); } catch (e) { onUser(user); throw authError(e); }
+    },
     async resetPassword(email) { await A.ready(); try { await fb.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw authError(e); } },
     async signOut() { await A.ready(); await fb.signOut(auth); }, // 이 기기의 기록은 그대로 남는다
     /** 지금 동기화 (버튼) */
@@ -55,6 +101,7 @@ const Account = (() => {
       return loading;
     },
 
+    _webUrl: WEB_URL,
     /** 테스트용: 가짜 Firebase 를 넣는다 */
     _use(f, a, d) { fb = f; auth = a; db = d; loading = Promise.resolve(); fb.onAuthStateChanged(auth, onUser); },
   };
@@ -74,7 +121,12 @@ const Account = (() => {
       'auth/user-not-found': '이메일 또는 비밀번호가 맞지 않아요',
       'auth/too-many-requests': '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요',
       'auth/network-request-failed': '인터넷 연결을 확인해 주세요',
-      'auth/operation-not-allowed': 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜야 해요',
+      'auth/operation-not-allowed': 'Firebase 콘솔에서 이 로그인 방식(이메일/비밀번호 · 이메일 링크 · 익명)을 켜야 해요',
+      'auth/credential-already-in-use': '이미 다른 계정에 연결된 이메일이에요. 로그인해 주세요',
+      'auth/requires-recent-login': '보안을 위해 다시 로그인한 뒤 시도해 주세요',
+      'auth/invalid-action-code': '링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아 주세요',
+      'auth/expired-action-code': '링크가 만료됐어요. 새 링크를 받아 주세요',
+      'auth/unauthorized-continue-uri': 'Firebase 콘솔의 승인된 도메인에 이 사이트 도메인을 추가해야 해요',
     }[e && e.code];
     return new Error(m || `로그인에 실패했어요 (${(e && (e.code || e.message)) || '알 수 없는 오류'})`);
   }
