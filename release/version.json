@@ -1,9 +1,9 @@
 {
-  "versionCode": 22,
-  "versionName": "mg22",
-  "build": "BOX 22",
+  "versionCode": 23,
+  "versionName": "mg23",
+  "build": "BOX 23",
   "beta": true,
-  "notes": "닉네임 자동완성 수정",
+  "notes": "로그인 시 닉네임 입력창",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -32,6 +32,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 23
+    },
     {
       "code": 22
     },

@@ -429,7 +429,33 @@
     let banner = state.notice ? `<div class="upd notice">${esc(state.notice)}</div>` : '';
     if (state.exeReady) banner = '<div class="upd">PC 앱 새 버전을 받아 두었어요 <button class="btn sm primary" data-act="restart">지금 다시 시작</button></div>';
     else if (state.update) banner = `<div class="upd">새 버전 <b>${esc(state.update.label)}</b> <button class="btn sm primary" data-act="install">업데이트</button> <button class="btn sm ghost" data-act="later">나중에</button></div>`;
+    // 입력 중에 화면이 다시 그려져도 쓰던 글자와 커서는 그대로 둔다
+    const keep = ['nickIn', 'postIn', 'themeCode'].map((id) => { const e = document.getElementById(id); return e ? { id, v: e.value, f: document.activeElement === e, p: e.selectionStart } : null; }).filter(Boolean);
     $('#view').innerHTML = banner + VIEWS[state.view]();
+    keep.forEach((k) => { const e = document.getElementById(k.id); if (!e) return; e.value = k.v; if (k.f) { e.focus(); try { e.setSelectionRange(k.p, k.p); } catch (x) { /* 무시 */ } } });
+  }
+
+  /* 오락실 이름 입력처럼: 처음 로그인하면 닉네임을 바로 묻는다 */
+  function nickEntry() {
+    if (document.getElementById('nickEntry')) return;
+    const d = document.createElement('dialog'); d.id = 'nickEntry'; d.className = 'nick-entry';
+    d.innerHTML = `<form method="dialog"><p class="ne-top">NEW PLAYER</p><h2>이름을 입력하세요</h2>
+      <input type="text" id="neIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore name="gb-entry" placeholder="_ _ _ _" aria-label="닉네임 (2~12자)">
+      <p class="muted small" id="neMsg">2~12자 · 랭킹과 게시판에 이 이름으로 올라가요</p>
+      <div class="row"><button class="btn primary" value="ok" id="neOk">확인</button><button class="btn ghost" value="later" id="neLater">나중에</button></div></form>`;
+    document.body.appendChild(d); d.showModal();
+    const inp = d.querySelector('#neIn'); setTimeout(() => inp.focus(), 50);
+    const ok = async (ev) => { ev.preventDefault(); const m = d.querySelector('#neMsg'); try { await Community.setNick(inp.value); d.close(); toast('닉네임을 저장했어요'); if (state.view === 'community') render(); } catch (e) { m.textContent = e.message; m.classList.add('bad'); } };
+    d.querySelector('#neOk').addEventListener('click', ok);
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ok(ev); });
+    d.querySelector('#neLater').addEventListener('click', (ev) => { ev.preventDefault(); d.close(); });
+    d.addEventListener('close', () => d.remove());
+  }
+  const nickAsked = new Set();
+  function askNick() {
+    if (!Community.can() || nickAsked.has(Account.user.uid)) return;
+    nickAsked.add(Account.user.uid);
+    Community.loadNick().then((n) => { if (!n && Community.can()) nickEntry(); else if (state.view === 'community') render(); });
   }
   const go = (v) => { state.view = v; render(); window.scrollTo(0, 0); };
 
@@ -651,7 +677,7 @@
   const accStatText = () => { const t = { off: '로그아웃 상태', connecting: '연결하는 중…', idle: '동기화됨', syncing: '동기화됨', offline: Account.error || '오프라인', error: Account.error || '오류' }[Account.status] || ''; const w = Account.lastAt && Account.status !== 'offline' && Account.status !== 'error' ? ` (${new Date(Account.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})` : ''; return `· ${t}${w}`; };
   Account.onChange(() => {
     const key = `${!!Account.user}|${Account.anon}|${Account.email}`;
-    if (key !== accKey) { accKey = key; cm.nickLoaded = false; cm.err = ''; const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if ((state.view === 'settings' || state.view === 'community') && !typing) render(); return; }
+    if (key !== accKey) { accKey = key; cm.nickLoaded = false; cm.err = ''; askNick(); const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if ((state.view === 'settings' || state.view === 'community') && !typing) render(); return; }
     const el = $('#accStat'); if (el) { const t = accStatText(); if (el.textContent !== t) el.textContent = t; }
   });
   Account.onApplied = () => { if (state.view === 'games' && !document.body.classList.contains('mg-open')) render(); toast('다른 기기의 기록을 받았어요'); };

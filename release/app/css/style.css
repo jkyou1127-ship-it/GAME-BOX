@@ -349,3 +349,13 @@ body.res-hide .mg-out { display: none; }
 .rl-pads button { height: 64px; border-radius: var(--radius); border: 2px solid var(--text); background: var(--surface); color: var(--text); font: 800 1.1rem var(--mono); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .rl-pads button.hit { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .j-p { color: #27a8e1; } .j-g { color: #22a447; } .j-o { color: #c99a00; } .j-m { color: var(--ng); }
+
+/* 닉네임 입력 (오락실 이름 입력 느낌) */
+.nick-entry { border: 3px solid var(--accent); border-radius: 14px; background: var(--surface); color: var(--text); padding: 22px 22px 18px; width: min(92vw, 360px); text-align: center; }
+.nick-entry::backdrop { background: rgba(0,0,0,.65); }
+.nick-entry .ne-top { margin: 0; font: 800 .8rem var(--mono); letter-spacing: .3em; color: var(--accent); animation: ne-blink 1s steps(2) infinite; }
+.nick-entry h2 { margin: 6px 0 14px; font-size: 1.2rem; }
+.nick-entry input { width: 100%; box-sizing: border-box; text-align: center; font: 800 1.6rem var(--mono); letter-spacing: .12em; padding: 10px; border: 2px solid var(--text); border-radius: 10px; background: var(--bg); color: var(--text); }
+.nick-entry .bad { color: var(--ng); }
+.nick-entry .row { justify-content: center; margin-top: 10px; }
+@keyframes ne-blink { 50% { opacity: .35; } }
