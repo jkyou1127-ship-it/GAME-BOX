@@ -1,7 +1,7 @@
 {
-  "versionCode": 49,
-  "versionName": "mg49",
-  "build": "1.20",
+  "versionCode": 50,
+  "versionName": "mg50",
+  "build": "1.21",
   "beta": false,
-  "notes": "1.20: 오락실 5팩, BGM 파일 누락 수정"
+  "notes": "1.21: 리듬 마스터팩, 에디터, 1.5기"
 }
