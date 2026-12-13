@@ -1,0 +1,9 @@
+{
+  "code": 1,
+  "hash": "4ac940b28a995911",
+  "files": [
+    "app-main.js",
+    "preload.js"
+  ],
+  "builtWith": "MINI 01 (mg01)"
+}

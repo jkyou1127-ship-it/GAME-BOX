@@ -1,0 +1,29 @@
+{
+  "versionCode": 1,
+  "versionName": "mg01",
+  "build": "MINI 01",
+  "beta": true,
+  "notes": "MINI ARCADE 첫 베타: BEATLOG 미니게임 14종을 한곳에 모았어요",
+  "files": [
+    "index.html",
+    "manifest.webmanifest",
+    "css/style.css",
+    "js/app.js",
+    "js/minigames.js",
+    "js/store.js",
+    "js/updater.js",
+    "js/version.js",
+    "icons/icon-192.png",
+    "icons/icon-512.png",
+    "icons/icon.svg",
+    "icons/ios-180.png",
+    "icons/madeby-cupompu.png",
+    "icons/web-192.png",
+    "icons/web-512.png"
+  ],
+  "recent": [
+    {
+      "code": 1
+    }
+  ]
+}

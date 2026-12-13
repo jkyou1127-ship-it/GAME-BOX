@@ -1,0 +1,389 @@
+/* MINI ARCADE */
+:root {
+  color-scheme: dark;
+  --accent: #f2c200; --on-accent: #111;
+  --bg: #0f0f0e; --surface: #161615; --surface-2: #1e1e1c; --line: #2b2a27;
+  --text: #e9e6df; --text-2: #8d8a82; --ok: #0aac23; --ng: #eb6263;
+  --radius: 0; --rule: 1px dashed var(--line);
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { min-height: 100vh; line-height: 1.5; -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+a { color: var(--accent); }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+h1 { font-size: 1.25rem; margin: 0; } h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.muted { color: var(--text-2); } .small { font-size: .82rem; }
+main { max-width: 1040px; margin: 0 auto; padding: 20px; outline: none; }
+button, select, input { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=text], input:not([type]), select { background: var(--surface); border: 1px solid var(--line); padding: 7px 10px; border-radius: var(--radius); }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--text-2); background: transparent; color: var(--text); padding: 7px 13px; border-radius: var(--radius); cursor: pointer; text-decoration: none; }
+.btn:hover { border-color: var(--text); background: var(--surface-2); }
+.btn:active { transform: translate(1px, 1px); }
+.btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; }
+.btn.primary:hover { background: var(--text); box-shadow: 3px 3px 0 var(--accent); }
+.btn.ghost { background: transparent; } .btn.sm { padding: 4px 10px; font-size: .82rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); flex-wrap: wrap; max-width: 100%; overflow: hidden; }
+.seg button { border: 0; border-right: 1px solid var(--line); background: none; color: var(--text-2); padding: 6px 13px; cursor: pointer; font-size: .88rem; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--text); color: var(--bg); font-weight: 700; }
+
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: var(--bg); border-bottom: var(--rule); }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-name { font-weight: 800; letter-spacing: .02em; user-select: none; -webkit-user-select: none; }
+.version-chip { border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font: .72rem var(--mono); padding: 2px 8px; cursor: pointer; }
+.version-chip:hover { border-color: var(--accent); color: var(--text); }
+.tabs { display: flex; gap: 4px; }
+.tabs button { border: 0; background: none; color: var(--text-2); padding: 6px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; flex-wrap: wrap; }
+.panel { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px 16px; margin-bottom: 14px; }
+.panel h4.sub { margin: 18px 0 6px; font-size: .88rem; }
+.panel h4.sub:first-child { margin-top: 0; }
+.log { margin: 0 0 16px; } .log h3 { font-size: .95rem; margin: 0 0 4px; } .log ul { margin: 0; padding-left: 20px; }
+.madeby { display: flex; justify-content: center; padding: 22px 0 26px; }
+.madeby img { max-width: 80%; height: 44px; width: auto; opacity: .95; }
+#toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; max-width: 90vw; padding: 9px 16px; background: var(--text); color: var(--bg); font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
+.upd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; background: var(--surface-2); border: 1px solid var(--accent); }
+@media (max-width: 760px) { main { padding: 14px 12px; } }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+
+/* 미니게임 */
+.mg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.mg-card { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); cursor: pointer; font: inherit; }
+.mg-card:hover { border-color: var(--accent); }
+.mg-card span { font-size: .8rem; color: var(--text-2); }
+.mg-card small { font: 700 .75rem var(--mono); color: var(--accent); }
+body.mg-open { overflow: hidden; }
+.mg { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.mg-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: var(--rule); }
+.mg-head b { font-size: 1.05rem; letter-spacing: .04em; }
+.mg-body { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
+.mg-center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; max-width: 560px; margin: 0 auto; }
+.mg-help { font-size: .88rem; color: var(--text-2); margin: 0; }
+.mg-react { width: 100%; min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--text); border-radius: var(--radius); background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; font: inherit; }
+.mg-react b { font: 900 1.8rem var(--mono); } .mg-react span { font-size: .85rem; opacity: .8; }
+.mg-react[data-state="wait"] { background: #b3261e; color: #fff; border-color: #b3261e; }
+.mg-react[data-state="go"] { background: #1e9e3a; color: #fff; border-color: #1e9e3a; }
+.mg-react[data-state="early"] { background: var(--surface-2); }
+.mg-laps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; min-height: 1.4em; font: .8rem var(--mono); color: var(--text-2); }
+.mg-laps b { color: var(--text); }
+.mg-tapstat { display: flex; gap: 22px; font: .85rem var(--mono); color: var(--text-2); }
+.mg-tapstat b { font: 900 1.7rem var(--mono); color: var(--text); margin-right: 3px; }
+.mg-bar { width: 100%; height: 6px; background: var(--surface-2); }
+.mg-bar i { display: block; height: 100%; width: 100%; background: var(--accent); }
+.mg-tap { width: min(70vw, 260px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--text); background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; font: 900 1.3rem var(--mono); }
+.mg-tap[data-state="run"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.mg-tap.hit { animation: mg-hit .08s ease-out; }
+@keyframes mg-hit { 50% { transform: scale(.94); } }
+.mg-out { min-height: 1.4em; margin: 0; font-family: var(--mono); }
+.mg-lamp { width: 72px; height: 72px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--line); }
+.mg-lamp.on { animation: mg-lamp .25s ease-out; }
+@keyframes mg-lamp { from { background: var(--accent); box-shadow: 0 0 24px var(--accent); border-color: var(--accent); } }
+.mg-round { font-family: var(--mono); }
+
+.mg-judge { min-height: 1.6em; font: 700 .95rem var(--mono); }
+.j-perfect, .j-great { color: var(--accent); } .j-good { color: var(--text); } .j-miss { color: var(--ng); }
+.mg-pattern { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; width: min(100%, 420px); }
+.mg-pattern i { height: 22px; background: var(--surface-2); }
+.mg-pattern i.beat { box-shadow: inset 2px 0 0 var(--line); }
+.mg-pattern i.n { background: var(--text-2); }
+.mg-pattern i.n.perfect, .mg-pattern i.n.great { background: var(--accent); }
+.mg-pattern i.n.good { background: var(--text); }
+.mg-pattern i.n.miss { background: var(--ng); }
+.mg-trill { display: flex; gap: 12px; width: min(100%, 420px); }
+.mg-trill button { flex: 1; height: 38vh; max-height: 320px; border: 2px solid var(--text); background: var(--surface); color: var(--text); font: 900 1.6rem var(--mono); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: var(--radius); }
+.mg-trill button.hit { animation: mg-hit .08s ease-out; background: var(--accent); color: var(--on-accent); }
+.mg-trill button.bad { animation: mg-wrong .25s; }
+@keyframes mg-wrong { 30% { background: var(--ng); color: #fff; transform: translateX(-3px); } 60% { transform: translateX(3px); } }
+.mg-hold, .mg-lane { position: relative; width: min(100%, 220px); height: 46vh; min-height: 280px; border: 1.5px solid var(--text); background: var(--surface); overflow: hidden; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.mg-hold.down { background: var(--surface-2); }
+.mg-hold-note { position: absolute; left: 22%; right: 22%; top: 0; height: 0; background: var(--accent); opacity: .85; }
+.mg-hold-line { position: absolute; left: 0; right: 0; bottom: 38px; height: 4px; background: var(--text); }
+.mg-hold-text { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 700 .8rem var(--mono); color: var(--text-2); pointer-events: none; }
+.mg-lane-note { position: absolute; left: 14%; right: 14%; top: 0; height: 16px; background: var(--accent); opacity: 0; }
+.mg-lane.hit .mg-hold-line { animation: mg-line .15s; }
+@keyframes mg-line { 50% { background: var(--accent); box-shadow: 0 0 12px var(--accent); } }
+.mg-draw { position: relative; width: min(100%, 420px); aspect-ratio: 1; border: 1.5px solid var(--text); background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.mg-draw canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mg-draw-text { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-2); font: 700 .9rem var(--mono); pointer-events: none; }
+.mg-knob { position: relative; width: min(100%, 520px); height: 150px; border: 1.5px solid var(--text); background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.mg-knob i { position: absolute; transform: translateX(-50%); }
+.mg-knob-target { top: 14px; width: 12%; height: 26px; background: color-mix(in srgb, var(--accent) 40%, transparent); border: 2px solid var(--accent); }
+.mg-knob-cur { top: 54px; width: 6px; height: 56px; background: var(--text); }
+.mg-knob-cur.on { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.mg-stop { position: relative; width: min(100%, 520px); height: 110px; border: 1.5px solid var(--text); background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.mg-stop i { position: absolute; }
+.mg-stop-zone { top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.mg-stop-zone.ok { background: color-mix(in srgb, var(--ok) 45%, transparent); border-color: var(--ok); }
+.mg-stop-zone.bad { background: color-mix(in srgb, var(--ng) 45%, transparent); border-color: var(--ng); }
+.mg-stop-bar { top: 8px; bottom: 30px; width: 5px; transform: translateX(-50%); background: var(--text); }
+.mg-name-goal { font: 900 1.6rem var(--mono); letter-spacing: .3em; color: var(--accent); min-height: 2rem; }
+.mg-name { display: flex; gap: 5px; justify-content: center; flex-wrap: nowrap; font: 900 1.6rem var(--mono); min-height: 7rem; align-items: center; }
+.mg-name span { min-width: 1.15em; text-align: center; border-bottom: 3px solid var(--line, var(--text-2)); color: var(--text-2); }
+.mg-name span.done { color: var(--text); border-color: var(--accent); }
+.mg-name span.small { font-size: 1.1rem; padding: 0 6px; }
+.mg-name span.cur { display: flex; flex-direction: column; color: var(--text); border-color: var(--text); }
+.mg-name span.cur i { font-style: normal; font-size: 1rem; opacity: .35; }
+.mg-name.bad { animation: mgShake .25s; }
+@keyframes mgShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.mg-name-pad { display: flex; gap: 8px; width: min(100%, 400px); }
+.mg-name-pad button { flex: 1; padding: 16px 4px; border: 2px solid var(--text); background: var(--surface); color: var(--text); font: 800 1.1rem var(--mono); border-radius: var(--radius); cursor: pointer; touch-action: manipulation; }
+.mg-name-pad button:disabled { opacity: .5; cursor: default; }
+.mg-name-pad button[data-k="ok"] { flex: 1.6; border-color: var(--accent); }
+.mg-card-reader { position: relative; width: min(100%, 300px); height: 200px; border: 2px solid var(--text); border-radius: 14px; background: var(--surface-2, var(--surface)); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; overflow: hidden; }
+.mg-card-reader i { position: absolute; }
+.mg-card-lamp { top: 18px; left: 50%; transform: translateX(-50%); width: 60%; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text-2) 40%, transparent); transition: background .05s; }
+.mg-card-card { left: 50%; top: 210px; transform: translateX(-50%); width: 62%; height: 110px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #000)); box-shadow: 0 4px 12px rgba(0,0,0,.4); transition: top .08s; }
+.mg-card-reader[data-state="on"] .mg-card-lamp { background: #3b82f6; box-shadow: 0 0 16px #3b82f6; }
+.mg-card-reader[data-state="read"] .mg-card-lamp { background: #3b82f6; animation: mgBlink .15s infinite alternate; }
+.mg-card-reader[data-state="beep"] .mg-card-lamp { background: var(--ok); box-shadow: 0 0 18px var(--ok); }
+.mg-card-reader[data-state="fail"] .mg-card-lamp { background: var(--ng); }
+.mg-card-reader[data-state="read"] .mg-card-card, .mg-card-reader[data-state="beep"] .mg-card-card { top: 50px; }
+@keyframes mgBlink { to { opacity: .35; } }
+.mg-card-screen { width: min(100%, 300px); min-height: 92px; border: 1.5px solid var(--text); background: #000; color: #e8f1ff; font-family: var(--mono); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px; text-align: center; border-radius: 6px; }
+.mg-card-screen small { letter-spacing: .3em; color: #7fb2ff; }
+.mg-card-screen b { font-size: 1.5rem; letter-spacing: .12em; }
+.mg-card-screen span { font-size: .8rem; }
+.mg-name-pad button { padding: 14px 2px; }
+.mg-pitch { display: flex; gap: 10px; width: min(100%, 460px); }
+.mg-pitch button { flex: 1; padding: 22px 8px; border: 2px solid var(--text); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; border-radius: var(--radius); }
+.mg-pitch button:disabled { opacity: .6; cursor: default; }
+.mg-pitch button.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 25%, var(--surface)); opacity: 1; }
+.mg-pitch button.bad { border-color: var(--ng); background: color-mix(in srgb, var(--ng) 25%, var(--surface)); opacity: 1; }
+.mg-word { font: 900 3rem var(--mono); min-height: 1.4em; display: grid; place-items: center; }
+.mg-word.pop { animation: egg-in .18s ease-out; }
+.mg-colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: min(100%, 420px); }
+.mg-colors button { display: flex; align-items: center; gap: 8px; padding: 16px 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); font: 700 1rem var(--mono); cursor: pointer; border-radius: var(--radius); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.mg-colors button i { width: 18px; height: 18px; background: var(--c); }
+.mg-colors button.bad { animation: mg-wrong .25s; }
+.mg-cats { margin-bottom: 4px; }
+.mg-cats button span { font-family: var(--mono); font-size: .75rem; opacity: .7; }
+.mg-r, .mg-m { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; margin-right: 6px; font: 900 .75rem var(--mono); font-style: normal; background: var(--accent); color: var(--on-accent); border-radius: 3px; vertical-align: 1px; }
+.mg-m { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* ---------- 힐링 미니게임 연출 ---------- */
+.mg-confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.mg-confetti i { position: absolute; width: 7px; height: 11px; border-radius: 1px; animation: mg-conf var(--d) cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes mg-conf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 220px)) rotate(var(--r)); opacity: 0; } }
+.mg-name-stage { position: relative; padding: 6px 10px; border-radius: 8px; transition: box-shadow .3s, background .3s; }
+.mg-name-stage.done { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: 0 0 0 2px var(--accent), 0 0 28px color-mix(in srgb, var(--accent) 60%, transparent); }
+.mg-name span.cur.roll-up b { animation: mg-roll-up .12s ease-out; }
+.mg-name span.cur.roll-down b { animation: mg-roll-down .12s ease-out; }
+@keyframes mg-roll-up { from { transform: translateY(60%); opacity: .2; } }
+@keyframes mg-roll-down { from { transform: translateY(-60%); opacity: .2; } }
+.mg-name span.cur b { display: block; color: var(--accent); }
+.mg-name span.cur { animation: mg-cur 1s steps(2) infinite; }
+@keyframes mg-cur { 50% { border-color: transparent; } }
+.mg-name span.pop { animation: mg-pop .35s cubic-bezier(.3,1.6,.5,1) both; color: var(--accent); }
+@keyframes mg-pop { 0% { transform: scale(.4) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.mg-name-goal.flash { animation: mg-flash .18s steps(2) 8; }
+@keyframes mg-flash { 50% { opacity: .2; } }
+.mg-card-reader { box-shadow: inset 0 -30px 40px rgba(0,0,0,.25); }
+.mg-card-scan { left: 10%; right: 10%; top: 40px; height: 2px; background: #6aa8ff; box-shadow: 0 0 10px #6aa8ff; opacity: 0; }
+.mg-card-reader[data-state="read"] .mg-card-scan { opacity: 1; animation: mg-scan .4s ease-in-out infinite alternate; }
+@keyframes mg-scan { from { top: 42px; } to { top: 150px; } }
+.mg-card-ring { left: 50%; top: 105px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--ok); opacity: 0; }
+.mg-card-reader[data-state="beep"] .mg-card-ring { animation: mg-ring .6s ease-out; }
+@keyframes mg-ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+.mg-card-reader[data-state="beep"] { animation: mg-shake .18s; }
+@keyframes mg-shake { 30% { transform: translateY(2px); } 60% { transform: translateY(-1px); } }
+.mg-card-card { transition: top .22s cubic-bezier(.2,.9,.3,1.2), transform .22s; }
+.mg-card-reader[data-state="read"] .mg-card-card, .mg-card-reader[data-state="beep"] .mg-card-card { transform: translateX(-50%) rotate(-3deg); }
+.mg-card-chip { left: 14%; top: 34%; width: 22%; height: 26%; border-radius: 4px; background: linear-gradient(135deg, #f4e2a1, #b8962f); position: absolute; }
+.mg-card-logo { right: 10%; bottom: 12%; font: 900 .7rem var(--mono); letter-spacing: .15em; color: rgba(255,255,255,.85); font-style: normal; position: absolute; }
+.mg-card-screen { position: relative; overflow: visible; }
+.mg-card-screen.on { animation: mg-crt .35s ease-out; }
+@keyframes mg-crt { 0% { transform: scaleY(.02) scaleX(.6); filter: brightness(3); } 60% { transform: scaleY(1.05) scaleX(1); } 100% { transform: none; filter: none; } }
+.mg-card-screen .hello { opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+.mg-card-screen .hello.in { opacity: 1; transform: none; }
+.mg-card-screen .blink { animation: mg-flash 1.2s steps(2) infinite; }
+.mg-card-screen .dots::after { content: ''; animation: mg-dots .9s steps(4) infinite; }
+@keyframes mg-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) { .mg-confetti, .mg-card-ring, .mg-card-scan { display: none; } .mg-card-screen.on, .mg-name span.pop, .mg-name-goal.flash { animation: none; } }
+
+/* 패턴 기억하기 */
+.mg-simon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 320px); }
+.mg-simon button { aspect-ratio: 1.25; border: 2px solid var(--text); border-radius: var(--radius); font: 900 1.4rem var(--mono); color: rgba(255,255,255,.75); cursor: pointer; opacity: .45; transition: opacity .06s, transform .06s, box-shadow .06s; touch-action: manipulation; }
+.mg-simon button:disabled { cursor: default; }
+.mg-simon .sp0 { background: #e5484d; } .mg-simon .sp1 { background: #3b82f6; } .mg-simon .sp2 { background: #e5b300; } .mg-simon .sp3 { background: #22a447; }
+.mg-simon button.lit { opacity: 1; transform: scale(.96); box-shadow: 0 0 22px currentColor, 0 0 0 3px #fff inset; }
+.mg-simon button.want { opacity: 1; outline: 3px dashed #fff; }
+
+/* 카드 엔트리 (실제 오락실처럼: 터치 → 접속 → 비밀번호 → 로그인) */
+.mg-card-screen small { display: block; }
+.mg-card-screen .mono { font-family: var(--mono); letter-spacing: .08em; color: #cfe3ff; font-size: .95rem; }
+.mg-card-screen .mono.pin { font-size: 1.5rem; letter-spacing: .35em; color: #fff; }
+.mg-bar { width: 80%; height: 6px; border: 1px solid #7fb2ff; margin-top: 6px; }
+.mg-bar i { display: block; height: 100%; width: 0; background: #7fb2ff; transition: width 1.4s linear; }
+.mg-pin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 240px); }
+.mg-pin[hidden] { display: none; }
+.mg-pin button { padding: 12px 0; border: 1.5px solid var(--text); background: var(--surface); color: var(--text); font: 800 1.1rem var(--mono); border-radius: var(--radius); cursor: pointer; touch-action: manipulation; }
+.mg-pin button:active { background: var(--accent); color: var(--on-accent); }
+.mg-card-screen { min-height: 118px; }
+
+/* 엔트리 모션 (랜덤): 카드 data-mo 0 밑에서 · 1 옆에서 · 2 위에서 · 3 톡톡 / 화면 data-mo 0 CRT · 1 슬라이드 · 2 줌 · 3 글리치 */
+.mg-card-card { transition: top .22s cubic-bezier(.2,.9,.3,1.2), left .25s cubic-bezier(.2,.9,.3,1.1), transform .22s; }
+.mg-card-reader[data-mo="1"] .mg-card-card { top: 50px; left: -45%; }
+.mg-card-reader[data-mo="1"][data-state="read"] .mg-card-card, .mg-card-reader[data-mo="1"][data-state="beep"] .mg-card-card { left: 50%; }
+.mg-card-reader[data-mo="2"] .mg-card-card { top: -130px; }
+.mg-card-reader[data-mo="3"][data-state="read"] .mg-card-card { animation: mg-tapb .5s ease-out; }
+@keyframes mg-tapb { 0% { top: 210px; } 45% { top: 36px; } 65% { top: 74px; } 85% { top: 44px; } 100% { top: 50px; } }
+.mg-card-screen[data-mo="1"].on { animation: mg-slide .35s ease-out; }
+@keyframes mg-slide { from { transform: translateX(60px); opacity: 0; } }
+.mg-card-screen[data-mo="2"].on { animation: mg-zoom .4s cubic-bezier(.3,1.5,.5,1); }
+@keyframes mg-zoom { from { transform: scale(.5); opacity: 0; } }
+.mg-card-screen[data-mo="3"].on { animation: mg-glitch .45s steps(7); }
+@keyframes mg-glitch { 0% { transform: translateX(-8px); filter: hue-rotate(90deg) brightness(2); } 30% { transform: translateX(7px) skewX(8deg); } 60% { transform: translateX(-4px); filter: hue-rotate(-60deg); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mg-card-reader[data-mo="3"][data-state="read"] .mg-card-card { animation: none; } }
+
+/* 리더기 2가지 (엔트리 방식마다 랜덤): ea 어두운 e-amusement 풍 · aime 흰 원형 패드 */
+.mg-rd-mark { left: 0; right: 0; bottom: 10px; text-align: center; font: 800 .68rem var(--mono); letter-spacing: .2em; color: var(--text-2); font-style: normal; }
+.mg-card-screen .credit { margin-top: auto; align-self: flex-end; font: 700 .62rem var(--mono); color: #7fb2ff; letter-spacing: .15em; }
+.mg-card-reader[data-rd="aime"] { background: radial-gradient(circle at 50% 38%, #fff, #d9dee6); border-color: #8a93a3; box-shadow: inset 0 -26px 36px rgba(0,0,0,.12); }
+.mg-card-reader[data-rd="aime"] .mg-card-lamp { top: 26px; width: 74px; height: 74px; border-radius: 50%; background: conic-gradient(#ff5b5b, #ffc93c, #5be37a, #3cc7ff, #a66bff, #ff5b5b); opacity: .55; box-shadow: inset 0 0 0 14px #eef1f6; }
+.mg-card-reader[data-rd="aime"][data-state="read"] .mg-card-lamp, .mg-card-reader[data-rd="aime"][data-state="beep"] .mg-card-lamp { opacity: 1; box-shadow: inset 0 0 0 14px #eef1f6, 0 0 18px #7ec8ff; animation: none; }
+.mg-card-reader[data-rd="aime"] .mg-rd-mark, .mg-card-reader[data-rd="aime"] .mg-hold-text { color: #3a4352; }
+.mg-card-reader[data-rd="aime"] .mg-card-card { background: linear-gradient(135deg, #7ec8ff, #4a6fe0); }
+
+/* 카드 태그: 더 진짜같게 (카드 앞면 · 리더기 · 카드 읽는 중) */
+.mg-card-reader[data-state="near"] .mg-card-card { top: 78px; }
+.mg-card-reader[data-mo="1"][data-state="near"] .mg-card-card { left: 50%; top: 50px; }
+.mg-card-reader[data-mo="2"][data-state="near"] .mg-card-card { top: 20px; }
+.mg-card-reader[data-state="near"] .mg-card-lamp { background: #f5c400; box-shadow: 0 0 14px #f5c400; }
+.mg-card-reader[data-state="fail"] .mg-card-lamp { background: #e5484d; box-shadow: 0 0 16px #e5484d; animation: mgBlink .12s 4 alternate; }
+.mg-card-reader[data-state="fail"] { animation: mgShake .25s; }
+.mg-rd-waves { left: 50%; top: 96px; width: 74px; height: 74px; transform: translateX(-50%); border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(255,255,255,.14) 9px 11px); pointer-events: none; }
+.mg-card-reader[data-rd="aime"] .mg-rd-waves { display: none; }
+.mg-card-reader[data-rd="ea"] { background: linear-gradient(160deg, #2b3140, #10131a 70%); border-color: #000; box-shadow: inset 0 0 0 4px #1b1f29, inset 0 0 22px rgba(80,140,255,.18); }
+.mg-card-reader[data-rd="ea"] .mg-card-lamp { box-shadow: 0 0 10px rgba(120,170,255,.45); background: #4f8cff; }
+.mg-card-reader[data-rd="ea"] .mg-rd-mark, .mg-card-reader[data-rd="ea"] .mg-hold-text { color: #aab6cf; }
+.mg-card-reader[data-rd="ea"][data-state="read"] .mg-rd-waves { animation: mg-waves .5s linear infinite; }
+@keyframes mg-waves { to { background-position: 0 0; transform: translateX(-50%) scale(1.35); opacity: .2; } }
+.mg-card-card { overflow: hidden; }
+.mg-card-reader[data-rd="ea"] .mg-card-card { background: linear-gradient(135deg, #fff 55%, #e9eef8); border: 1px solid #c9d2e3; }
+.mg-card-reader[data-rd="ea"] .mg-card-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 26%; background: linear-gradient(90deg, var(--accent), #3b82f6); }
+.mg-card-reader[data-rd="ea"] .mg-card-logo { color: #1b2740; right: auto; left: 10%; bottom: auto; top: 6%; color: #fff; }
+.mg-card-reader[data-rd="ea"] .mg-card-chip { top: 44%; }
+.mg-card-no { left: 10%; bottom: 10%; font: 700 .58rem var(--mono); letter-spacing: .08em; color: #1b2740; font-style: normal; white-space: nowrap; }
+.mg-card-reader[data-rd="aime"] .mg-card-no { color: #fff; }
+.mg-card-holo { right: 8%; top: 12%; width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(#ff7ad9, #7af0ff, #fff3a0, #9dff9d, #ff7ad9); opacity: .0; }
+.mg-card-reader[data-rd="aime"] .mg-card-holo { opacity: .85; }
+.mg-steps { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font: 700 .78rem var(--mono); color: #7a8aa8; width: 80%; }
+.mg-steps .ok { color: #6ee7a0; }
+.mg-steps .now { color: #e8f1ff; }
+.mg-card-reader[data-rd="aime"] .mg-card-logo { right: auto; left: 10%; bottom: auto; top: 8%; }
+/* 카드 로고: 글자 대신 앱 아이콘 */
+.mg-card-card .mg-card-logo { width: 26px; height: 26px; border-radius: 6px; background: url(../icons/icon-192.png) center/cover; font-size: 0; letter-spacing: 0; left: auto; right: 8%; top: 10%; bottom: auto; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo, .mg-card-reader[data-rd="aime"] .mg-card-card .mg-card-logo { left: auto; right: 8%; top: 10%; bottom: auto; }
+.mg-card-holo { right: auto; left: 8%; top: auto; bottom: 30%; width: 16px; height: 16px; }
+.mg-card-chip { display: none; }
+/* 리더기 로고(e-amusement · Aime)와 안내 문구가 겹치지 않게: 로고는 위, 문구는 맨 아래 */
+.mg-card-reader .mg-rd-mark { bottom: 32px; }
+.mg-card-reader .mg-hold-text { bottom: 9px; }
+
+/* 엔트리 방식 선택 + 반다이남코 풍 */
+.mg-sel { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.mg-sel button { padding: 7px 12px; border: 1.5px solid var(--text-2); background: var(--surface); color: var(--text); border-radius: 999px; font: 700 .78rem var(--mono); cursor: pointer; touch-action: manipulation; }
+.mg-sel button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.mg-card-reader[data-rd="bn"] .mg-rd-waves { display: none; }
+.mg-card-reader[data-rd="bn"] { background: linear-gradient(160deg, #fff7ea, #ffd9a8); border-color: #d9480f; box-shadow: inset 0 0 0 5px #fff, inset 0 -24px 30px rgba(217,72,15,.18); }
+.mg-card-reader[data-rd="bn"] .mg-card-lamp { top: 24px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle, #ff6b35 0 30%, #fff 31% 40%, #ff6b35 41% 55%, #ffe3cc 56%); opacity: .6; box-shadow: 0 0 0 5px #fff; }
+.mg-card-reader[data-rd="bn"][data-state="near"] .mg-card-lamp, .mg-card-reader[data-rd="bn"][data-state="read"] .mg-card-lamp, .mg-card-reader[data-rd="bn"][data-state="beep"] .mg-card-lamp { opacity: 1; box-shadow: 0 0 0 5px #fff, 0 0 20px #ff6b35; animation: none; }
+.mg-card-reader[data-rd="bn"] .mg-rd-mark, .mg-card-reader[data-rd="bn"] .mg-hold-text { color: #7a2a08; }
+.mg-card-reader[data-rd="bn"] .mg-card-card { background: linear-gradient(135deg, #ff8a4c, #d9480f); }
+.mg-card-reader[data-rd="bn"] .mg-card-no { color: #fff; }
+
+/* AM.PASS 풍: 청록 리더기 */
+.mg-card-reader[data-rd="am"] .mg-rd-waves { display: none; }
+.mg-card-reader[data-rd="am"] { background: linear-gradient(160deg, #1d3b3a, #0d1f20 75%); border-color: #000; box-shadow: inset 0 0 0 4px #14292a, inset 0 0 24px rgba(60,230,200,.2); }
+.mg-card-reader[data-rd="am"] .mg-card-lamp { top: 22px; width: 62%; height: 8px; background: #2fd6b5; box-shadow: 0 0 10px rgba(47,214,181,.6); }
+.mg-card-reader[data-rd="am"][data-state="fail"] .mg-card-lamp { background: #e5484d; box-shadow: 0 0 16px #e5484d; }
+.mg-card-reader[data-rd="am"][data-state="beep"] .mg-card-lamp { background: #7dffb0; box-shadow: 0 0 18px #7dffb0; }
+.mg-card-reader[data-rd="am"] .mg-rd-mark, .mg-card-reader[data-rd="am"] .mg-hold-text { color: #9ee8d8; }
+.mg-card-reader[data-rd="am"] .mg-rd-mark { font-size: .82rem; letter-spacing: .3em; }
+.mg-card-reader[data-rd="am"] .mg-card-card { background: linear-gradient(135deg, #2fd6b5, #0b7d77); }
+.mg-card-reader[data-rd="am"] .mg-card-no { color: #fff; }
+
+/* 게임 안 마우스 포인터 (고른 모양이 있을 때만) */
+.mg[data-cur], .mg[data-cur] * { cursor: var(--mg-cur) !important; }
+
+/* 카드가 '위에서' 모션(2)일 때 읽는 동안 사라지던 것 수정 */
+.mg-card-reader[data-mo="2"][data-state="read"] .mg-card-card, .mg-card-reader[data-mo="2"][data-state="beep"] .mg-card-card { top: 50px; }
+/* AM.PASS(펌프) 풍: 짙은 회색 리더기 + 파란 LED, 흰 카드에 AM.PASS 글자 */
+.mg-card-reader[data-rd="am"] { background: linear-gradient(160deg, #3a3d44, #1a1c21 80%); box-shadow: inset 0 0 0 4px #25272d, inset 0 0 20px rgba(0,0,0,.5); }
+.mg-card-reader[data-rd="am"] .mg-card-lamp { background: #2f8dff; box-shadow: 0 0 12px rgba(47,141,255,.7); }
+.mg-card-reader[data-rd="am"][data-state="beep"] .mg-card-lamp { background: #5cf08a; box-shadow: 0 0 18px #5cf08a; }
+.mg-card-reader[data-rd="am"] .mg-rd-mark, .mg-card-reader[data-rd="am"] .mg-hold-text { color: #c9d3e6; }
+.mg-card-reader[data-rd="am"] .mg-card-card { background: linear-gradient(135deg, #fff 60%, #e6ebf5); border: 1px solid #c9d2e3; }
+.mg-card-reader[data-rd="am"] .mg-card-card::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(90deg, #ff4f9a, #2f8dff); }
+.mg-card-reader[data-rd="am"] .mg-card-card .mg-card-logo { background: none; box-shadow: none; width: auto; height: auto; left: 10%; right: auto; top: 10%; font: 900 1rem var(--mono); letter-spacing: .08em; color: #d62b5b; }
+.mg-card-reader[data-rd="am"] .mg-card-card .mg-card-logo::after { content: 'AM.PASS'; font-size: 1rem; }
+.mg-card-reader[data-rd="am"] .mg-card-no { color: #1b2740; bottom: 30%; }
+.mg-card-reader[data-rd="am"] .mg-card-holo { display: none; }
+.mg-card-reader[data-rd="am"] .mg-card-scan { background: linear-gradient(90deg, transparent, #2f8dff, transparent); }
+
+/* AM.PASS(펌프) 카드: 초록 번개 일러스트 풍 (실제 카드 느낌만 따라 그린 것) */
+.mg-card-reader[data-rd="am"] .mg-card-card { width: 196px; height: 128px; border: 1px solid #0a2a12; border-radius: 10px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20196%20128%22%20preserveAspectRatio=%22none%22%3E%3Cg%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M0%2040%20L22%2052%20L14%2060%20L40%2078%20L30%2084%20L56%20108%22%20stroke=%22%23d6ff7a%22%20stroke-width=%222%22%20opacity=%22.85%22/%3E%3Cpath%20d=%22M196%2022%20L170%2040%20L180%2046%20L150%2070%20L160%2076%20L132%20104%22%20stroke=%22%23d6ff7a%22%20stroke-width=%222%22%20opacity=%22.85%22/%3E%3Cpath%20d=%22M60%200%20L72%2022%20L64%2026%20L80%2046%22%20stroke=%22%23fff%22%20stroke-width=%221.5%22%20opacity=%22.7%22/%3E%3Cpath%20d=%22M150%20128%20L158%20108%20L150%20104%20L166%2086%22%20stroke=%22%23fff%22%20stroke-width=%221.5%22%20opacity=%22.6%22/%3E%3Cpath%20d=%22M0%2040%20L22%2052%20L14%2060%20L40%2078%20L30%2084%20L56%20108%22%20stroke=%22%237dff4a%22%20stroke-width=%226%22%20opacity=%22.25%22/%3E%3Cpath%20d=%22M196%2022%20L170%2040%20L180%2046%20L150%2070%20L160%2076%20L132%20104%22%20stroke=%22%237dff4a%22%20stroke-width=%226%22%20opacity=%22.25%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat, radial-gradient(ellipse at 50% 62%, #9dff4a 0, #3fb52e 30%, #135a1f 62%, #07210d 100%); }
+.mg-card-reader[data-rd="am"] .mg-card-card::before { content: ''; position: absolute; inset: 0; height: auto; bottom: auto; background: radial-gradient(circle at 50% 60%, rgba(255,255,255,.35), transparent 55%); }
+.mg-card-reader[data-rd="am"] .mg-card-card .mg-card-logo { left: 8px; top: 7px; right: auto; display: flex; align-items: center; gap: 2px; font: 900 .62rem var(--mono); letter-spacing: 0; color: #fff; }
+.mg-card-reader[data-rd="am"] .mg-card-card .mg-card-logo::before { content: 'AM'; background: #ff8a00; color: #111; padding: 1px 3px; border-radius: 2px; }
+.mg-card-reader[data-rd="am"] .mg-card-card .mg-card-logo::after { content: '.PASS'; font-size: .62rem; color: #ff8a00; }
+.mg-card-reader[data-rd="am"] .mg-card-holo { display: block; left: 0; right: 0; top: 24px; bottom: auto; width: auto; height: auto; border-radius: 0; background: none; opacity: 1; text-align: center; font: 800 .38rem var(--mono); letter-spacing: .04em; color: #fff; text-shadow: 0 1px 2px #000; }
+.mg-card-reader[data-rd="am"] .mg-card-holo::after { content: "THE WORLD'S FINEST DANCE SIMULATION GAME"; }
+.mg-card-reader[data-rd="am"] .mg-card-card::after { content: ''; position: absolute; left: 50%; top: 56%; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 10px; background: url(../icons/icon-192.png) center/cover; box-shadow: 0 0 0 2px #fff, 0 0 18px #b6ff5a; }
+.mg-card-reader[data-rd="am"] .mg-card-no { left: 8px; bottom: 5px; color: #fff; font-size: .5rem; text-shadow: 0 1px 2px #000; }
+
+/* e-amusement pass 카드: 흰 바탕 + 빨간 물결 + 색색 동그라미 (실제 카드 느낌만 따라 그린 것) */
+.mg-card-reader[data-rd="ea"] .mg-card-card { width: 196px; height: 128px; border: 1px solid #d8d8d8; border-radius: 10px;
+  background: radial-gradient(ellipse 95% 70% at 22% 118%, #e0102c 0 62%, transparent 63%), radial-gradient(ellipse 120% 60% at 70% 125%, #b80a22 0 60%, transparent 61%), radial-gradient(circle at 46% 22%, #c4172f 0 7px, transparent 8px),radial-gradient(circle at 60% 16%, #ff9a1f 0 4px, transparent 5px),radial-gradient(circle at 70% 30%, #ef3f6b 0 6px, transparent 7px),radial-gradient(circle at 82% 20%, #2f9bd8 0 5px, transparent 6px),radial-gradient(circle at 54% 38%, #8bc34a 0 4px, transparent 5px),radial-gradient(circle at 90% 38%, #ffc83d 0 4px, transparent 5px),radial-gradient(circle at 36% 12%, #ff7a8a 0 3px, transparent 4px), #fff; }
+.mg-card-reader[data-rd="ea"] .mg-card-card::before { display: none; }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo { left: auto; right: 34px; top: auto; bottom: 22px; width: auto; height: auto; background: none; box-shadow: none; font: 800 .62rem var(--mono); letter-spacing: 0; color: #fff; }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo::after { content: 'e-amusement pass'; }
+.mg-card-reader[data-rd="ea"] .mg-card-card::after { content: 'e'; position: absolute; right: 8px; bottom: 8px; width: 22px; height: 22px; border-radius: 6px; background: #fff; border: 2px solid #111; color: #111; font: 900 .95rem/18px var(--mono); text-align: center; }
+.mg-card-reader[data-rd="ea"] .mg-card-no { left: 8px; bottom: 6px; color: #fff; font-size: .46rem; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+/* Aime 카드: 흰 바탕 + 청록 곡선 + 동그라미 + aime 글자 (실제 카드 느낌만 따라 그린 것) */
+.mg-card-reader[data-rd="aime"] .mg-card-card { width: 196px; height: 128px; border: 1px solid #d8dde4; border-radius: 10px;
+  background: radial-gradient(circle at 31% 42%, #38b6c6 0 11px, transparent 12px), radial-gradient(circle at 104% 54%, transparent 0 40px, #35b3c8 41px 48px, #2a8fcf 49px 64px, transparent 65px), radial-gradient(ellipse 30% 22% at 80% 92%, #2c86cc 0 80%, transparent 82%), #fff; }
+.mg-card-reader[data-rd="aime"] .mg-card-card .mg-card-logo { left: 10px; right: auto; top: auto; bottom: 9px; width: auto; height: auto; background: none; box-shadow: none; font: 900 1.05rem var(--mono); letter-spacing: .06em; color: #222; }
+.mg-card-reader[data-rd="aime"] .mg-card-card .mg-card-logo::after { content: 'aime'; }
+.mg-card-reader[data-rd="aime"] .mg-card-holo { display: none; }
+.mg-card-reader[data-rd="aime"] .mg-card-no { left: auto; right: 8px; bottom: 5px; color: #6b7a8c; font-size: .44rem; }
+
+/* 반다이남코 패스포트 카드: 빨간 바탕 + 흰 아이콘 줄 + 가운데 글자 */
+.mg-card-reader[data-rd="bn"] .mg-card-card { width: 196px; height: 128px; border: 1px solid #a80f1c; border-radius: 10px; background: #e60012; }
+.mg-card-reader[data-rd="bn"] .mg-card-card::before { content: '♪  ←  ♥  ↖  ♦'; position: absolute; left: 0; right: 0; top: 9px; text-align: center; color: #fff; font: 700 .8rem var(--mono); letter-spacing: .15em; white-space: pre; }
+.mg-card-reader[data-rd="bn"] .mg-card-card::after { content: '✦  ↓  ◆  ←  ↑'; position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; color: #fff; font: 700 .8rem var(--mono); letter-spacing: .15em; white-space: pre; }
+.mg-card-reader[data-rd="bn"] .mg-card-card .mg-card-logo { left: 0; right: 0; top: 50%; bottom: auto; transform: translateY(-50%); width: auto; height: auto; text-align: center; background: none; box-shadow: none; font: 800 .72rem var(--mono); letter-spacing: 0; color: #fff; }
+.mg-card-reader[data-rd="bn"] .mg-card-card .mg-card-logo::after { content: 'Bandai Namco Passport'; }
+.mg-card-reader[data-rd="bn"] .mg-card-holo { display: none; }
+.mg-card-reader[data-rd="bn"] .mg-card-no { display: none; }
+/* 카드가 커졌으니 읽는 동안엔 리더기 위쪽에 와서 문구를 가리지 않게 */
+.mg-card-reader[data-rd][data-state="near"] .mg-card-card, .mg-card-reader[data-rd][data-state="read"] .mg-card-card, .mg-card-reader[data-rd][data-state="beep"] .mg-card-card { top: 34px; }
+.mg-card-reader[data-rd][data-mo="1"][data-state="near"] .mg-card-card, .mg-card-reader[data-rd][data-mo="1"][data-state="read"] .mg-card-card, .mg-card-reader[data-rd][data-mo="1"][data-state="beep"] .mg-card-card { left: 50%; }
+@keyframes mg-tapb { 0% { top: 210px; } 45% { top: 22px; } 65% { top: 56px; } 85% { top: 30px; } 100% { top: 34px; } }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo { bottom: 14px; right: 36px; }
+.mg-card-reader[data-rd="ea"] .mg-card-no { left: 8px; top: 8px; bottom: auto; color: #8a8f99; text-shadow: none; }
+.mg-card-reader[data-rd="aime"] .mg-card-no { left: 10px; right: auto; top: 8px; bottom: auto; }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo { left: 12px; right: auto; white-space: nowrap; }
+.mg-card-reader[data-rd="ea"] .mg-card-card .mg-card-logo::after { font-size: .6rem; }
+
+/* e-amusement 리더기: 까만 패드 + 하얀 동심원 + 휴대폰/카드 그림 + "ここにタッチ" (실제 리더기 스티커 느낌) */
+.mg-card-reader[data-rd="ea"] { background: #050506; box-shadow: inset 0 0 0 4px #17181c; }
+.mg-card-reader[data-rd="ea"] .mg-rd-waves { width: 190px; height: 190px; top: -6px; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 13px, rgba(255,255,255,.42) 13px 14.5px); z-index: 0; }
+.mg-card-reader[data-rd="ea"] .mg-rd-waves::before { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 36px; margin: -18px 0 0 -38px; border: 2px solid #fff; border-radius: 5px; background: #000; transform: rotate(-14deg); }
+.mg-card-reader[data-rd="ea"] .mg-rd-waves::after { content: 'e'; position: absolute; left: 50%; top: 50%; width: 32px; height: 24px; margin: -8px 0 0 -2px; border-radius: 6px; background: #fff; color: #000; font: 900 1rem/24px var(--mono); text-align: center; }
+.mg-card-reader[data-rd="ea"] .mg-card-lamp { top: 12px; width: 40%; height: 6px; z-index: 2; }
+.mg-card-reader[data-rd="ea"] .mg-card-card { z-index: 3; }
+.mg-card-reader[data-rd="ea"] .mg-rd-mark { left: 50%; right: auto; transform: translateX(-50%); bottom: 34px; background: #fff; color: #000; padding: 3px 14px; border-radius: 999px; font: 800 .74rem var(--mono); letter-spacing: .05em; z-index: 2; white-space: nowrap; }
+.mg-card-reader[data-rd="ea"] .mg-hold-text { z-index: 2; }
+
+
+@keyframes egg-in { from { transform: scale(.4); opacity: 0; } }

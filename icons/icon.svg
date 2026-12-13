@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges">
+  <rect width="512" height="512" fill="#0f0f0e"/>
+  <!-- 2x2 노트 패드: 대각선 두 칸이 켜진 모양 -->
+  <rect x="96" y="96" width="152" height="152" fill="#f2c200"/>
+  <rect x="264" y="96" width="152" height="152" fill="#e9e6df" opacity=".16"/>
+  <rect x="96" y="264" width="152" height="152" fill="#e9e6df" opacity=".16"/>
+  <rect x="264" y="264" width="152" height="152" fill="#f2c200"/>
+  <!-- 아래 받침선(아케이드 판정선) -->
+  <rect x="96" y="440" width="320" height="10" fill="#e9e6df"/>
+</svg>

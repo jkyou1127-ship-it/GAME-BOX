@@ -1,0 +1,34 @@
+/* MINI ARCADE 버전 정보 & 업데이트 내역
+ *
+ * ControlPad(control) · BEATLOG(rgr)와 같은 방식:
+ *   VERSION_CODE — 정수. 업데이트 비교에 쓴다(클수록 새 버전).
+ *   CODENAME     — 코드명(versionName). 버전을 확인할 때 쓴다.
+ *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'MINI 01', 정식부터는 '1.0', '1.1' … 처럼.
+ *                  베타면 'MINI 01 BETA (mg01)', 정식이면 '1.1 (mg15)' 처럼 표시.
+ * 코드명과 빌드 번호는 같게 하지 않는다.
+ * 핫픽스(scripts/publish.sh --fix)는 코드명 · 빌드 번호 모두 HF년.월.일.시.분(한국 시간)으로 한다.
+ *
+ * 새 버전을 낼 때: VERSION_CODE를 1 올리고 CODENAME · BUILD를 정한 뒤 CHANGELOG 맨 위에 항목을 하나 더한다
+ * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
+ */
+const APP_NAME = 'MINI ARCADE';
+const VERSION_CODE = 1;
+const CODENAME = 'mg01';
+const BUILD = 'MINI 01';
+/** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
+const BETA = true;
+
+/** 화면에 보여 줄 이름: '빌드 번호 BETA (코드명)' */
+const versionLabel = (build, codename, beta) => {
+  const b = `${build || ''}${beta ? ' BETA' : ''}`.trim();
+  return b && build !== codename ? `${b} (${codename})` : `${codename}${beta ? ' BETA' : ''}`;
+};
+const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
+
+/**
+ * 버전별로 바뀐 점. code = VERSION_CODE, version = 코드명, build = 빌드 번호, date = 낸 날(한국 시간).
+ * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
+ */
+const CHANGELOG = [
+  { code: 1, version: 'mg01', build: 'MINI 01', beta: true, date: '2026-12-13', notes: ['MINI ARCADE 첫 베타: BEATLOG 미니게임 탭의 게임 14종(리듬 전용 4 · 순발력 4 · 감각 4 · 힐링 2)을 한곳에 모았어요', '웹 · Android 앱(APK) · PC 앱(exe)으로 배포해요 (BEATLOG와 같은 방식)'] },
+];

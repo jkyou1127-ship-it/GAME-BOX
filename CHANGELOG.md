@@ -1,0 +1,10 @@
+# MINI ARCADE 업데이트 내역
+
+`js/version.js`의 `CHANGELOG`에서 만들어지는 파일입니다(`scripts/publish.mjs`). 직접 고치지 말고 `js/version.js`를 고치세요.
+
+표시는 `빌드 번호 (코드명)`, 괄호 앞은 화면 표시용 빌드 번호, 괄호 안은 버전 확인용 코드명입니다.
+
+## MINI 01 BETA (mg01) — 2026-12-13 · 코드 1
+
+- MINI ARCADE 첫 베타: BEATLOG 미니게임 탭의 게임 14종(리듬 전용 4 · 순발력 4 · 감각 4 · 힐링 2)을 한곳에 모았어요
+- 웹 · Android 앱(APK) · PC 앱(exe)으로 배포해요 (BEATLOG와 같은 방식)

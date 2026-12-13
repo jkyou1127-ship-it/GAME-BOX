@@ -1,0 +1,52 @@
+{
+  "name": "moum-desktop",
+  "productName": "MINI ARCADE",
+  "version": "1.0.0",
+  "description": "MINI ARCADE — 리듬게임 · 반응 · 감각 미니게임 모음집 (데스크톱)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "sync": "node sync-web.mjs",
+    "dist": "node sync-web.mjs && electron-builder",
+    "dist:win": "node sync-web.mjs && electron-builder --win portable",
+    "dist:mac": "node sync-web.mjs && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.miniarcade.app",
+    "productName": "MINI ARCADE",
+    "files": [
+      "main.js",
+      "app-main.js",
+      "preload.js",
+      "build.json",
+      "web/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "web/icons/icon-512.png"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "web/icons/icon-512.png",
+      "category": "public.app-category.music"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "web/icons/icon-512.png"
+    },
+    "portable": {
+      "artifactName": "MiniArcade.exe"
+    }
+  }
+}
