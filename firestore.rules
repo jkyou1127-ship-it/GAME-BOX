@@ -20,7 +20,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nick', 'updatedAt'])
-        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12
+        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12 && !request.resource.data.nick.matches('.*@.*')
         && request.resource.data.updatedAt == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -29,7 +29,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'nick', 'score', 'at'])
         && request.resource.data.uid == uid
-        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12
+        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12 && !request.resource.data.nick.matches('.*@.*')
         && request.resource.data.score is number
         && request.resource.data.at == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
@@ -39,7 +39,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'nick', 'text', 'at'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12
+        && request.resource.data.nick is string && request.resource.data.nick.size() >= 2 && request.resource.data.nick.size() <= 12 && !request.resource.data.nick.matches('.*@.*')
         && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
         && request.resource.data.at == request.time;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;

@@ -1,9 +1,9 @@
 {
-  "versionCode": 21,
-  "versionName": "mg21",
-  "build": "BOX 21",
+  "versionCode": 22,
+  "versionName": "mg22",
+  "build": "BOX 22",
   "beta": true,
-  "notes": ".tfrg 테마 파일",
+  "notes": "닉네임 자동완성 수정",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -32,6 +32,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 22
+    },
     {
       "code": 21
     },

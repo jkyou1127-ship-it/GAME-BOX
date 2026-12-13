@@ -207,7 +207,7 @@
     if (cm.tab === 'rank' ? cm.rows === null : cm.posts === null) { if (!cm.busy) setTimeout(cmLoad, 0); }
     const can = Community.can(), nick = Community.nick;
     const me = !can ? `<p class="muted small">읽기는 누구나 돼요. 글을 쓰거나 랭킹에 올리려면 설정에서 <b>이메일로 로그인</b>하세요 (게스트는 안 돼요).</p>`
-      : `<form class="row" data-act-form="nick"><input type="text" id="nickIn" maxlength="12" placeholder="닉네임 (2~12자)" value="${esc(nick)}" style="max-width:200px"><button class="btn" type="submit">${nick ? '닉네임 바꾸기' : '닉네임 정하기'}</button></form>`;
+      : `<form class="row" data-act-form="nick" autocomplete="off"><input type="text" id="nickIn" name="gb-nickname" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" maxlength="12" placeholder="닉네임 (2~12자)" value="${esc(nick)}" style="max-width:200px"><button class="btn" type="submit">${nick ? '닉네임 바꾸기' : '닉네임 정하기'}</button></form>`;
     const tabs = `<div class="seg"><button class="${cm.tab === 'rank' ? 'on' : ''}" data-act="cm-tab" data-t="rank">랭킹</button><button class="${cm.tab === 'board' ? 'on' : ''}" data-act="cm-tab" data-t="board">게시판</button></div>`;
     let body;
     if (cm.tab === 'rank') {
@@ -220,7 +220,7 @@
         <div class="table-wrap"><table class="rank"><tbody>${rows || `<tr><td class="muted">${cm.busy ? '불러오는 중…' : '아직 기록이 없어요'}</td></tr>`}</tbody></table></div>`;
     } else {
       const ps = (cm.posts || []).map((p) => `<div class="post"><div><b>${esc(p.nick)}</b> <span class="muted small">${p.at && p.at.toDate ? p.at.toDate().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span>${Account.user && p.uid === Account.user.uid ? ` <button class="btn sm ghost" data-act="cm-del" data-id="${esc(p.id)}">삭제</button>` : ''}</div><p>${esc(p.text)}</p></div>`).join('');
-      body = `${can && nick ? '<form class="row" data-act-form="post"><input type="text" id="postIn" maxlength="200" placeholder="한마디 남기기 (200자)" style="flex:1;min-width:180px"><button class="btn primary" type="submit">올리기</button></form>' : '<p class="muted small">닉네임을 정한 뒤 글을 쓸 수 있어요.</p>'}
+      body = `${can && nick ? '<form class="row" data-act-form="post" autocomplete="off"><input type="text" id="postIn" name="gb-post" autocomplete="off" data-lpignore="true" data-1p-ignore maxlength="200" placeholder="한마디 남기기 (200자)" style="flex:1;min-width:180px"><button class="btn primary" type="submit">올리기</button></form>' : '<p class="muted small">닉네임을 정한 뒤 글을 쓸 수 있어요.</p>'}
         ${ps || `<p class="muted">${cm.busy ? '불러오는 중…' : '아직 글이 없어요. 첫 글을 남겨 보세요!'}</p>`}<p class="muted small">내 글은 직접 지울 수 있어요. 서로 존중해 주세요.</p>`;
     }
     return `<div class="view-head"><h1>커뮤니티</h1></div><section class="panel">${me}<p class="acc-msg small" id="cmMsg">${esc(cm.err)}</p>${tabs}<div style="margin-top:12px">${body}</div></section>`;

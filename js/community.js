@@ -10,11 +10,12 @@ const Community = (() => {
   const can = () => !!(Account.user && !Account.anon);
   const C = {
     // 닉네임은 계정(uid)별로 기억한다. 다른 계정이나 로그아웃 상태에선 보이지 않는다
-    get nick() { try { return Account.user && localStorage.getItem(NICK_KEY + 'Uid') === Account.user.uid ? localStorage.getItem(NICK_KEY) || '' : ''; } catch (e) { return ''; } },
+    get nick() { try { return Account.user && localStorage.getItem(NICK_KEY + 'Uid') === Account.user.uid && !(localStorage.getItem(NICK_KEY) || '').includes('@') ? localStorage.getItem(NICK_KEY) || '' : ''; } catch (e) { return ''; } },
     can,
     async setNick(nick) {
       nick = String(nick || '').trim();
       if (nick.length < 2 || nick.length > 12) throw new Error('닉네임은 2~12자로 정해 주세요');
+      if (nick.includes('@')) throw new Error('닉네임에는 @를 쓸 수 없어요 (이메일이 공개되지 않게 막아요)');
       if (!can()) throw new Error('이메일로 로그인한 뒤에 정할 수 있어요');
       const { fb, db, user } = await Account.store();
       try { await fb.setDoc(fb.doc(db, 'profiles', user.uid), { nick, updatedAt: fb.serverTimestamp() }); } catch (e) { throw err(e); }
@@ -23,7 +24,7 @@ const Community = (() => {
     /** 로그인하면 서버의 닉네임을 불러온다 */
     async loadNick() {
       if (!Account.user) return '';
-      try { const { fb, db, user } = await Account.store(); const s = await fb.getDoc(fb.doc(db, 'profiles', user.uid)); if (s.exists()) { try { localStorage.setItem(NICK_KEY, s.data().nick); localStorage.setItem(NICK_KEY + 'Uid', user.uid); } catch (e) { /* 무시 */ } return s.data().nick; } } catch (e) { /* 무시 */ }
+      try { const { fb, db, user } = await Account.store(); const s = await fb.getDoc(fb.doc(db, 'profiles', user.uid)); if (s.exists() && !String(s.data().nick).includes('@')) { try { localStorage.setItem(NICK_KEY, s.data().nick); localStorage.setItem(NICK_KEY + 'Uid', user.uid); } catch (e) { /* 무시 */ } return s.data().nick; } } catch (e) { /* 무시 */ }
       return C.nick;
     },
     /** 게임 하나의 상위 20명 */
