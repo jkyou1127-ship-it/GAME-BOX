@@ -5,8 +5,9 @@
 
   /* ---------- 미니게임 목록 ----------
    * r: 리듬게임 관련이면 R 표식 · m: 모바일(터치) 권장이면 M 표식 */
-  const MG_CATS = [['rhythm', '<i class="mg-r">R</i> 리듬 전용'], ['reflex', '순발력'], ['sense', '감각'], ['heal', '힐링']];
-  const mgIn = (g, k) => (k === 'rhythm' ? !!g.r : !g.r && g.cat === k);
+  const MG_CATS = [['rhythm', '<i class="mg-r">R</i> 리듬 전용'], ['reflex', '순발력'], ['sense', '감각']];
+  /* 'orig' 는 분류가 아니라 필터: o 표시가 붙은 오리지널 게임만 모은다 (전체 보기에서는 각자 분류에 들어 있다) */
+  const mgIn = (g, k) => (k === 'orig' ? !!g.o : k === 'rhythm' ? !!g.r : !g.r && g.cat === k);
   const MG_LIST = [
     { id: 'copy', cat: 'rhythm', r: true, name: '리듬 따라 치기', desc: '한 마디 리듬을 듣고 똑같이 치기. 5판, 갈수록 어려워져요 (소리 나요)' },
     { id: 'trill', m: true, cat: 'rhythm', r: true, name: '트릴 연타 (10초)', desc: '왼쪽 · 오른쪽 번갈아 치기. 같은 쪽 두 번이면 콤보 끊김 (F · J)' },
@@ -20,10 +21,18 @@
     { id: 'knob', m: true, cat: 'sense', name: '막대 따라가기', desc: '좌우로 도망가는 목표에 15초 동안 막대 붙이기 (끌기 / ← →)' },
     { id: 'simon', m: true, cat: 'sense', name: '패턴 기억하기', desc: '소리와 함께 빛나는 4색 판 순서를 기억해서 그대로 누르기. 한 번 틀리면 끝, 갈수록 길어져요 (소리 나요)' },
     { id: 'pitch', cat: 'sense', name: '음높이 비교', desc: '두 소리 중 더 높은 쪽 고르기. 맞힐수록 차이가 작아져요 (소리 나요)' },
-    { id: 'card', m: true, cat: 'heal', name: '카드 태그', desc: '리듬게임 엔트리처럼 리더기에 터치 → 접속 → 로그인. 리더기 · 방식은 할 때마다 랜덤 (점수 없음)' },
-    { id: 'name', cat: 'heal', name: '닉네임 정하기', desc: '랭킹 등록 화면처럼 글자를 돌려 내 오락실 닉네임 정하기 (점수 없음)' },
+    /* 오리지널 (js/originals.js) */
+    { id: 'bpm', o: true, cat: 'rhythm', r: true, name: 'BPM 감 잡기', desc: '박자 8번을 듣고 같은 속도로 8번 두드리기. 3판 평균 (소리 나요)' },
+    { id: 'flick', o: true, m: true, cat: 'rhythm', r: true, name: '방향 플릭', desc: '화살표 방향으로 밀어 넘기기 (방향키). 20초, 맞힌 수 − 틀린 수' },
+    { id: 'aim', o: true, m: true, cat: 'reflex', name: '에임 연습', desc: '나타나는 동그라미를 눌러 없애기. 1.1초 안에 못 누르면 사라져요. 20초' },
+    { id: 'dodge', o: true, m: true, cat: 'reflex', name: '블록 피하기', desc: '떨어지는 블록을 피해 오래 버티기. 갈수록 빨라져요 (← → · 끌기)' },
+    { id: 'keys', o: true, cat: 'reflex', name: '키 누르기', desc: '나온 글자 키 누르기 (A S D F J K L). 20초, 틀리면 콤보 끊김' },
+    { id: 'schulte', o: true, m: true, cat: 'sense', name: '숫자 순서 터치', desc: '섞인 1~25 를 순서대로 최대한 빨리 누르기 (빠를수록 좋아요)' },
+    { id: 'pmatch', o: true, cat: 'sense', name: '음 맞추기', desc: '들려준 음과 같은 높이를 슬라이더로 찾기. 5판 평균 (소리 나요)' },
+    { id: 'ticks', o: true, cat: 'sense', name: '5초 감각', desc: '시계가 사라진 뒤에도 속으로 세다가 정확히 5.00초에 멈추기. 3판' },
+    { id: 'mathrush', o: true, cat: 'sense', name: '암산 러시', desc: '보기 4개 중 답 고르기 (1~4 키). 30초, 맞힌 수 − 틀린 수' },
   ];
-  const mgCard = (g) => `<button class="mg-card" data-act="mg-open" data-game="${g.id}"><b>${g.r ? '<i class="mg-r" title="리듬게임 관련">R</i>' : ''}${g.m ? '<i class="mg-m" title="모바일 권장">M</i>' : ''}${esc(g.name)}</b><span>${esc(g.desc)}</span><small>${esc(MiniGames.best(g.id))}</small></button>`;
+  const mgCard = (g) => `<button class="mg-card" data-act="mg-open" data-game="${g.id}"><b>${g.o ? '<i class="mg-o" title="오리지널">O</i>' : ''}${g.r ? '<i class="mg-r" title="리듬게임 관련">R</i>' : ''}${g.m ? '<i class="mg-m" title="모바일 권장">M</i>' : ''}${esc(g.name)}</b><span>${esc(g.desc)}</span><small>${esc(MiniGames.best(g.id))}</small></button>`;
 
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
   const TABS = [['games', '게임'], ['changelog', '업데이트 내역'], ['settings', '설정']];
@@ -31,12 +40,12 @@
   /* ---------- 화면 ---------- */
   function viewGames() {
     const c = state.cat;
-    const chips = [['all', '전체'], ...MG_CATS].map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l} <span>${k === 'all' ? MG_LIST.length : MG_LIST.filter((g) => mgIn(g, k)).length}</span></button>`).join('');
-    const groups = MG_CATS.filter(([k]) => c === 'all' || c === k)
+    const chips = [['all', '전체'], ...MG_CATS, ['orig', '<i class="mg-o">O</i> 오리지널']].map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l} <span>${k === 'all' ? MG_LIST.length : MG_LIST.filter((g) => mgIn(g, k)).length}</span></button>`).join('');
+    const groups = (c === 'orig' ? [['orig', '오리지널']] : MG_CATS.filter(([k]) => c === 'all' || c === k))
       .map(([k, l]) => `${c === 'all' ? `<h4 class="sub">${l}</h4>` : ''}<div class="mg-list">${MG_LIST.filter((g) => mgIn(g, k)).map(mgCard).join('')}</div>`).join('');
     return `<div class="view-head"><h1>미니게임</h1></div>
       <section class="panel"><div class="seg mg-cats" role="tablist">${chips}</div>${groups}
-        <p class="muted small"><i class="mg-r">R</i> 리듬게임 관련 · <i class="mg-m">M</i> 모바일 권장 (손가락으로 하면 더 좋아요). 최고 기록은 이 기기에 저장돼요.</p>
+        <p class="muted small"><i class="mg-o">O</i> 오리지널(이 앱에서 새로 만든 게임) · <i class="mg-r">R</i> 리듬게임 관련 · <i class="mg-m">M</i> 모바일 권장 (손가락으로 하면 더 좋아요). 최고 기록은 이 기기에 저장돼요.</p>
       </section>`;
   }
 
@@ -93,7 +102,6 @@
 
   /* ---------- 개인정보 처리방침 ---------- */
   function viewPrivacy() {
-    const ISSUES = 'https://github.com/jkyou1127-ship-it/mini-game-moum/issues';
     return `<div class="view-head"><h1>개인정보 처리방침</h1><button class="btn sm ghost" data-nav="settings">← 설정</button></div>
       <section class="panel policy">
         <p class="muted small">시행일 2026-12-13 · 운영자 cupompu</p>
@@ -129,7 +137,6 @@
         <ul>
           <li>언제든 로그아웃하거나 <b>계정 삭제</b>로 서버의 정보를 지울 수 있어요.</li>
           <li>설정의 <b>기록 백업 → 내려받기</b>로 내 기록을 파일로 받을 수 있어요.</li>
-          <li>그 밖의 열람 · 정정 · 삭제 요청은 아래 문의처로 알려 주세요.</li>
         </ul>
 
         <h3>6. 이 기기에 저장되는 것</h3>
@@ -141,10 +148,7 @@
         <h3>8. 만 14세 미만</h3>
         <p>만 14세 미만 아동은 법정대리인의 동의 없이 가입(로그인)하지 말아 주세요. 로그인 없이도 모든 게임을 쓸 수 있어요.</p>
 
-        <h3>9. 문의</h3>
-        <p>운영자 cupompu · <a href="${ISSUES}" target="_blank" rel="noopener">GitHub 이슈</a>로 문의해 주세요.</p>
-
-        <h3>10. 방침의 변경</h3>
+        <h3>9. 방침의 변경</h3>
         <p>이 방침이 바뀌면 이 페이지와 <a href="#changelog" data-nav="changelog">업데이트 내역</a>에 알려요.</p>
       </section>`;
   }
@@ -153,6 +157,16 @@
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}</button>`).join('');
     $('#versionChip').textContent = APP_VERSION_LABEL;
+    // 로고 아래 배지: 어디서 쓰는 앱인지 (홈 화면 아이콘 배지와 같은 글자)
+    // APK = android, exe = pc, 사파리에서 설치한 웹앱(아이폰 · 맥) = ios, 크롬 · 엣지에서 설치한 웹앱 = wedapp. 그냥 브라우저 탭에선 안 보인다.
+    const ua = navigator.userAgent;
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+    const safari = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      || (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|Android/.test(ua));
+    const plat = window.moumAndroid ? 'android' : window.moumDesktop ? 'pc' : !installed ? '' : safari ? 'ios' : 'wedapp';
+    Object.assign($('#platBadge'), { textContent: plat, hidden: !plat });
+    // 플랫폼 배지 아래: 버전 배지 (코드명). 예: ios 아래에 mg09
+    Object.assign($('#verBadge'), { textContent: CODENAME, hidden: !plat });
     let banner = '';
     if (state.exeReady) banner = '<div class="upd">PC 앱 새 버전을 받아 두었어요 <button class="btn sm primary" data-act="restart">지금 다시 시작</button></div>';
     else if (state.update) banner = `<div class="upd">새 버전 <b>${esc(state.update.label)}</b> <button class="btn sm primary" data-act="install">업데이트</button> <button class="btn sm ghost" data-act="later">나중에</button></div>`;
@@ -254,7 +268,11 @@
   Account.autoStart();
   if (Account.isLink(location.href)) { state.view = 'settings'; render(); completeLink(location.href, true); }
   render();
-  if (window.moumDesktop && window.moumDesktop.onExeReady) window.moumDesktop.onExeReady((info) => { state.exeReady = info || {}; render(); });
+  if (window.moumDesktop && window.moumDesktop.onExeReady) window.moumDesktop.onExeReady((info) => {
+    // 자동 업데이트가 켜져 있으면 받자마자 알아서 다시 시작한다 (잠깐 알리고 3초 뒤). 꺼져 있으면 버튼으로 묻는다
+    if (Updater.auto) { toast('PC 앱 새 버전을 받았어요. 3초 뒤 자동으로 다시 시작해요'); setTimeout(() => window.moumDesktop.restartExe(), 3000); return; }
+    state.exeReady = info || {}; render();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) Updater.autoCheck(ui); });
   Updater.autoCheck(ui);
   if ('serviceWorker' in navigator && Updater.isWeb() && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

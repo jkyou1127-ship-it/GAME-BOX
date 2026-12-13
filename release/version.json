@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "mg09",
-  "build": "BOX 09",
+  "versionCode": 10,
+  "versionName": "mg10",
+  "build": "BOX 10",
   "beta": true,
-  "notes": "이메일 링크 · 게스트 로그인, 계정 삭제, 개인정보 처리방침",
+  "notes": "오리지널 9종, 플랫폼 아이콘 · 배지, 자동 재시작",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -11,6 +11,7 @@
     "js/app.js",
     "js/config.js",
     "js/minigames.js",
+    "js/originals.js",
     "js/store.js",
     "js/sync.js",
     "js/updater.js",
@@ -24,6 +25,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 10
+    },
     {
       "code": 9
     },

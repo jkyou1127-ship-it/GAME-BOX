@@ -3,8 +3,8 @@
  * ControlPad(control) · BEATLOG(rgr)와 같은 방식:
  *   VERSION_CODE — 정수. 업데이트 비교에 쓴다(클수록 새 버전).
  *   CODENAME     — 코드명(versionName). 버전을 확인할 때 쓴다.
- *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'BOX 09', 정식부터는 '1.0', '1.1' … 처럼.
- *                  베타면 'BOX 09 BETA (mg09)', 정식이면 '1.1 (mg15)' 처럼 표시.
+ *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'BOX 10', 정식부터는 '1.0', '1.1' … 처럼.
+ *                  베타면 'BOX 10 BETA (mg10)', 정식이면 '1.1 (mg15)' 처럼 표시.
  * 코드명과 빌드 번호는 같게 하지 않는다.
  * 핫픽스(scripts/publish.sh --fix)는 코드명 · 빌드 번호 모두 HF년.월.일.시.분(한국 시간)으로 한다.
  *
@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 9;
-const CODENAME = 'mg09';
-const BUILD = 'BOX 09';
+const VERSION_CODE = 10;
+const CODENAME = 'mg10';
+const BUILD = 'BOX 10';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 10, version: 'mg10', build: 'BOX 10', beta: true, date: '2026-12-13', notes: ['오리지널 미니게임 9종을 추가했어요: BPM 감 잡기 · 방향 플릭(리듬) / 에임 연습 · 블록 피하기 · 키 누르기(순발력) / 숫자 순서 터치 · 음 맞추기 · 5초 감각 · 암산 러시(감각)', '카드 태그 · 닉네임 정하기를 뺐어요 (이 앱에서만)', '아이콘에 플랫폼 배지를 달았어요: Android 앱 android · 웹앱 wedapp · iOS ios (PC 앱은 배지 없는 원래 아이콘). 앱 로고 아래에도 플랫폼 배지와 버전 배지(코드명)가 보여요', 'PC 앱(exe)은 새 버전을 받으면 자동 업데이트가 켜져 있을 때 3초 뒤 알아서 다시 시작해요 (Android 앱은 켤 때 새 APK를 받아 설치해요)', '시작 · 다시 하기 버튼이 게임 중에도 안 사라지던 문제를 고쳤어요', '개인정보 처리방침에서 문의 항목을 뺐어요'] },
   { code: 9, version: 'mg09', build: 'BOX 09', beta: true, date: '2026-12-13', notes: ['이메일 링크 로그인(비밀번호 없이 메일의 링크로)과 게스트(익명) 로그인을 추가했어요. 게스트 계정은 나중에 이메일을 연결하면 기록 그대로 이어져요', '설정에 계정 삭제를 추가했어요 (서버의 기록과 계정이 지워져요)', '개인정보 처리방침을 추가했어요 (맨 아래 링크 · 설정)'] },
   { code: 8, version: 'mg08', build: 'BOX 08', beta: true, date: '2026-12-13', notes: ['이메일 로그인 + 기록 동기화: 설정에서 가입 · 로그인하면 최고 기록이 계정에 저장되고, 같은 계정의 웹 · PC 앱 · Android 앱이 같은 기록을 써요 (기기마다 다르면 게임마다 더 좋은 기록이 남아요)'] },
   { code: 7, version: 'mg07', build: 'BOX 07', beta: true, date: '2026-12-13', notes: ['웹 앱에 Firebase 설정(game-box-11737)을 넣어 뒀어요 (아직 쓰는 기능은 없어요)'] },
