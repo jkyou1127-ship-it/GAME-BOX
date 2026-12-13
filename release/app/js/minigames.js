@@ -215,14 +215,18 @@ const MiniGames = (() => {
   /* ---------- 소리 (짧은 딸깍) ---------- */
   let ac = null;
   function audio() {
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
-    if (ac && ac.state === 'suspended') ac.resume();
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e2) { ac = null; } } }
+    if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) { /* 무시 */ } }
     return ac;
   }
+  // 첫 터치 · 키 입력 때 미리 켜 둔다 (게임 안에서 처음 켜면 소리가 늦거나 한꺼번에 밀려 나와요)
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => audio(), { capture: true, passive: true }));
   /** sec 초 뒤에 딸깍 (high: 높은 소리, low: 낮은 소리) */
   function click(sec, tone = 'mid') {
     const a = audio();
     if (!a) return;
+    // 아직 소리 엔진이 켜지는 중이면 시계가 멈춰 있어서 소리가 밀린다 → 실제 시간으로 기다렸다 낸다
+    if (a.state !== 'running') { setTimeout(() => click(0, tone), Math.max(0, sec * 1000)); return; }
     const t = a.currentTime + sec;
     const o = a.createOscillator(); const g = a.createGain();
     o.frequency.value = { high: 1760, mid: 1175, low: 660 }[tone];
@@ -636,11 +640,12 @@ const MiniGames = (() => {
   function tone(sec, freq, dur = 0.45) {
     const a = audio();
     if (!a) return;
+    if (a.state !== 'running') { setTimeout(() => tone(0, freq, dur), Math.max(0, sec * 1000)); return; }
     const t = a.currentTime + sec;
     const o = a.createOscillator(); const g = a.createGain();
     o.type = 'triangle'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.25, t + (dur < 0.12 ? 0.004 : 0.02));
     g.gain.setValueAtTime(0.25, t + Math.max(0.025, dur - 0.08)); // 짧은 소리(삑)도 시간이 앞뒤로 꼬이지 않게
     g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.04, dur));
     o.connect(g).connect(a.destination);
