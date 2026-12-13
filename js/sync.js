@@ -77,9 +77,6 @@ const Account = (() => {
       if (!user) return;
       if (unsub) { unsub(); unsub = null; } // 지운 문서를 다시 올리지 않게
       clearTimeout(pushT);
-      // 커뮤니티 자료(닉네임 · 랭킹)도 같이 지운다. 안 되는 것(규칙 미게시 등)은 건너뛴다
-      const uid = user.uid;
-      await Promise.allSettled([fb.deleteDoc(fb.doc(db, 'profiles', uid)), ...Object.keys(Store.data.minigames || {}).map((g) => fb.deleteDoc(fb.doc(db, 'ranks', g, 'entries', uid)))]);
       try { await fb.deleteDoc(ref()); await fb.deleteUser(user); } catch (e) { onUser(user); throw authError(e); }
     },
     async resetPassword(email) { await A.ready(); try { await fb.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw authError(e); } },
