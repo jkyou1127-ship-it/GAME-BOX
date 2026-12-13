@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1031440864115",
+    "project_id": "game-box-11737",
+    "storage_bucket": "game-box-11737.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1031440864115:android:8bf0662fdeeb5adfa4eb06",
+        "android_client_info": {
+          "package_name": "com.gamebox.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlStJgGD_b6cZeDnWc4IKW76b28tmCpuI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

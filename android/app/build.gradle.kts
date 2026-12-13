@@ -8,6 +8,8 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    // Firebase (google-services.json: 패키지 com.gamebox.app)
+    id("com.google.gms.google-services")
 }
 
 val webDir: File = rootProject.file((findProperty("webDir") as String?) ?: "..")
@@ -80,4 +82,6 @@ tasks.named("preBuild") { dependsOn(syncWeb) }
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
 
+    // Firebase BoM. 필요한 제품은 버전 없이 여기에 더한다. 예: implementation("com.google.firebase:firebase-messaging")
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
 }
