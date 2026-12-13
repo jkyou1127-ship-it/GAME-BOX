@@ -1,7 +1,7 @@
 {
-  "versionCode": 46,
-  "versionName": "mg46",
-  "build": "1.17",
+  "versionCode": 47,
+  "versionName": "mg47",
+  "build": "1.18",
   "beta": false,
-  "notes": "1.17: 오락실 2팩, 사과팩 구매형, 코인 동기화, 랭킹 삭제, BGM 수정"
+  "notes": "1.18: 오락실 3팩(게임 9종 + 전용 화면 모드 5종)"
 }
