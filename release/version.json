@@ -1,9 +1,9 @@
 {
-  "versionCode": 36,
-  "versionName": "mg36",
-  "build": "1.7",
+  "versionCode": 37,
+  "versionName": "mg37",
+  "build": "1.8",
   "beta": false,
-  "notes": "1.7: 중복 게임 정리, 리듬 패턴 팩, 웹 소리/로딩 수정",
+  "notes": "1.8: 비슷한 이름 게임을 다른 게임으로 교체",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -39,6 +39,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 37
+    },
     {
       "code": 36
     },
@@ -128,9 +131,6 @@
     },
     {
       "code": 8
-    },
-    {
-      "code": 7
     }
   ]
 }

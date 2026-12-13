@@ -15,8 +15,8 @@
   };
   const g = (base, lv) => Math.round(base * GAP[lv]);
   const REFH = [45, 62, 78];
-  reg('rfivekey', '5키 노트', '5개 레인 노트 치기 (S D F J K)', '엄지 없이 네 손가락 + 가운데 F를 기준으로 외우세요.', [55, 72, 86], 5, (lv) => seq(5, 28, g(390, lv), () => [rnd(5)]), 1100, '5개 레인 노트 28개.');
-  reg('reightkey', '8키 노트', '8개 레인 노트 치기 (A S D F J K L ;). 양손 여덟 손가락', '왼손 ASDF, 오른손 JKL; 로 나눠 맡으세요.', [40, 58, 74], 8, (lv) => seq(8, 32, g(370, lv), () => [rnd(8)]), 1100, '8개 레인 노트 32개.');
+  reg('rskip', '건너뛰기 노트', '한 칸씩 건너뛰며 내려오는 노트 (D F J K)', '인접한 손가락을 건너뛰는 이동에 익숙해지세요.', REFH, 4, (lv) => seq(4, 30, g(380, lv), (i) => [[0, 2, 1, 3, 0, 3][i % 6]]), 1050, '건너뛰는 패턴의 노트 30개.');
+  reg('rmirror', '대칭 노트', '양끝 둘 또는 안쪽 둘이 동시에 내려오는 노트 (D F J K)', '두 손의 같은 손가락(검지끼리, 새끼끼리)을 함께 내리세요.', [46, 62, 78], 4, (lv) => seq(4, 20, g(560, lv), (i) => (rnd(2) ? [0, 3] : [1, 2])), 1150, '좌우 대칭으로 동시에 내려와요.');
   reg('rtrill', '트릴 노트', '두 레인을 번갈아 빠르게 치다가 다음 두 레인으로 넘어가기 (D F J K)', '손가락 두 개를 흔들듯이 치세요. 넘어가는 순간만 눈으로 보세요.', REFH, 4, (lv) => seq(4, 40, g(280, lv), (i) => [(Math.floor(i / 8) * 2) % 4 + (i % 2)]), 950, '두 레인을 번갈아 치는 트릴이에요.');
   reg('rzigzag', '지그재그 노트', '바깥 안쪽을 건너뛰며 오가는 노트 (D F J K)', '한 칸씩 건너뛰는 손가락 이동에 익숙해지세요.', REFH, 4, (lv) => seq(4, 32, g(360, lv), (i) => [[0, 2, 1, 3][i % 4]]), 1000, '건너뛰는 패턴의 노트 32개.');
   reg('rinout', '안팎 노트', '바깥에서 안쪽으로 모이는 노트 (D F J K)', '두 손을 동시에 쓰는 느낌으로, 바깥 → 안쪽 순서를 외우세요.', REFH, 4, (lv) => seq(4, 32, g(360, lv), (i) => [[0, 3, 1, 2][i % 4]]), 1000, '바깥에서 안쪽으로 모이는 노트 32개.');
@@ -25,7 +25,7 @@
   reg('roffnote', '엇박 노트', '길고 짧은 간격이 번갈아 나오는 노트 (D F J K)', '"따-단 따-단" 하는 불규칙한 박을 입으로 따라 해 보세요.', REFH, 4, (lv) => { const o = []; let t = 1000; const gp = g(400, lv); for (let i = 0; i < 28; i++) { o.push({ t, l: rnd(4) }); t += Math.round(gp * (i % 2 ? 0.55 : 1.25)); } return o; }, 1050, '간격이 길고 짧게 번갈아 나와요.');
   reg('rtriplet', '셋잇단 노트', '한 박을 셋으로 쪼갠 노트 (D F J K)', '"하나-둘-셋" 하고 세 번이 한 박이에요.', [42, 60, 76], 4, (lv) => { const o = []; let t = 1000; const gp = g(660, lv); for (let b = 0; b < 10; b++) { for (let k = 0; k < 3; k++) o.push({ t: t + Math.round((gp / 3) * k), l: rnd(4) }); t += gp; } return o; }, 1000, '세 개씩 묶여 내려와요.');
   reg('rvary', '변속 노트', '간격이 제멋대로 바뀌는 노트 (D F J K)', '박자 대신 내려오는 노트를 보고 반응하세요.', REFH, 4, (lv) => { const o = []; let t = 1000; const gp = g(400, lv); for (let i = 0; i < 30; i++) { o.push({ t, l: rnd(4) }); t += Math.round(gp * (0.6 + Math.random() * 0.9)); } return o; }, 1050, '간격이 계속 바뀌는 노트 30개.');
-  const ids = ['rfivekey', 'reightkey', 'rtrill', 'rzigzag', 'rinout', 'rburst', 'rstream', 'roffnote', 'rtriplet', 'rvary'];
+  const ids = ['rskip', 'rmirror', 'rtrill', 'rzigzag', 'rinout', 'rburst', 'rstream', 'roffnote', 'rtriplet', 'rvary'];
   window.SHOP_PACKS = [
     { id: PACK, name: SERIES, price: 300, desc: '새 규칙의 리듬 게임 10종: 5키 · 8키 · 트릴 · 지그재그 · 안팎 · 3연타 · 연타 스트림 · 엇박 · 셋잇단 · 변속. 난이도는 게임 안에서 골라요.', games: ids, store: true },
     { id: 'rpass', name: 'Rhythm Pass', price: 150, desc: '리듬 게임 BGM(Candy Coated Sprint)과 일반 게임 BGM(Final Lap)을 모든 게임에서 골라 들을 수 있어요. 게임 화면의 🎵 로 켜고 끄고 🔀 로 곡을 바꿔요. (패스가 없어도 리듬 게임은 Candy, 다른 게임은 Final Lap 이 기본으로 나와요.)', games: [] },
