@@ -37,10 +37,12 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = false
         web.settings.allowContentAccess = false
+        // BGM: 사용자가 누른 직후가 아니어도 소리를 낼 수 있게 한다 (기본값은 화면을 누르지 않으면 막아 모바일에서 BGM 이 안 나왔다)
+        web.settings.mediaPlaybackRequiresUserGesture = false
 
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(request.url)
+                audioResponse(request) ?: loader.shouldInterceptRequest(request.url)
 
             /**
              * 화면(렌더러)이 죽으면 이걸 처리하지 않을 때 앱 전체가 강제 종료된다(전체화면 · 화면 크기 바뀔 때 GPU 문제 등).
@@ -76,6 +78,39 @@ class MainActivity : Activity() {
 
         // WebView 상태를 Bundle 에 저장하지 않는다: 커지면 TransactionTooLargeException 으로 강제 종료된다.
         web.loadUrl(START)
+    }
+
+    /**
+     * mp3 는 Range 요청(부분 재생 · 반복)을 지원해야 WebView 가 끝까지 재생한다.
+     * 기본 AssetsPathHandler 는 Range 를 몰라서 BGM 이 안 나오거나 한 번만 나오고 멈췄다.
+     */
+    private fun audioResponse(request: WebResourceRequest): WebResourceResponse? {
+        val url = request.url
+        if (url.host != HOST || !url.path.orEmpty().endsWith(".mp3") || !url.path.orEmpty().startsWith("/assets/")) return null
+        return try {
+            val path = url.path!!.removePrefix("/assets/")
+            val bytes = assets.open(path).use { it.readBytes() }
+            val total = bytes.size
+            val range = request.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value
+            val m = range?.let { Regex("bytes=(\\d*)-(\\d*)").find(it) }
+            val headers = mutableMapOf("Accept-Ranges" to "bytes", "Access-Control-Allow-Origin" to "*")
+            if (m != null) {
+                val a = m.groupValues[1]
+                val b = m.groupValues[2]
+                var start = if (a.isEmpty()) 0 else a.toInt()
+                var end = if (b.isEmpty()) total - 1 else minOf(b.toInt(), total - 1)
+                if (a.isEmpty() && b.isNotEmpty()) { start = maxOf(0, total - b.toInt()); end = total - 1 }
+                start = minOf(start, total - 1)
+                headers["Content-Range"] = "bytes $start-$end/$total"
+                headers["Content-Length"] = (end - start + 1).toString()
+                WebResourceResponse("audio/mpeg", null, 206, "Partial Content", headers, java.io.ByteArrayInputStream(bytes, start, end - start + 1))
+            } else {
+                headers["Content-Length"] = total.toString()
+                WebResourceResponse("audio/mpeg", null, 200, "OK", headers, java.io.ByteArrayInputStream(bytes))
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun recreateWebView() {

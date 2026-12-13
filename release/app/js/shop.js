@@ -27,7 +27,7 @@ const Shop = (() => {
       st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return n;
     },
     packs() { return window.SHOP_PACKS || []; },
-    owned(id) { return st.owned.includes(id); },
+    owned(id) { return st.owned.includes(id) || !!S.packs().find((p) => p.id === id && p.free); },
     /** 사기: 성공하면 true */
     buy(id) {
       const p = S.packs().find((x) => x.id === id);

@@ -1,9 +1,9 @@
 {
-  "versionCode": 38,
-  "versionName": "mg38",
-  "build": "1.9",
+  "versionCode": 39,
+  "versionName": "mg39",
+  "build": "2.0",
   "beta": false,
-  "notes": "1.9: 비슷한 퀴즈를 다른 게임으로 교체, 1.8 변경 원복",
+  "notes": "2.0: 오락실 1팩, 모바일 BGM, PC 무한로딩 방지",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -25,6 +25,7 @@
     "js/packshop.js",
     "js/rhythm.js",
     "js/shop.js",
+    "js/stage1.js",
     "js/store.js",
     "js/sync.js",
     "js/theme.js",
@@ -39,6 +40,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 39
+    },
     {
       "code": 38
     },
@@ -128,9 +132,6 @@
     },
     {
       "code": 10
-    },
-    {
-      "code": 9
     }
   ]
 }

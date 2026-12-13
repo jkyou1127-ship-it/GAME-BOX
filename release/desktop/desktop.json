@@ -1,9 +1,9 @@
 {
-  "code": 4,
-  "hash": "38b6bc1dbc4b8ff7",
+  "code": 39,
+  "hash": "692cbb297103eb49",
   "files": [
     "app-main.js",
     "preload.js"
   ],
-  "builtWith": "BOX 04 (mg04)"
+  "builtWith": "2.0 (mg39)"
 }

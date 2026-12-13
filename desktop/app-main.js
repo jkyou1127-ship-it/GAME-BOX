@@ -33,8 +33,14 @@ function versionCodeOf(dir) {
   } catch (e) { return 0; }
 }
 
+/* 받은 화면으로 켰는데 끝까지 뜨지 못한 적이 있으면(무한 로딩) 받은 화면을 버리고 exe 안의 화면으로 연다 */
+const PENDING = () => path.join(app.getPath('userData'), 'boot-pending');
 function appDir() {
   const up = UPDATED();
+  if (fs.existsSync(PENDING())) {
+    try { fs.rmSync(up, { recursive: true, force: true }); fs.rmSync(PENDING(), { force: true }); } catch (e) { /* 무시 */ }
+    return BUNDLED;
+  }
   return versionCodeOf(up) > versionCodeOf(BUNDLED) ? up : BUNDLED;
 }
 
@@ -62,15 +68,29 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   mainWin = win;
-  win.loadFile(path.join(appDir(), 'index.html'));
-  win.webContents.on('did-finish-load', () => { tellExeReady(); });
+  const dir = appDir();
+  const usingUpdated = dir !== BUNDLED;
+  if (usingUpdated) { try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(PENDING(), String(Date.now())); } catch (e) { /* 무시 */ } }
+  const clearPending = () => { try { fs.rmSync(PENDING(), { force: true }); } catch (e) { /* 무시 */ } };
+  // 20초 안에 안 뜨면 받은 화면을 버리고 exe 안의 화면으로 다시 연다
+  const dog = setTimeout(() => {
+    if (win.isDestroyed() || !usingUpdated) return;
+    try { fs.rmSync(UPDATED(), { recursive: true, force: true }); } catch (e) { /* 무시 */ }
+    clearPending(); win.loadFile(path.join(BUNDLED, 'index.html'));
+  }, 20000);
+  win.loadFile(path.join(dir, 'index.html'));
+  win.webContents.on('did-fail-load', (_e, code, _d, _u, isMain) => {
+    if (!isMain || code === -3 || win.isDestroyed()) return;
+    if (usingUpdated) { try { fs.rmSync(UPDATED(), { recursive: true, force: true }); } catch (e) { /* 무시 */ } clearPending(); win.loadFile(path.join(BUNDLED, 'index.html')); }
+  });
+  win.webContents.on('did-finish-load', () => { clearTimeout(dog); setTimeout(clearPending, 4000); tellExeReady(); });
   // F11 전체화면
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });
   // 화면이 죽으면 앱을 닫지 말고 다시 연다
   win.webContents.on('render-process-gone', (_e, d) => {
-    if (d.reason !== 'clean-exit' && !win.isDestroyed()) win.webContents.reload();
+    if (d.reason !== 'clean-exit' && !win.isDestroyed()) { if (fs.existsSync(PENDING())) { try { fs.rmSync(UPDATED(), { recursive: true, force: true }); fs.rmSync(PENDING(), { force: true }); } catch (e) { /* 무시 */ } win.loadFile(path.join(BUNDLED, 'index.html')); } else win.webContents.reload(); }
   });
   // 바깥 링크는 기본 브라우저로
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
