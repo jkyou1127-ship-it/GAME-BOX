@@ -4,9 +4,12 @@
  * - 상점의 Victory Lap BGM 도 같은 방식으로 추가돼요.
  * - 상점의 Midnight Arcade Run BGM 을 사면 세 번째 곡이 어디서나 추가돼요. */
 (() => {
+  // 파일이 앱 · 사이트에 없거나 받지 못하면 서버(release/app/assets)에서 받아요
+  const REMOTE = 'https://raw.githubusercontent.com/jkyou1127-ship-it/mini-game-moum/claude/affectionate-bohr-3si2e9/release/app/';
+  const withFallback = (el) => { el.addEventListener('error', () => { const s = el.currentSrc || el.src || ''; if (s && !s.startsWith(REMOTE)) { const m = s.match(/assets\/[^/?#]+\.mp3/); if (m) { el.src = REMOTE + m[0]; try { el.load(); } catch (e) { /* 무시 */ } } } }); return el; };
   const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }];
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 무시 */ } return null; };
-  const au = new Audio(); au.loop = true; au.preload = 'auto'; au.volume = 0.45;
+  const au = withFallback(new Audio()); au.loop = true; au.preload = 'auto'; au.volume = 0.45;
   const on = () => ls('moum.bgm') !== 'off';
   const hasPass = () => !!(window.Shop && Shop.owned('rpass'));
   const isRhythm = (root) => {
@@ -32,7 +35,7 @@
     const mk = (t) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.type = 'button'; b.textContent = t; head.insertBefore(b, head.querySelector('[data-mg="close"]')); return b; };
     const btn = mk(''), sw = pass ? mk('🔀') : null;
     const paint = () => { btn.textContent = on() ? '🎵 BGM 켬' : '🔇 BGM 끔'; if (sw) sw.title = TRACKS[ti].name; btn.title = TRACKS[ti].name; };
-    const play = () => { cur = play; if (!on()) { stop(); return; } const u = new URL(TRACKS[ti].src, location.href).href; if (au.src !== u) { au.src = u; try { au.load(); } catch (e) { /* 무시 */ } } const p = au.play(); if (p && p.catch) p.catch(() => { /* 다음 조작 때 ensure 가 다시 시도 */ }); };
+    const play = () => { cur = play; if (!on()) { stop(); return; } const u = new URL(TRACKS[ti].src, location.href).href; if (!au.src.endsWith(TRACKS[ti].src)) { au.src = u; try { au.load(); } catch (e) { /* 무시 */ } } const p = au.play(); if (p && p.catch) p.catch(() => { /* 다음 조작 때 ensure 가 다시 시도 */ }); };
     btn.addEventListener('click', () => { ls('moum.bgm', on() ? 'off' : 'on'); paint(); play(); });
     if (sw) sw.addEventListener('click', () => { ti = avail[(avail.indexOf(ti) + 1) % avail.length]; ls('moum.bgmTrack', String(ti)); paint(); if (!on()) ls('moum.bgm', 'on'); paint(); play(); });
     paint(); play();
@@ -48,7 +51,7 @@
 (() => {
   const KEY = 'moum.menubgm';
   const get = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } };
-  const au = new Audio('assets/bgm5.mp3'); au.loop = true; au.preload = 'auto'; au.volume = 0.35;
+  const au = withFallback(new Audio('assets/bgm5.mp3')); au.loop = true; au.preload = 'auto'; au.volume = 0.35;
   let armed = false;
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'menu-bgm'; btn.setAttribute('aria-label', '메뉴 음악 켜고 끄기');
@@ -60,6 +63,7 @@
   // 브라우저는 첫 터치 뒤에야 소리를 허용해요
   const arm = () => { armed = true; if (pend || au.paused) { pend = false; sync(); } };
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, arm, { capture: true, passive: true }));
+  au.addEventListener('canplay', () => { if (au.paused) sync(); });
   document.addEventListener('visibilitychange', sync);
   new MutationObserver(sync).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
   paint(); document.body.append(btn);

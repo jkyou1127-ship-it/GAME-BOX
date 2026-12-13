@@ -21,7 +21,7 @@ fun versionConst(name: String): String =
 val webAssets = layout.buildDirectory.dir("webassets")
 val syncWeb by tasks.registering(Sync::class) {
     from(webDir) {
-        include("index.html", "manifest.webmanifest", "css/**", "js/**", "icons/**")
+        include("index.html", "manifest.webmanifest", "css/**", "js/**", "icons/**", "assets/**")
     }
     into(webAssets.map { it.dir("web") })
 }

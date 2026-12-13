@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const out = path.join(here, 'web');
-const entries = ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons'];
+const entries = ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons', 'assets'];
 
 fs.rmSync(out, { recursive: true, force: true });
 for (const e of entries) fs.cpSync(path.join(root, e), path.join(out, e), { recursive: true });
