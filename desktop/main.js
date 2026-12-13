@@ -1,4 +1,4 @@
-/* MINI ARCADE 데스크톱 앱 로더 — 이 파일은 exe 안에 묶여서 거의 바뀌지 않는다.
+/* BEAT BOX 데스크톱 앱 로더 — 이 파일은 exe 안에 묶여서 거의 바뀌지 않는다.
  *
  * 본체(app-main.js · preload.js)는 두 곳 중 번호가 큰 쪽을 연다.
  *   1. exe 안에 들어 있던 본체 (이 폴더) — 번호는 build.json 의 desktopCode

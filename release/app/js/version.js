@@ -1,20 +1,20 @@
-/* MINI ARCADE 버전 정보 & 업데이트 내역
+/* BEAT BOX 버전 정보 & 업데이트 내역
  *
  * ControlPad(control) · BEATLOG(rgr)와 같은 방식:
  *   VERSION_CODE — 정수. 업데이트 비교에 쓴다(클수록 새 버전).
  *   CODENAME     — 코드명(versionName). 버전을 확인할 때 쓴다.
- *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'MINI 01', 정식부터는 '1.0', '1.1' … 처럼.
- *                  베타면 'MINI 01 BETA (mg01)', 정식이면 '1.1 (mg15)' 처럼 표시.
+ *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'BOX 01', 정식부터는 '1.0', '1.1' … 처럼.
+ *                  베타면 'BOX 03 BETA (mg03)', 정식이면 '1.1 (mg15)' 처럼 표시.
  * 코드명과 빌드 번호는 같게 하지 않는다.
  * 핫픽스(scripts/publish.sh --fix)는 코드명 · 빌드 번호 모두 HF년.월.일.시.분(한국 시간)으로 한다.
  *
  * 새 버전을 낼 때: VERSION_CODE를 1 올리고 CODENAME · BUILD를 정한 뒤 CHANGELOG 맨 위에 항목을 하나 더한다
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
-const APP_NAME = 'MINI ARCADE';
-const VERSION_CODE = 2;
-const CODENAME = 'mg02';
-const BUILD = 'MINI 02';
+const APP_NAME = 'BEAT BOX';
+const VERSION_CODE = 3;
+const CODENAME = 'mg03';
+const BUILD = 'BOX 03';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 3, version: 'mg03', build: 'BOX 03', beta: true, date: '2026-12-13', notes: ['앱 이름을 BEAT BOX로 바꿨어요 (APK · exe 파일 이름 BeatBox, Android 패키지 com.beatbox.app)'] },
   { code: 2, version: 'mg02', build: 'MINI 02', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고를 새 로고로 바꿨어요'] },
-  { code: 1, version: 'mg01', build: 'MINI 01', beta: true, date: '2026-12-13', notes: ['MINI ARCADE 첫 베타: BEATLOG 미니게임 탭의 게임 14종(리듬 전용 4 · 순발력 4 · 감각 4 · 힐링 2)을 한곳에 모았어요', '웹 · Android 앱(APK) · PC 앱(exe)으로 배포해요 (BEATLOG와 같은 방식)'] },
+  { code: 1, version: 'mg01', build: 'BOX 01', beta: true, date: '2026-12-13', notes: ['BEAT BOX 첫 베타: BEATLOG 미니게임 탭의 게임 14종(리듬 전용 4 · 순발력 4 · 감각 4 · 힐링 2)을 한곳에 모았어요', '웹 · Android 앱(APK) · PC 앱(exe)으로 배포해요 (BEATLOG와 같은 방식)'] },
 ];

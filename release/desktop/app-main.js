@@ -1,4 +1,4 @@
-/* MINI ARCADE 데스크톱 앱 본체 (Windows · macOS · Linux)
+/* BEAT BOX 데스크톱 앱 본체 (Windows · macOS · Linux)
  *
  * main.js(로더)가 이 파일을 불러온다. 본체가 바뀌면 exe 전체 대신 이 파일과 preload.js 만
  * release/desktop/ 에서 받아 사용자 데이터 폴더/desktop/ 에 두고, 다음부터 로더가 그쪽을 연다(updateDesktop).
@@ -11,7 +11,7 @@
  * 기록(localStorage 등)은 사용자 데이터 폴더에 있어서 exe · 본체 · 화면을 바꿔도 그대로 남는다.
  */
 // 이 본체 파일의 번호: scripts/publish.mjs 가 본체가 바뀌었을 때만 올린다. 손으로 고치지 말 것.
-const MOUM_DESKTOP_FILE_CODE = 1;
+const MOUM_DESKTOP_FILE_CODE = 3;
 const { app, BrowserWindow, ipcMain, shell, net } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -55,7 +55,7 @@ function createWindow() {
     height: 860,
     minWidth: 380,
     minHeight: 560,
-    title: 'MINI ARCADE',
+    title: 'BEAT BOX',
     backgroundColor: '#0f0f0e',
     icon: path.join(BUNDLED, 'icons', 'icon-512.png'), // PC 앱은 배지 없는 원래 아이콘 (작게 보여서 배지가 안 보임)
     autoHideMenuBar: true,
@@ -83,7 +83,7 @@ const BRANCH = 'claude/affectionate-bohr-3si2e9';
 async function pinToCommit(base) {
   if (!base.includes(`/${BRANCH}/`)) return null;
   try {
-    const r = await net.fetch(`https://api.github.com/repos/jkyou1127-ship-it/mini-game-moum/commits/${encodeURIComponent(BRANCH)}`, { headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'MINI ARCADE' }, cache: 'no-store' });
+    const r = await net.fetch(`https://api.github.com/repos/jkyou1127-ship-it/mini-game-moum/commits/${encodeURIComponent(BRANCH)}`, { headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'BEAT BOX' }, cache: 'no-store' });
     if (!r.ok) return null;
     const sha = (await r.text()).trim();
     if (!/^[0-9a-f]{40}$/.test(sha)) return null;
@@ -133,14 +133,14 @@ app.on('child-process-gone', (_e, d) => {
 
 /* ---------- exe 자동 업데이트 (Windows 포터블 exe) ----------
  * 빌드할 때 넣어 둔 build.json 의 desktopHash 와 서버의 release/exe.json 을 비교해서 다르면
- * 새 MiniArcade.exe 를 같은 폴더에 받아 바꿔 둔다. 실행 중인 exe 는 지울 수 없지만 이름은 바꿀 수 있어서
+ * 새 BeatBox.exe 를 같은 폴더에 받아 바꿔 둔다. 실행 중인 exe 는 지울 수 없지만 이름은 바꿀 수 있어서
  * 지금 exe → '<이름>.old' 로 옮기고 새 파일을 원래 이름으로 둔다. 다음에 켤 때 .old 를 지운다.
  */
 function ownBuild() {
   try { return JSON.parse(fs.readFileSync(path.join(BUNDLE_DIR, 'build.json'), 'utf8')); } catch (e) { return {}; }
 }
 const EXE_RELEASE = `${ALLOWED_BASE}claude/affectionate-bohr-3si2e9/release/`;
-const EXE_FILE = 'MiniArcade.exe';
+const EXE_FILE = 'BeatBox.exe';
 async function updateExe() {
   const exe = process.env.PORTABLE_EXECUTABLE_FILE;
   if (process.platform !== 'win32' || !exe || !app.isPackaged) return;
@@ -169,7 +169,7 @@ async function updateExe() {
     try { fs.rmSync(tmp, { force: true }); fs.writeFileSync(failed, `${info.desktopHash}|${Date.now()}`); } catch (e2) { /* 무시 */ }
     throw e;
   }
-  // 앱 화면(MINI ARCADE 창)으로 알린다. 화면이 아직 안 떴으면 뜬 뒤에 알린다.
+  // 앱 화면(BEAT BOX 창)으로 알린다. 화면이 아직 안 떴으면 뜬 뒤에 알린다.
   exeReady = { builtWith: info.builtWith || '' };
   tellExeReady();
 }

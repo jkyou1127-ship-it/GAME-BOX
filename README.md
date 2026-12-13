@@ -1,4 +1,4 @@
-# MINI ARCADE
+# BEAT BOX
 
 BEATLOG(리듬게임 통합 트래커)의 미니게임 탭에 있던 게임 14종을 한곳에 모은 모음집입니다. (리듬게임 허브 기능 — 성과 기록 · 커뮤니티 · 로그인 — 은 넣지 않았습니다.)
 
@@ -14,7 +14,7 @@ BEATLOG(리듬게임 통합 트래커)의 미니게임 탭에 있던 게임 14�
 ## 버전
 
 ControlPad · BEATLOG와 같은 방식입니다. `js/version.js`의 `VERSION_CODE`(비교용 정수) · `CODENAME`(코드명) · `BUILD`(화면 표시용 빌드 번호).
-지금은 **베타**라 `MINI 01 BETA (mg01)` 처럼 표시하고, 정식(1.0)부터 `1.0 (mg15)` 처럼 보입니다. 핫픽스는 `HF년.월.일.시.분`.
+지금은 **베타**라 `BOX 03 BETA (mg03)` 처럼 표시하고, 정식(1.0)부터 `1.0 (mg15)` 처럼 보입니다. 핫픽스는 `HF년.월.일.시.분`.
 
 ## 배포 (BEATLOG와 같은 다방면 배포)
 
@@ -22,8 +22,8 @@ ControlPad · BEATLOG와 같은 방식입니다. `js/version.js`의 `VERSION_COD
 |---|---|
 | 웹 (PC · 모바일 화면) | GitHub Pages (`.github/workflows/pages.yml`). 열 때마다 서버 최신 파일 사용 |
 | iOS | 웹 전용. Safari → 공유 → 홈 화면에 추가 |
-| Android | `release/MiniArcade.apk` (패키지 `com.miniarcade.app`). 웹 파일을 WebView로 열고 앱 안 업데이트(APK 설치) 지원 |
-| PC | `release/MiniArcade.exe` (Electron 포터블, 설치 없이 실행). 화면 파일 · 본체 · exe 순으로 자동 업데이트 |
+| Android | `release/BeatBox.apk` (패키지 `com.beatbox.app`). 웹 파일을 WebView로 열고 앱 안 업데이트(APK 설치) 지원 |
+| PC | `release/BeatBox.exe` (Electron 포터블, 설치 없이 실행). 화면 파일 · 본체 · exe 순으로 자동 업데이트 |
 
 새 버전 내는 법:
 

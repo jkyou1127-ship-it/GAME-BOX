@@ -1,8 +1,8 @@
 {
   "name": "moum-desktop",
-  "productName": "MINI ARCADE",
+  "productName": "BEAT BOX",
   "version": "1.0.0",
-  "description": "MINI ARCADE — 리듬게임 · 반응 · 감각 미니게임 모음집 (데스크톱)",
+  "description": "BEAT BOX — 리듬게임 · 반응 · 감각 미니게임 모음집 (데스크톱)",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -17,8 +17,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.miniarcade.app",
-    "productName": "MINI ARCADE",
+    "appId": "com.beatbox.app",
+    "productName": "BEAT BOX",
     "files": [
       "main.js",
       "app-main.js",
@@ -46,7 +46,7 @@
       "icon": "web/icons/icon-512.png"
     },
     "portable": {
-      "artifactName": "MiniArcade.exe"
+      "artifactName": "BeatBox.exe"
     }
   }
 }

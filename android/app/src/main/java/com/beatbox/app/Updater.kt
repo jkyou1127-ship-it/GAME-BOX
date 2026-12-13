@@ -1,4 +1,4 @@
-package com.miniarcade.app
+package com.beatbox.app
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -17,7 +17,7 @@ import java.net.URL
  */
 object Updater {
     const val ALLOWED_BASE = "https://raw.githubusercontent.com/jkyou1127-ship-it/mini-game-moum/"
-    private const val ACTION = "com.miniarcade.app.INSTALL_STATUS"
+    private const val ACTION = "com.beatbox.app.INSTALL_STATUS"
     private var receiverRegistered = false
 
     fun download(a: MainActivity, url: String) {
@@ -69,7 +69,7 @@ object Updater {
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
-            session.openWrite("MiniArcade.apk", 0, apk.size.toLong()).use { out ->
+            session.openWrite("BeatBox.apk", 0, apk.size.toLong()).use { out ->
                 out.write(apk)
                 session.fsync(out)
             }

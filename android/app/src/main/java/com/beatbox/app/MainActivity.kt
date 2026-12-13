@@ -1,4 +1,4 @@
-package com.miniarcade.app
+package com.beatbox.app
 
 import android.app.Activity
 import android.content.Intent

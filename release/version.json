@@ -1,9 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "mg02",
-  "build": "MINI 02",
+  "versionCode": 3,
+  "versionName": "mg03",
+  "build": "BOX 03",
   "beta": true,
-  "notes": "made by cupompu 로고 교체",
+  "notes": "앱 이름을 BEAT BOX로 변경",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -22,6 +22,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 3
+    },
     {
       "code": 2
     },

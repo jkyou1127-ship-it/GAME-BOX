@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* MINI ARCADE 배포 (ControlPad의 scripts/publish.sh와 같은 방식)
+/* BEAT BOX 배포 (ControlPad의 scripts/publish.sh와 같은 방식)
  *
  *   node scripts/publish.mjs "이번 버전에서 바뀐 점"          보통 빌드
  *   node scripts/publish.mjs --fix "고친 점"                 핫픽스: 이름을 HF년.월.일.시.분(한국 시간)으로 정해서 올린다
@@ -8,7 +8,7 @@
  * 채널은 release/ 하나다. 지금은 베타(js/version.js 의 BETA = true): 표시는 "MINI 01 BETA (mg01)". 정식은 1.0 부터.
  *
  * 보통 빌드 전에: js/version.js 의 VERSION_CODE 를 1 올리고, CODENAME(코드명) · BUILD(빌드 번호)를 정하고
- * (MINI ARCADE는 둘을 같게 하지 않는다), CHANGELOG 맨 위에 항목을 더한다.
+ * (BEAT BOX는 둘을 같게 하지 않는다), CHANGELOG 맨 위에 항목을 더한다.
  * 이 스크립트는 release/ 를 만들고 CHANGELOG.md 와 sw.js 의 sw-rev 를 맞춘다. 그다음 커밋 · 푸시한다.
  * 푸시하면 GitHub Actions가 APK(android.yml)와 Windows exe(windows.yml)를 빌드해 release/ 에 올린다.
  */
@@ -88,7 +88,7 @@ const PLATFORM_NAMES = { android: 'Android 앱', pc: 'PC 앱', ios: 'iOS', wedap
 function writeChangelogMd(v) {
   const label = (c) => `${c.build || c.version}${c.beta ? ' BETA' : ''}${c.build && c.build !== c.version ? ` (${c.version})` : ''}`;
   const md = [
-    '# MINI ARCADE 업데이트 내역',
+    '# BEAT BOX 업데이트 내역',
     '',
     '`js/version.js`의 `CHANGELOG`에서 만들어지는 파일입니다(`scripts/publish.mjs`). 직접 고치지 말고 `js/version.js`를 고치세요.',
     '',
@@ -124,7 +124,7 @@ if (!top || top.version !== v.CODENAME || top.code !== v.VERSION_CODE) {
   process.exit(1);
 }
 if (!fix && v.CODENAME === v.BUILD) {
-  console.error('MINI ARCADE는 코드명과 빌드 번호를 같게 하지 않습니다. js/version.js 의 CODENAME / BUILD 를 고치세요.');
+  console.error('BEAT BOX는 코드명과 빌드 번호를 같게 하지 않습니다. js/version.js 의 CODENAME / BUILD 를 고치세요.');
   process.exit(1);
 }
 
