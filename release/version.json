@@ -1,19 +1,21 @@
 {
-  "versionCode": 14,
-  "versionName": "mg14",
-  "build": "BOX 14",
+  "versionCode": 15,
+  "versionName": "mg15",
+  "build": "BOX 15",
   "beta": true,
-  "notes": "위키, Pretendard 글꼴",
+  "notes": "BIG BETA UP: 게임 50종, 새 분류, 커뮤니티, 난이도, 서바이벌, 결과 창, 튜토리얼",
   "files": [
     "index.html",
     "manifest.webmanifest",
     "css/style.css",
     "css/fonts/PretendardVariable.woff2",
     "js/app.js",
+    "js/community.js",
     "js/config.js",
     "js/minigames.js",
     "js/modes.js",
     "js/originals.js",
+    "js/pack.js",
     "js/store.js",
     "js/sync.js",
     "js/theme.js",
@@ -28,6 +30,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 15
+    },
     {
       "code": 14
     },

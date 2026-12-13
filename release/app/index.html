@@ -22,7 +22,7 @@
     <div class="brand">
       <span class="brand-icon"><img src="icons/icon.svg" alt="" width="28" height="28"><span class="plat-row"><b class="plat-badge" id="platBadge" hidden></b><b class="plat-badge ver-badge" id="verBadge" hidden></b></span></span>
       <span class="brand-name">GAME BOX</span>
-      <button class="version-chip" data-nav="changelog" id="versionChip" title="업데이트 내역"></button>
+      <button class="version-chip" data-nav="changelog" id="versionChip" title="업데이트 로그"></button>
     </div>
     <nav class="tabs" id="tabs" aria-label="메뉴"></nav>
   </header>
@@ -45,15 +45,29 @@
     </form>
   </dialog>
 
+  <dialog id="result">
+    <div class="res-card"><p class="res-badge" id="resBadge" hidden>🏆 새 기록!</p><h3 id="resT"></h3><div class="res-score" id="resScore"></div>
+      <p class="muted small" id="resBest"></p><p class="res-msg" id="resMsg" hidden></p>
+      <div class="row"><button class="btn" id="resClose">닫기</button><button class="btn primary" id="resAgain">다시 하기</button></div></div>
+  </dialog>
+
+  <div id="tour" role="dialog" aria-label="튜토리얼">
+    <div class="tour-shade"></div>
+    <div class="tour-card"><h3 id="tourT"></h3><p id="tourB"></p><div class="tour-dots" id="tourDots"></div>
+      <div class="row"><button class="btn ghost" id="tourSkip">건너뛰기</button><button class="btn" id="tourPrev">이전</button><button class="btn primary" id="tourNext">다음</button></div></div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/version.js"></script>
   <script src="js/config.js"></script>
   <script src="js/store.js"></script>
   <script src="js/sync.js"></script>
+  <script src="js/community.js"></script>
   <script src="js/updater.js"></script>
   <script src="js/minigames.js"></script>
   <script src="js/originals.js"></script>
+  <script src="js/pack.js"></script>
   <script src="js/modes.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -84,7 +84,7 @@ const Updater = (() => {
   }
 
   /**
-   * 플랫폼: 패치(CHANGELOG 의 only)를 어디에 줄지 · 업데이트 내역에 무엇을 보여 줄지.
+   * 플랫폼: 패치(CHANGELOG 의 only)를 어디에 줄지 · 업데이트 로그에 무엇을 보여 줄지.
    *   android = APK, pc = PC 앱(exe), ios = 아이폰 · 아이패드 · 사파리 웹, wedapp = 그 밖의 웹(크롬 등), web = 웹 전부(ios + wedapp)
    */
   const PLATFORM = {
@@ -133,6 +133,26 @@ const Updater = (() => {
       U.check(ui, true);
     },
 
+    /**
+     * 웹: 열어 둔 채로 있어도 새 버전이 올라오면 알리고 바꾼다.
+     * 우리 서버의 js/version.js 를 직접 읽어서(캐시 없이) 지금 실행 중인 버전보다 크면 안내 문구를 보여 주고 다시 연다.
+     */
+    async webWatch(ui) {
+      if (!U.isWeb() || !location.protocol.startsWith('http')) return;
+      try {
+        const r = await fetch(`js/version.js?t=${Date.now()}`, { cache: 'no-store' });
+        const t = await r.text();
+        const code = Number((t.match(/const VERSION_CODE = (\d+);/) || [])[1]);
+        if (!code || code <= VERSION_CODE || triesFor(code) >= 2) return;
+        const name = (t.match(/const CODENAME = '([^']+)'/) || [])[1] || '';
+        const build = (t.match(/const BUILD = '([^']+)'/) || [])[1] || '';
+        const beta = /const BETA = true/.test(t);
+        countTry(code);
+        ui.notice(`새 버전 ${versionLabel(build, name, beta)}(으)로 업데이트하겠습니다`, 2600);
+        setTimeout(() => location.reload(), 2600);
+      } catch (e) { /* 오프라인이면 다음에 */ }
+    },
+
     /** ui = { toast(msg), prompt(info) } */
     async check(ui, silent = false) {
       const info = await U.latest();
@@ -140,7 +160,7 @@ const Updater = (() => {
       if (info.code <= VERSION_CODE || !info.forMe(VERSION_CODE)) { if (!silent) ui.toast(`최신 버전입니다 (${APP_VERSION_LABEL})`); return; }
       if (silent && U.auto && triesFor(info.code) < 2) {
         countTry(info.code);
-        ui.toast(`새 버전 ${info.label}(으)로 업데이트하겠습니다`);
+        (ui.notice || ui.toast)(`새 버전 ${info.label}(으)로 업데이트하겠습니다`, 2400);
         // 웹은 문구가 보이도록 잠깐 두었다가 바꾼다 (바로 새로고침되면 안 보인다)
         (U.isWeb() ? new Promise((r) => setTimeout(r, 2200)) : Promise.resolve()).then(() => U.install(info)).catch((e) => {
           // 방금 올라온 버전이라 GitHub 파일 서버가 아직 옛 파일을 주는 중: 실패로 알리지 않고 2분 뒤 조용히 다시 받는다

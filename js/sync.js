@@ -77,6 +77,9 @@ const Account = (() => {
       if (!user) return;
       if (unsub) { unsub(); unsub = null; } // 지운 문서를 다시 올리지 않게
       clearTimeout(pushT);
+      // 커뮤니티 자료(닉네임 · 랭킹)도 같이 지운다. 안 되는 것(규칙 미게시 등)은 건너뛴다
+      const uid = user.uid;
+      await Promise.allSettled([fb.deleteDoc(fb.doc(db, 'profiles', uid)), ...Object.keys(Store.data.minigames || {}).map((g) => fb.deleteDoc(fb.doc(db, 'ranks', g, 'entries', uid)))]);
       try { await fb.deleteDoc(ref()); await fb.deleteUser(user); } catch (e) { onUser(user); throw authError(e); }
     },
     async resetPassword(email) { await A.ready(); try { await fb.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw authError(e); } },
@@ -101,6 +104,8 @@ const Account = (() => {
       return loading;
     },
 
+    /** 커뮤니티용: Firestore 를 준비해서 { fb, db, user } 를 돌려준다 (로그인하지 않아도 읽기는 돼요) */
+    async store() { await A.ready(); return { fb, db, user }; },
     _webUrl: WEB_URL,
     /** 테스트용: 가짜 Firebase 를 넣는다 */
     _use(f, a, d) { fb = f; auth = a; db = d; loading = Promise.resolve(); fb.onAuthStateChanged(auth, onUser); },

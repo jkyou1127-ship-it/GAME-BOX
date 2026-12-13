@@ -88,7 +88,7 @@ const PLATFORM_NAMES = { android: 'Android 앱', pc: 'PC 앱', ios: 'iOS', wedap
 function writeChangelogMd(v) {
   const label = (c) => `${c.build || c.version}${c.beta ? ' BETA' : ''}${c.build && c.build !== c.version ? ` (${c.version})` : ''}`;
   const md = [
-    '# GAME BOX 업데이트 내역',
+    '# GAME BOX 업데이트 로그',
     '',
     '`js/version.js`의 `CHANGELOG`에서 만들어지는 파일입니다(`scripts/publish.mjs`). 직접 고치지 말고 `js/version.js`를 고치세요.',
     '',

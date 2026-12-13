@@ -1,4 +1,4 @@
-/* GAME BOX 버전 정보 & 업데이트 내역
+/* GAME BOX 버전 정보 & 업데이트 로그
  *
  * ControlPad(control) · BEATLOG(rgr)와 같은 방식:
  *   VERSION_CODE — 정수. 업데이트 비교에 쓴다(클수록 새 버전).
@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 14;
-const CODENAME = 'mg14';
-const BUILD = 'BOX 14';
+const VERSION_CODE = 15;
+const CODENAME = 'mg15';
+const BUILD = 'BOX 15';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 15, version: 'mg15', build: 'BOX 15', beta: true, date: '2026-12-13', notes: ['BIG BETA UP! 이번 빌드는 큰 업데이트예요','미니게임이 끝나면 결과 창이 떠요 (점수 · 이전 최고 · 새 기록 · 모드 결과, 다시 하기)','안 되는 기기는 태그의 M / PC 글씨가 빨갛게 보여요 (예: 타자 게임은 모바일 M 이 빨강)','새 게임 50종: 두뇌(계산 · 논리 32) · 기억(4) · 타자(3) 분류가 생겼고, 순발력(과녁 5 · 반응 3)과 감각(초 감각 3)에도 게임이 늘었어요', '게임 태그에 모바일 M · PC · 둘 다 원활한 CROSS 표시를 붙였어요', '모드를 탭으로 나눴고 특수 미션(연속 도전 · 첫 판 승부 · 올라운더 · 더블 클리어)과 서바이벌(목숨 1개)을 추가했어요','일부 게임(덧셈 · 뺄셈 · 곱셈 · 나눗셈 · 제곱 · 혼합 계산, 과녁 5종)에 난이도(쉬움 · 보통 · 어려움)를 넣었어요. 기록은 난이도별로 따로 남아요','게임 고르기 화면을 바꿨어요: 검색 · 즐겨찾기(★) · 기기 필터 · 정렬','글꼴을 고를 수 있어요(설정 → 글꼴)', '커뮤니티: 닉네임 · 게임별 랭킹 · 게시판 (이메일 로그인 필요, 읽기는 누구나)', '튜토리얼을 추가했어요 (처음 켤 때 자동, 설정에서 다시 보기)', '업데이트 내역을 \'업데이트 로그\'로 바꾸고 타임라인 모양으로 고쳤어요. 베타 기간 기록은 접고 펼 수 있어요', '웹: 설치 버튼(Chrome · Edge)과, 열어 둔 채로도 새 버전 안내가 떠요', 'BEATLOG 테마 코드를 가져오고 내보낼 수 있어요', '앱 로고를 상자 안의 GAME 으로 바꿨어요, 글꼴을 다듬었어요', '동기화 상태 글자가 깜박이던 것을 고쳤어요. 기록 백업은 계정으로만 해요(파일 내려받기 삭제)'] },
   { code: 14, version: 'mg14', build: 'BOX 14', beta: true, date: '2026-12-13', notes: ['앱 안 위키를 추가했어요: 사용법과 게임 21종 공략을 검색해서 볼 수 있어요', '글꼴을 Pretendard로 바꿨어요 (앱에 들어 있어서 오프라인에서도 같아요)'] },
   { code: 13, version: 'mg13', build: 'BOX 13', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고 배경을 투명으로 했어요. 어두운 테마에서는 로고 글자가 밝게 바뀌어요'] },
   { code: 12, version: 'mg12', build: 'BOX 12', beta: true, date: '2026-12-13', only: ['web'], notes: ['웹앱: 새 버전이 있으면 "새 버전 …(으)로 업데이트하겠습니다" 문구가 먼저 뜨고, 업데이트가 끝나면 "…(으)로 업데이트했어요"로 알려 줘요'] },

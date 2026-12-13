@@ -111,11 +111,13 @@ const Theme = (() => {
   }
   /** 공유용 글자: 'GAMEBOX-THEME:' + JSON */
   const MARK = 'GAMEBOX-THEME:';
-  function encode(t) { const c = clean(t); return c ? MARK + JSON.stringify(c) : ''; }
+  const BEATLOG_MARK = 'BEATLOG-THEME:'; // BEATLOG 와 같은 형식이라 서로 주고받을 수 있다
+  function encode(t, mark = MARK) { const c = clean(t); return c ? mark + JSON.stringify(c) : ''; }
   function decode(text) {
     const s = String(text || '');
-    if (!s.startsWith(MARK)) return null;
-    try { return clean(JSON.parse(s.slice(MARK.length))); } catch (e) { return null; }
+    const m = [MARK, BEATLOG_MARK].find((k) => s.startsWith(k));
+    if (!m) return null;
+    try { return clean(JSON.parse(s.slice(m.length))); } catch (e) { return null; }
   }
 
   function apply() { paint(skinOf()); }
@@ -151,6 +153,14 @@ const Theme = (() => {
     apply();
   }
 
+  /* 앱 글꼴 (테마와 별개): 이 기기에 저장 */
+  const FONTS = [['pretendard', 'Pretendard (기본)'], ['system', '시스템 기본'], ['rounded', '둥근 고딕'], ['mono', '고정폭'], ['serif', '명조']];
+  const FONT_KEY = 'moum.font';
+  const getFont = () => { try { return localStorage.getItem(FONT_KEY) || 'pretendard'; } catch (e) { return 'pretendard'; } };
+  const setFont = (f) => { try { localStorage.setItem(FONT_KEY, f); } catch (e) { /* 무시 */ } paintFont(); };
+  function paintFont() { const f = getFont(); if (f === 'pretendard') delete document.documentElement.dataset.ufont; else document.documentElement.dataset.ufont = f; }
+  paintFont();
+
   mq.addEventListener('change', () => cur.mode === 'system' && apply());
   apply();
 
@@ -178,5 +188,5 @@ const Theme = (() => {
       adv: { ...(sk && sk.adv), ...Object.fromEntries(Object.entries(ADV_COLORS).map(([k, n]) => [k, (sk && sk.adv && sk.adv[k]) || v(n)])) } };
   }
 
-  return { ACCENTS, MODES, SKINS, ADV_CHOICES, all, clean, encode, decode, saveMine, removeMine, snapshot, preview, get current() { return { ...cur }; }, set, apply };
+  return { FONTS, getFont, setFont, MARK, BEATLOG_MARK, ACCENTS, MODES, SKINS, ADV_CHOICES, all, clean, encode, decode, saveMine, removeMine, snapshot, preview, get current() { return { ...cur }; }, set, apply };
 })();

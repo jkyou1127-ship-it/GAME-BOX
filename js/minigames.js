@@ -16,7 +16,8 @@ const MiniGames = (() => {
   /** 최고 기록이면 저장하고 true */
   const resultFns = []; // 모드(스테이지 · 미션 · 아케이드)가 판이 끝날 때마다 점수를 받는다
   const saveBest = (id, rec) => {
-    resultFns.forEach((f) => { try { f(id, rec.score); } catch (e) { /* 모드 오류가 게임을 막지 않게 */ } });
+    const prev = best(id);
+    resultFns.forEach((f) => { try { f(id, rec.score, rec, prev); } catch (e) { /* 모드 오류가 게임을 막지 않게 */ } });
     if (!MG_LOWER_IS_BETTER[id] && !(rec.score > 0)) return false; // 0점은 기록하지 않는다
     const r = { ...rec, at: Date.now() };
     if (!mgBetter(id, r, best(id))) return false;
@@ -25,8 +26,8 @@ const MiniGames = (() => {
     return true;
   };
   const EXT_FMT = {}; // 오리지널 게임(js/originals.js)이 등록하는 최고 기록 문구
-  const bestText = (id) => {
-    const b = best(id);
+  const bestText = (id, rec) => {
+    const b = rec || best(id);
     if (!b) return '아직 기록 없음';
     if (EXT_FMT[id]) return EXT_FMT[id](b);
     if (id === 'trill') return `최고 ${b.score}타 · ${b.maxCombo}콤보`;
@@ -867,7 +868,7 @@ const MiniGames = (() => {
 
   const GAMES = { simon, react, tap, copy, trill, hold, speed, circle, knob, pitch, color, stop };
   return {
-    open(id) { if (GAMES[id]) GAMES[id](); }, close, best: bestText, onResult(fn) { resultFns.push(fn); },
+    open(id) { if (GAMES[id]) GAMES[id](); }, close, best: bestText, fmt: (id, rec) => bestText(id, rec).replace(/^최고 /, ''), onResult(fn) { resultFns.push(fn); },
     /** 오리지널 게임 등록: id 는 영문 소문자 2~12자(기록 키). fmt(기록) → 목록에 보일 최고 기록 문구 */
     register(id, fn, fmt) { GAMES[id] = fn; EXT_FMT[id] = fmt; },
     /** 게임을 만들 때 쓰는 공통 도구 */
