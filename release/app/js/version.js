@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 25;
-const CODENAME = 'mg25';
-const BUILD = 'BOX 25';
+const VERSION_CODE = 26;
+const CODENAME = 'mg26';
+const BUILD = 'BOX 26';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 26, version: 'mg26', build: 'BOX 26', beta: true, date: '2026-12-13', notes: ['암산 러시를 삭제했어요 (스테이지 10은 트릴 연타로 바뀌었어요)'] },
   { code: 25, version: 'mg25', build: 'BOX 25', beta: true, games: 100, date: '2026-12-13', notes: ["미니게임 100종 추가! 리듬 30종(레인 노트 20 · 박자 감각 10) + 두뇌 · 상식 퀴즈 50종 + 초 감각 6종 + 암호 해독 + 앞선 두뇌 게임 정리", "리듬: 느린 · 빠른 · 초고속 레인, 계단 · 지그재그 · 트릴 · 연타 · 동시 · 엇박 · 셋잇단 · 변속 패턴, 박자 유지 · 엇박 치기 · 템포 연타(느림/빠름), 두 · 세 · 네 박에 한 번, 쉬는 박 맞추기", "두뇌 분류의 수학 관련 게임과 나라 · 수도 게임을 모두 삭제하고 말 · 상식 · 이모지 퀴즈로 바꿨어요", "타자 게임과 타자 분류를 삭제했어요. 숫자 타자는 암호 해독(기호표를 보고 숫자로 풀기)으로 새로 만들었어요", "엇박 치기 · 리듬 따라 치기 · BPM 감 잡기는 모바일 권장(M), PC는 불가에 가깝게 표시해요", "닉네임 확인 버튼이 키보드에 가려져 안 눌리던 문제를 고쳤어요 (입력칸 옆으로 옮김)"] },
   { code: 24, version: 'mg24', build: 'BOX 24', beta: true, date: '2026-12-13', notes: ['테마 에디터의 모서리 둥글기가 태그 · 배지 · 닉네임 창 · 노트 등 모든 곳에 적용돼요 (따로 박혀 있던 모서리 값을 없앴어요)'] },
   { code: 23, version: 'mg23', build: 'BOX 23', beta: true, date: '2026-12-13', notes: ['로그인하면 오락실 이름 입력처럼 닉네임 입력창이 바로 떠요 (나중에도 가능)','닉네임을 쓰는 중에 화면이 다시 그려져 글자가 지워지던 문제를 고쳤어요'] },

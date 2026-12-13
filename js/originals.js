@@ -2,7 +2,7 @@
  *
  *   리듬: bpm(BPM 감 잡기) · flick(방향 플릭)
  *   순발력: aim(에임 연습) · dodge(떨어지는 블록 피하기) · keys(키 누르기)
- *   감각: schulte(숫자 순서 터치) · pmatch(음 맞추기) · ticks(5초 감각) · mathrush(암산 러시)
+ *   감각: schulte(숫자 순서 터치) · pmatch(음 맞추기) · ticks(5초 감각)
  *
  * js/minigames.js 의 MiniGames.register / MiniGames.kit 으로 등록한다. 기록 id 는 영문 소문자(2~12자).
  * 최고 기록은 다른 게임과 똑같이 저장 · 동기화된다 (schulte 만 낮을수록 좋다: js/store.js).
@@ -326,59 +326,4 @@
       pause() { if (mode === 'run') { clearInterval(iv); mode = 'idle'; pad.dataset.state = 'early'; v('clock').textContent = '멈췄어요'; v('sub').textContent = '누르면 이 판을 다시 해요'; } } });
   }
 
-  /* =========================================================
-   * 10. 암산 러시: 보기 4개 중 답을 고른다 (1~4 키도 돼요). 30초, 맞힌 수 − 틀린 수
-   * ========================================================= */
-  function mathrush() {
-    const SEC = 30;
-    const root = shell('암산 러시', frame(`
-      <p class="mg-help">문제의 답을 보기에서 고르세요 (키보드 <b>1 2 3 4</b>). ${SEC}초 동안 맞힌 수 − 틀린 수</p>
-      <div class="mg-tapstat"><span><b data-v="n">0</b>점</span><span><b data-v="t">${SEC}</b>초</span></div>
-      <div class="mg-letter mg-q" data-v="q">?</div>
-      <div class="mg-opts4 mg-ans">${[0, 1, 2, 3].map((i) => `<button data-i="${i}" disabled>${i + 1}</button>`).join('')}</div>
-      <div class="row mg-opts"><button class="btn primary" data-mg="go">시작</button></div>`, 'mathrush'));
-    const q = $(root, '[data-v="q"]'); const go = $(root, '[data-mg="go"]'); const out = $(root, '.mg-out'); const btns = [...root.querySelectorAll('.mg-ans button')];
-    const v = (k) => $(root, `[data-v="${k}"]`);
-    let ans = 0; let ok = 0; let bad = 0; let end = 0; let iv = 0; let running = false;
-    function problem() {
-      const op = ri(3); let a; let b; let r; let txt;
-      if (op === 0) { a = 5 + ri(45); b = 5 + ri(45); r = a + b; txt = `${a} + ${b}`; }
-      else if (op === 1) { a = 20 + ri(60); b = 3 + ri(a - 5); r = a - b; txt = `${a} − ${b}`; }
-      else { a = 2 + ri(11); b = 2 + ri(11); r = a * b; txt = `${a} × ${b}`; }
-      const set = new Set([r]); while (set.size < 4) { const d = (1 + ri(9)) * (Math.random() < 0.5 ? -1 : 1); if (r + d > 0) set.add(r + d); }
-      const opts = [...set]; for (let i = 3; i > 0; i--) { const j = ri(i + 1); [opts[i], opts[j]] = [opts[j], opts[i]]; }
-      ans = opts.indexOf(r); q.textContent = txt;
-      btns.forEach((x, i) => { x.textContent = String(opts[i]); x.disabled = false; });
-    }
-    function pick(i) {
-      if (!running) return;
-      if (i === ans) ok++; else { bad++; q.classList.add('bad'); setTimeout(() => q.classList.remove('bad'), 120); }
-      v('n').textContent = String(Math.max(0, ok - bad)); problem();
-    }
-    function stop(done) {
-      running = false; clearInterval(iv); btns.forEach((x) => { x.disabled = true; }); q.textContent = done ? '끝!' : '멈췄어요';
-      if (done) { const score = Math.max(0, ok - bad); const isBest = record(root, 'mathrush', score, { ok, bad }); out.innerHTML = `맞힘 ${ok} · 틀림 ${bad} → <b>${score}점</b>${isBest ? ' · <b>최고 기록!</b>' : ''}`; }
-      go.textContent = done ? '다시 하기' : '처음부터'; go.hidden = false;
-    }
-    go.addEventListener('click', () => {
-      ok = 0; bad = 0; v('n').textContent = '0'; out.textContent = ''; go.hidden = true; running = true; end = performance.now() + SEC * 1000; problem();
-      iv = setInterval(() => { const left = Math.max(0, end - performance.now()); v('t').textContent = (left / 1000).toFixed(1); if (left <= 0) stop(true); }, 100);
-    });
-    root.querySelector('.mg-ans').addEventListener('pointerdown', (ev) => { const b = ev.target.closest('[data-i]'); if (b && !b.disabled) { ev.preventDefault(); pick(Number(b.dataset.i)); } });
-    const kd = (ev) => { const i = ['1', '2', '3', '4'].indexOf(ev.key); if (i >= 0 && !ev.repeat) { ev.preventDefault(); pick(i); } };
-    document.addEventListener('keydown', kd);
-    K.setCur({ root, stop() { clearInterval(iv); document.removeEventListener('keydown', kd); }, pause() { if (running) stop(false); } });
-  }
-
-  /* ---------- 등록 ---------- */
-  const reg = (id, fn, fmt) => MiniGames.register(id, fn, fmt);
-  reg('bpm', bpm, (b) => `최고 평균 ${b.score}점`);
-  reg('flick', flick, (b) => `최고 ${b.score}점`);
-  reg('aim', aim, (b) => `최고 ${b.score}개`);
-  reg('dodge', dodge, (b) => `최고 ${(b.score / 10).toFixed(1)}초`);
-  reg('keys', keys, (b) => `최고 ${b.score}개 · ${b.maxCombo || 0}콤보`);
-  reg('schulte', schulte, (b) => `최고 ${(b.score / 1000).toFixed(2)}초`);
-  reg('pmatch', pmatch, (b) => `최고 평균 ${b.score}점`);
-  reg('ticks', ticks, (b) => `최고 ${b.score}점 (평균 오차 ${b.avgErr == null ? '-' : b.avgErr}ms)`);
-  reg('mathrush', mathrush, (b) => `최고 ${b.score}점`);
 })();

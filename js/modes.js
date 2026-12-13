@@ -9,7 +9,7 @@ const Modes = (() => {
     hold: { t: [150, 280, 400], u: '점' }, speed: { t: [300, 500, 700], u: '점' }, circle: { t: [50, 70, 85], u: '%' }, knob: { t: [30, 50, 70], u: '%' },
     pitch: { t: [4, 8, 14], u: '번' }, simon: { t: [3, 6, 9], u: '점' }, bpm: { t: [40, 60, 80], u: '점' }, flick: { t: [8, 16, 24], u: '점' },
     aim: { t: [8, 14, 20], u: '개' }, dodge: { t: [100, 250, 450], u: '점' }, keys: { t: [10, 18, 26], u: '개' }, pmatch: { t: [30, 50, 70], u: '점' },
-    ticks: { t: [800, 900, 960], u: '점' }, mathrush: { t: [5, 10, 15], u: '점' },
+    ticks: { t: [800, 900, 960], u: '점' },
   };
   // 게임 팩(js/pack.js)의 목표 점수. 낮을수록 좋은 것은 ms 로 표시
   const PACK_LOW = window.PACK_LOW || [];
@@ -18,7 +18,7 @@ const Modes = (() => {
   const TIER = ['쉬움', '보통', '어려움'];
   const meets = (g, score, tier) => (REF[g].low ? score <= REF[g].t[tier] : score >= REF[g].t[tier]);
   const goalText = (g, tier) => `${REF[g].low ? '' : ''}${REF[g].t[tier]}${REF[g].u} ${REF[g].low ? '이하' : '이상'}`;
-  const STAGES = ['react', 'tap', 'stop', 'copy', 'aim', 'keys', 'bpm', 'schulte', 'dodge', 'mathrush', 'simon', 'flick']
+  const STAGES = ['react', 'tap', 'stop', 'copy', 'aim', 'keys', 'bpm', 'schulte', 'dodge', 'trill', 'simon', 'flick']
     .map((g, i) => ({ g, tier: Math.min(2, Math.floor(i / 4)) }));
 
   let st = { survBest: 0, special: [], stage: 0, arcadeBest: 0, day: '', missions: [], streak: 0, lastDone: '' };
