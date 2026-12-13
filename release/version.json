@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "versionName": "mg23",
-  "build": "BOX 23",
+  "versionCode": 24,
+  "versionName": "mg24",
+  "build": "BOX 24",
   "beta": true,
-  "notes": "로그인 시 닉네임 입력창",
+  "notes": "모서리 둥글기 전체 적용",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -32,6 +32,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 24
+    },
     {
       "code": 23
     },

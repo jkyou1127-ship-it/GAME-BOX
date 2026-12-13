@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 23;
-const CODENAME = 'mg23';
-const BUILD = 'BOX 23';
+const VERSION_CODE = 24;
+const CODENAME = 'mg24';
+const BUILD = 'BOX 24';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 24, version: 'mg24', build: 'BOX 24', beta: true, date: '2026-12-13', notes: ['테마 에디터의 모서리 둥글기가 태그 · 배지 · 닉네임 창 · 노트 등 모든 곳에 적용돼요 (따로 박혀 있던 모서리 값을 없앴어요)'] },
   { code: 23, version: 'mg23', build: 'BOX 23', beta: true, date: '2026-12-13', notes: ['로그인하면 오락실 이름 입력처럼 닉네임 입력창이 바로 떠요 (나중에도 가능)','닉네임을 쓰는 중에 화면이 다시 그려져 글자가 지워지던 문제를 고쳤어요'] },
   { code: 22, version: 'mg22', build: 'BOX 22', beta: true, date: '2026-12-13', notes: ['로그인할 때 브라우저가 이메일을 닉네임 칸에 채워 넣던 문제를 고쳤어요 (닉네임 · 글쓰기 칸의 자동완성을 껐어요)','닉네임에 @ 를 쓸 수 없게 했어요. 이메일이 닉네임으로 공개되는 것을 막아요'] },
   { code: 21, version: 'mg21', build: 'BOX 21', beta: true, date: '2026-12-13', notes: ['테마를 .tfrg 파일로 저장하고 가져올 수 있어요 (설정 > 테마). BEATLOG 테마 파일도 열려요'] },
