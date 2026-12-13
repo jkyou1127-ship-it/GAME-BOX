@@ -35,7 +35,7 @@
   const mgCard = (g) => `<button class="mg-card" data-act="mg-open" data-game="${g.id}"><b><i class="mg-tag ${TAGS[g.r ? 'rhythm' : g.cat][1]}">${TAGS[g.r ? 'rhythm' : g.cat][0]}</i>${g.m ? '<i class="mg-m" title="모바일 권장">M</i>' : ''}${esc(g.name)}</b><span>${esc(g.desc)}</span><small>${esc(MiniGames.best(g.id))}</small></button>`;
 
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['modes', '모드'], ['changelog', '업데이트 내역'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['wiki', '위키'], ['changelog', '업데이트 내역'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   function viewGames() {
@@ -68,6 +68,55 @@
           <p class="muted small">미션은 매일 바뀌어요. 셋 다 하면 연속 일수가 올라가요.</p></div>
         <div><h4 class="sub">아케이드 <span class="muted small">최고 ${m.arcadeBest}점</span></h4>${arcade}</div>
       </section>`;
+  }
+
+  /* ---------- 위키 ---------- */
+  const TIPS = {
+    react: '화면이 바뀌기 전에 누르면 실격이에요. 눈은 화면 한가운데에 두고 손가락은 미리 올려 두세요.',
+    tap: '손가락을 번갈아 쓰면(검지 · 중지) 더 빨라요. 마우스는 손목을 흔들듯 눌러 보세요.',
+    copy: '들은 리듬을 속으로 먼저 따라 해 보고 치세요. 박이 조금 빨라도 늦어도 점수가 깎여요.',
+    trill: '왼쪽 · 오른쪽을 꼭 번갈아 쳐야 콤보가 이어져요. 서두르면 같은 쪽을 두 번 치기 쉬워요.',
+    hold: '노트의 끝(맨 위)이 판정선에 닿는 순간 떼세요. 누르는 타이밍이 아니라 떼는 타이밍이에요.',
+    speed: '노트마다 속도가 달라요. 모양이 아니라 판정선에 닿는 순간만 보세요.',
+    circle: '시작과 끝이 만나야 하고, 한 번에 이어서 그려야 해요. 천천히 그리면 더 동그래져요.',
+    knob: '목표만 보지 말고 막대와 목표의 거리를 보세요. 키보드 ← →도 돼요.',
+    stop: '맞힐수록 칸이 좁아지고 빨라져요. 막대의 방향 바뀜을 보고 미리 눌러요.',
+    color: '글자의 뜻은 무시하고 색만 보세요. 틀리면 1초가 더해져요.',
+    simon: '소리와 색을 같이 외우면 쉬워요. 길어지면 묶어서 외우세요.',
+    pitch: '헤드폰이나 이어폰이면 더 잘 들려요. 차이가 작아질수록 집중해서 들으세요.',
+    bpm: '박자를 들을 때 발로 같이 박자를 탄다고 생각하세요. 8번째 소리 후 바로 시작해요.',
+    flick: '화살표를 보고 바로 같은 방향으로 밀거나 방향키를 눌러요. 틀리면 점수가 깎여요.',
+    aim: '동그라미를 보기 전에 화면 중앙에 시선을 두세요. 1.1초 안에 눌러야 해요.',
+    dodge: '가운데에서 시작해 한쪽 끝에 붙지 마세요. 틈이 보이는 쪽으로만 살짝 움직여요.',
+    keys: '글자를 읽고 키를 찾는 동안 손이 홈 포지션(ASDF JKL)에 있으면 빨라요.',
+    schulte: '시선은 표 가운데에 두고 주변시로 다음 숫자를 찾으세요. 낮을수록 좋은 기록이에요.',
+    pmatch: '들은 음을 속으로 따라 부르며 슬라이더를 움직이세요.',
+    ticks: '숫자를 세지 말고 호흡의 리듬으로 5초를 느껴 보세요.',
+    mathrush: '답이 아닌 보기를 빨리 지워 나가세요. 1~4 키로 답해요.',
+  };
+  const WIKI = [
+    { t: '시작하기', k: '시작 기본 사용법 기록', b: `<p><b>GAME BOX</b>는 리듬 · 순발력 · 감각 미니게임 모음이에요. 게임 탭에서 카드를 누르면 바로 시작해요.</p>
+      <ul><li>카드 앞 태그 = 분류 (리듬 · 순발 · 감각), <b>M</b> = 모바일(터치) 권장</li><li>최고 기록은 이 기기에 저장돼요. 로그인하면 계정으로 동기화돼요.</li><li>게임 안에서 <b>Esc</b> 또는 닫기 버튼으로 나갈 수 있어요.</li></ul>` },
+    { t: '모드', k: '스테이지 미션 아케이드 모드', b: `<ul><li><b>스테이지</b>: 12단계. 목표 점수를 넘기면 클리어되고 다음 단계가 열려요.</li>
+      <li><b>오늘의 미션</b>: 날짜마다 3개(쉬움 · 보통 · 어려움). 셋 다 깨면 연속 일수가 올라가요.</li>
+      <li><b>아케이드</b>: 랜덤 5판. 쉬움 목표를 못 넘기면 목숨이 줄어요(3개). 점수는 쉬움 100 · 보통 200 · 어려움 300.</li></ul><p class="muted small">모드 진행은 이 기기에 저장돼요.</p>` },
+    { t: '테마 · 에디터', k: '테마 색 에디터 다크 라이트', b: `<p>설정 → 테마에서 10종 중 고르거나 강조색을 바꿔요. <b>새 테마 만들기</b>는 색만, <b>S-에디터</b>는 모서리 · 그림자 · 글꼴 · 무늬까지, <b>ML-에디터</b>는 내용 폭 · 간격 · 글자 크기까지 바꿔요. 만든 테마는 이 기기에 저장돼요.</p>` },
+    { t: '계정 · 동기화', k: '로그인 계정 동기화 게스트 이메일', b: `<ul><li>이메일 + 비밀번호, 이메일 링크, 게스트(익명) 로그인을 쓸 수 있어요.</li><li>같은 계정이면 웹 · PC · Android의 최고 기록이 같아져요. 기기마다 다르면 게임마다 더 좋은 기록이 남아요.</li>
+      <li>게스트는 로그아웃하면 다시 들어올 수 없어요. 이메일을 연결해 두세요.</li><li>계정을 삭제하면 서버 기록과 계정이 지워져요 (이 기기 기록은 남아요).</li></ul>` },
+    { t: '업데이트 · 설치', k: '업데이트 apk exe 웹앱 설치 ios', b: `<ul><li>웹: 열 때마다 최신 버전을 써요. 새 버전이 있으면 안내 문구가 떠요.</li><li>Android(APK) · PC(exe): 설정의 <b>켤 때 새 버전을 바로 받기</b>가 켜져 있으면 자동으로 업데이트해요.</li><li>iOS: Safari → 공유 → 홈 화면에 추가.</li><li>로고 아래 배지 = 사용 중인 플랫폼(android · pc · ios · wedapp)과 버전 코드명이에요.</li></ul>` },
+  ];
+  const gameWiki = () => MG_LIST.map((g) => { const [tag, cls] = TAGS[g.r ? 'rhythm' : g.cat];
+    return { t: g.name, k: `${g.name} ${tag} ${g.desc}`, g, b: `<p>${esc(g.desc)}</p><p class="small">💡 ${esc(TIPS[g.id] || '')}</p>${g.m ? '<p class="muted small">모바일(터치) 권장</p>' : ''}<p class="small muted">모드 목표: ${Modes.TIER.map((t, i) => `${t} ${Modes.goalText(g.id, i)}`).join(' · ')}</p><button class="btn sm" data-act="mg-open" data-game="${g.id}">이 게임 하기</button>`, pre: `<i class="mg-tag ${cls}">${tag}</i>` }; });
+  function viewWiki() {
+    const q = (state.wq || '').trim().toLowerCase();
+    const games = gameWiki();
+    const hit = (e) => !q || (e.t + ' ' + e.k).toLowerCase().includes(q);
+    const a = WIKI.filter(hit), b = games.filter(hit);
+    const sec = (e) => `<details class="wiki" ${q ? 'open' : ''}><summary>${e.pre || ''}${esc(e.t)}</summary><div>${e.b}</div></details>`;
+    return `<div class="view-head"><h1>위키</h1></div><section class="panel">
+      <input type="search" id="wikiQ" placeholder="검색 (예: 연타, 테마, 로그인)" value="${esc(state.wq || '')}" style="width:100%;margin-bottom:12px">
+      ${a.length ? `<h4 class="sub">앱 사용법</h4>${a.map(sec).join('')}` : ''}${b.length ? `<h4 class="sub">게임 공략 (${b.length})</h4>${b.map(sec).join('')}` : ''}
+      ${a.length + b.length ? '' : '<p class="muted">검색 결과가 없어요</p>'}</section>`;
   }
 
   function viewChangelog() {
@@ -232,7 +281,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, modes: viewModes, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModes, wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}</button>`).join('');
     $('#versionChip').textContent = APP_VERSION_LABEL;
@@ -340,6 +389,11 @@
     if (nav) { ev.preventDefault(); go(nav.dataset.nav); return; }
     const el = ev.target.closest('[data-act]');
     if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el);
+  });
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id !== 'wikiQ') return;
+    state.wq = ev.target.value; const pos = ev.target.selectionStart; render();
+    const n = $('#wikiQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
   });
   document.addEventListener('change', (ev) => {
     if (ev.target.id === 'themeCustom') { const cur = Theme.current; Theme.set(cur.skin ? { skinAccent: 'custom', custom: ev.target.value } : { accent: 'custom', custom: ev.target.value }); render(); }

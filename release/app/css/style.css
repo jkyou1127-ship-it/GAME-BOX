@@ -1,3 +1,4 @@
+@font-face { font-family: "Pretendard"; src: url("fonts/PretendardVariable.woff2") format("woff2-variations"); font-weight: 45 920; font-style: normal; font-display: swap; } /* Pretendard (SIL OFL) */
 /* GAME BOX */
 :root {
   color-scheme: dark;
@@ -248,3 +249,11 @@ dialog h2 { margin-bottom: 14px; }
 html.egg-rainbow { animation: rainbow 2.5s linear 4; }
 @keyframes spin { to { transform: rotate(360deg) scale(1.2); } }
 .brand-icon img.egg-spin { animation: spin .8s ease-in-out; }
+
+body { letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: 'tnum' 0; }
+h1, h2, h3 { letter-spacing: -0.03em; font-weight: 800; }
+
+.wiki { border-top: var(--rule, 1px dashed var(--line)); padding: 4px 0; }
+.wiki summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+.wiki > div { padding: 0 0 12px; display: grid; gap: 8px; }
+input[type=search] { padding: 10px 12px; border: 1.5px solid var(--text); background: var(--surface); color: var(--text); font: inherit; border-radius: var(--radius); }

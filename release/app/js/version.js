@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 13;
-const CODENAME = 'mg13';
-const BUILD = 'BOX 13';
+const VERSION_CODE = 14;
+const CODENAME = 'mg14';
+const BUILD = 'BOX 14';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 14, version: 'mg14', build: 'BOX 14', beta: true, date: '2026-12-13', notes: ['앱 안 위키를 추가했어요: 사용법과 게임 21종 공략을 검색해서 볼 수 있어요', '글꼴을 Pretendard로 바꿨어요 (앱에 들어 있어서 오프라인에서도 같아요)'] },
   { code: 13, version: 'mg13', build: 'BOX 13', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고 배경을 투명으로 했어요. 어두운 테마에서는 로고 글자가 밝게 바뀌어요'] },
   { code: 12, version: 'mg12', build: 'BOX 12', beta: true, date: '2026-12-13', only: ['web'], notes: ['웹앱: 새 버전이 있으면 "새 버전 …(으)로 업데이트하겠습니다" 문구가 먼저 뜨고, 업데이트가 끝나면 "…(으)로 업데이트했어요"로 알려 줘요'] },
   { code: 11, version: 'mg11', build: 'BOX 11', beta: true, date: '2026-12-13', notes: ['테마 10종(오락실 밤 · 설계도 · 칠판 · 터미널 · 노을 · 커피 · 크림 소다 · 신문 · 벚꽃 · 바다)과 테마 에디터(새 테마 · S-에디터 · ML-에디터)를 추가했어요. 설정에서 바꿔요', '새 모드 탭: 스테이지(12단계) · 오늘의 미션 · 아케이드(랜덤 5판, 목숨 3개)', '게임 이름 앞에 분류 태그(리듬 · 순발 · 감각)를 붙이고, 오리지널(O) 분류는 없앴어요', 'made by cupompu 로고 판이 테마 색을 따라가요', '이스터 에그가 숨어 있어요', '로고 아래 플랫폼 · 버전 배지를 나란히 놓았어요'] },

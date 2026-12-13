@@ -25,7 +25,7 @@ const VERSION_FILE = rel('js/version.js');
 
 /** 앱에 들어가는 파일 (release/<채널>/app/ 에 복사되고 version.json 의 files 에 적힌다) */
 const APP_FILES = () => [
-  'index.html', 'manifest.webmanifest', 'css/style.css',
+  'index.html', 'manifest.webmanifest', 'css/style.css', 'css/fonts/PretendardVariable.woff2',
   ...fs.readdirSync(rel('js')).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f}`),
   ...fs.readdirSync(rel('icons')).sort().map((f) => `icons/${f}`),
 ];
