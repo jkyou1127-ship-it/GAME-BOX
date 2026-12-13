@@ -180,7 +180,7 @@
   function viewShop() {
     const packs = Shop.packs();
     const cards = packs.map((p) => { const own = Shop.owned(p.id); const can = Shop.coins >= p.price;
-      return `<div class="pack ${own ? 'own' : ''}"><div class="pack-head"><b>${esc(p.name)}</b><span class="pack-price">${own ? '보유 중' : `🪙 ${p.price}`}</span></div>
+      return `<div class="pack ${own ? 'own' : ''}"><div class="pack-head"><b>${esc(p.name)}${p.store ? ' <i class="lg-tag big">NEW</i>' : ''}</b><span class="pack-price">${own ? '보유 중' : `🪙 ${p.price}`}</span></div>
         <p class="muted small">${esc(p.desc)}</p>
         <div class="pack-games" ${p.games.length ? '' : 'hidden'}>${p.games.map((id) => `<span>${esc(gname(id))}</span>`).join('')}</div>
         ${own ? (p.kind === 'mode' ? '<p class="small">위쪽 탭에서 플레이해요.</p>' : p.kind === 'cursor' ? '<p class="small">설정 > 게임 포인터에서 골라요.</p>' : p.games.length ? `<p class="small">게임 탭의 <b>${esc(p.name)}</b> 시리즈에서 플레이해요.</p><button class="btn" data-act="pack-go" data-ser="${esc(p.name)}">게임 보러 가기</button>` : '<p class="small">어떤 게임을 열어도 위쪽 🎵 로 끄고 켜고, 🔀 로 곡을 바꿀 수 있어요.</p>') : `<button class="btn primary" data-act="buy" data-pack="${p.id}"${can ? '' : ' disabled'}>${can ? '구매하기' : `코인이 ${p.price - Shop.coins}개 모자라요`}</button>`}</div>`; }).join('');
@@ -283,7 +283,7 @@
     const item = (c, i) => {
       const only = Array.isArray(c.only) && c.only.length ? c.only.map((t) => plats[t] || t).join(' · ') + ' 전용' : '';
       const mine = Updater.PLATFORM.matches(c.only);
-      const hot = (i === 0 ? '<i class="lg-tag new">NEW</i>' : '') + (c.games >= 30 ? '<i class="lg-tag big">BIG mini game UP!</i>' : '');
+      const hot = (i === 0 ? '<i class="lg-tag new">NEW</i>' : '') + (c.games >= 30 ? '<i class="lg-tag big">BIG mini game UP!</i>' : '') + (c.store ? '<i class="lg-tag big">STORE UP!</i>' : '');
       const body = `<ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
       return `<article class="lg ${i === 0 ? 'latest' : ''} ${mine ? '' : 'other'}"><span class="lg-dot"></span>
         <header><b class="lg-ver">${esc(c.version)}</b>${hot}${c.version === CODENAME ? '<i class="lg-tag now">지금 버전</i>' : ''}${only ? `<i class="lg-tag only">${esc(only)}</i>` : ''}

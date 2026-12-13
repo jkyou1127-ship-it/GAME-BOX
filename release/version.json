@@ -1,9 +1,9 @@
 {
-  "versionCode": 32,
-  "versionName": "mg32",
-  "build": "1.3",
+  "versionCode": 33,
+  "versionName": "mg33",
+  "build": "1.4",
   "beta": false,
-  "notes": "1.3: 커뮤니티→랭킹, 게시판 삭제",
+  "notes": "1.4: 게임 500종(5팩), STORE UP",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -15,6 +15,7 @@
     "js/config.js",
     "js/cursors.js",
     "js/freepacks.js",
+    "js/megapacks.js",
     "js/minigames.js",
     "js/modes.js",
     "js/originals.js",
@@ -47,6 +48,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 33
+    },
     {
       "code": 32
     },
@@ -139,9 +143,6 @@
     },
     {
       "code": 4
-    },
-    {
-      "code": 3
     }
   ]
 }
