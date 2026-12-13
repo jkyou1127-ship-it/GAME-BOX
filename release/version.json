@@ -1,9 +1,9 @@
 {
-  "versionCode": 46,
-  "versionName": "mg46",
-  "build": "1.17",
+  "versionCode": 47,
+  "versionName": "mg47",
+  "build": "1.18",
   "beta": false,
-  "notes": "1.17: 오락실 2팩, 사과팩 구매형, 코인 동기화, 랭킹 삭제, BGM 수정",
+  "notes": "1.18: 오락실 3팩(게임 9종 + 전용 화면 모드 5종)",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -13,6 +13,7 @@
     "js/apple1.js",
     "js/apple2.js",
     "js/arcade2.js",
+    "js/arcade3.js",
     "js/bgm.js",
     "js/bnpack.js",
     "js/config.js",
@@ -47,6 +48,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 47
+    },
     {
       "code": 46
     },
@@ -133,9 +137,6 @@
     },
     {
       "code": 18
-    },
-    {
-      "code": 17
     }
   ]
 }

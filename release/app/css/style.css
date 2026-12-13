@@ -434,3 +434,35 @@ body.md-open { overflow: hidden; } body.md-open .menu-bgm { display: none; }
 .cb-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 360px; margin: 8px auto; }
 .cb-k { padding: 14px 0; font: 800 1.1rem var(--mono); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; touch-action: manipulation; }
 .cb-k:active { background: var(--accent); color: var(--bg); }
+
+/* 오락실 3팩 모드 5종: 모드마다 전용 화면 */
+.pm .md-body { overflow: auto; padding: 14px; }
+.pm-credit { background: #0b0b1e; color: #fff; }
+.cab { max-width: 380px; margin: 0 auto; border: 4px solid #f0a; border-radius: 16px; background: #14143a; box-shadow: 0 0 24px #f0a8; padding: 12px; font-family: ui-monospace, monospace; }
+.cab-top { text-align: center; color: #ff0; letter-spacing: 2px; font-weight: 700; margin-bottom: 8px; }
+.cab-lcd { background: #000; border: 3px inset #335; padding: 12px; border-radius: 6px; min-height: 220px; }
+.cab-row { display: flex; justify-content: space-between; margin: 6px 0; color: #4f4; } .cab-row b { color: #fff; letter-spacing: 2px; }
+.cab-msg { text-align: center; margin: 18px 0 8px; font-size: 22px; color: #0ff; } .cab-msg.blink { animation: pmblink 1s steps(2) infinite; }
+.cab-log { text-align: center; color: #fc4; font-size: 13px; min-height: 18px; }
+.cab-btns { text-align: center; margin-top: 12px; } .cab-btn { background: #e22; color: #fff; border: 0; border-bottom: 5px solid #811; border-radius: 40px; padding: 12px 36px; font: 700 18px ui-monospace, monospace; cursor: pointer; }
+@keyframes pmblink { 50% { opacity: .1; } }
+.pm-speedrun { background: #101a14; color: #bfe; }
+.sw { max-width: 380px; margin: 0 auto; text-align: center; }
+.sw-face { background: #0a120d; border: 3px solid #2a6; border-radius: 14px; padding: 18px 8px; }
+.sw-clock { font: 700 54px ui-monospace, monospace; color: #6f9; text-shadow: 0 0 10px #4f8; } .sw-sub { color: #8cb; margin-top: 4px; }
+.sw-splits { list-style: none; padding: 0; margin: 14px 0; text-align: left; } .sw-splits li { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid #2a4; font-family: ui-monospace, monospace; }
+.sw-splits li.ok { color: #6f9; } .sw-splits li.now { background: #1d3a29; } .sw-msg { font-size: 20px; color: #6f9; }
+.pm-bracket { background: #1a1408; color: #fed; }
+.br { max-width: 420px; margin: 0 auto; text-align: center; } .br-tree { display: flex; gap: 6px; justify-content: space-between; }
+.br-col { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; } .br-col h5 { margin: 0 0 4px; color: #fc4; }
+.br-slot { background: #2b2210; border: 2px solid #6a5420; border-radius: 6px; padding: 6px 2px; font-size: 12px; } .br-slot.me { border-color: #fc4; background: #4a3a10; color: #fff; font-weight: 700; } .br-slot.out { border-color: #e44; text-decoration: line-through; }
+.br-msg { font-size: 16px; margin: 14px 0 10px; }
+.pm-stars { background: radial-gradient(#1b1b4a, #05051a); color: #fff; }
+.sk { max-width: 400px; margin: 0 auto; text-align: center; } .sk-total { font-size: 28px; color: #fd5; margin-bottom: 10px; text-shadow: 0 0 10px #fd58; }
+.sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sk-card { background: #1e1e5a; border: 2px solid #66c; border-radius: 12px; color: #fff; padding: 12px 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; } .sk-card.done { opacity: .75; border-color: #fd5; }
+.sk-st { color: #fd5; font-size: 22px; letter-spacing: 3px; } .sk-card small { color: #aac; font-size: 10px; } .sk-msg { color: #fd5; font-size: 18px; }
+.pm-roulette { background: #1a0a14; color: #fff; }
+.rl { max-width: 360px; margin: 0 auto; text-align: center; } .rl-top { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 8px; } .rl-top b { color: #fc4; }
+.rl-wheel { position: relative; width: 300px; margin: 0 auto; } .rl-pin { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: #fc4; font-size: 28px; }
+.rl-msg { min-height: 22px; color: #fda; margin: 10px 0; }

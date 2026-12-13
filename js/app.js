@@ -128,7 +128,7 @@
     ['course', '리듬 코스', '리듬 5판 연속', () => `최고 ${Modes.st.courseBest}점`],
     ['timeattack', '타임 어택', '5분 안에 최대한 많이', () => `최고 ${Modes.st.taBest}개`],
   ];
-  const modeList = () => MODE_BASE.map(([k, n, d, st]) => ({ k, n, d, st: st(), lock: false, run: false })).concat(Object.entries(Modes.RUNS).map(([k, c]) => ({ k, n: c.name, d: c.desc.split(/[.!] /)[0].replace(/[.!]$/, ''), st: `최고 ${(Modes.st.runBest || {})[k] || 0}점`, lock: !Modes.runOk(k), run: true, price: ((window.SHOP_PACKS || []).find((p) => p.id === c.req) || {}).price })));
+  const modeList = () => MODE_BASE.map(([k, n, d, st]) => ({ k, n, d, st: st(), lock: false, run: false })).concat(Object.entries(Modes.RUNS).map(([k, c]) => ({ k, n: c.name, d: c.desc.split(/[.!] /)[0].replace(/[.!]$/, ''), st: `최고 ${(Modes.st.runBest || {})[k] || 0}점`, lock: !Modes.runOk(k), run: true, price: ((window.SHOP_PACKS || []).find((p) => p.id === c.req) || {}).price }))).concat((window.PACK_MODES || []).map((m) => ({ k: m.k, n: m.n, d: m.d, st: m.st(), lock: false, run: false, pm: true })));
   function viewModeHome() {
     Modes.ensureDay();
     const ls = modeList();
@@ -563,7 +563,7 @@
     'mg-open': (el) => { const g = MG_LIST.find((x) => x.id === el.dataset.game); if (g && isLocked(g)) { toast('상점에서 추가팩을 사면 열려요 🔒'); go('shop'); return; } Modes.cancel(); MiniGames.open(el.dataset.game); },
     buy: (el) => { const ok = Shop.buy(el.dataset.pack); toast(ok ? '구매했어요! 게임 탭에서 플레이해 보세요 🎉' : '코인이 모자라요'); render(); },
     'pack-go': (el) => { state.ser = el.dataset.ser; state.lim = 0; state.vm = 'ser'; go('games'); },
-    'mode-open': (el) => { state.mode = el.dataset.m; renderModeScreen(); },
+    'mode-open': (el) => { const pm = (window.PACK_MODES || []).find((m) => m.k === el.dataset.m); if (pm) { pm.open(); return; } state.mode = el.dataset.m; renderModeScreen(); },
     'mode-close': () => { Modes.cancel(); state.mode = null; renderModeScreen(); },
     run: (el) => { if (!Modes.startRun(el.dataset.k)) toast('열 수 없어요. 상점에서 모드를 샀는지 확인해 주세요'); },
     'run-next': (el) => Modes.nextRun(el.dataset.k),
@@ -743,6 +743,7 @@
   MG_LIST.forEach((g) => { Modes.NAME[g.id] = g.name; });
   Modes.cat = (id) => { const g = MG_LIST.find((x) => x.id === id); return g ? (g.r ? 'rhythm' : g.cat) : ''; };
   if (window.Shop) Shop.onChange(() => { if (!document.body.classList.contains('mg-open') && (state.view === 'shop' || state.view === 'games')) render(); });
+  window.addEventListener('pm-close', () => { if (state.view === 'modes') render(); });
   Modes.onChange((msg) => { if (msg) toast(msg); if (state.mode && !document.body.classList.contains('mg-open')) renderModeScreen(); });
   Modes.favGames = () => favs();
 
