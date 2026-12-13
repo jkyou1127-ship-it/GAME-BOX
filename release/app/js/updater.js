@@ -37,7 +37,7 @@ const Updater = (() => {
     return v === null ? def : v === 'true';
   };
 
-  const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2' };
+  const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', mp3: 'audio/mpeg' };
   const typeOf = (f) => TYPES[f.split('.').pop()] || 'application/octet-stream';
 
   /** 화면에 보여 줄 이름 */

@@ -130,23 +130,44 @@ const Modes = (() => {
   /* 코인으로 여는 모드 3개: 마라톤 · 리듬 러시 · 팩 챌린지. 상점에서 모드를 사야 열려요 */
   const owned = (id) => !!(window.Shop && window.Shop.owned(id));
   const packGames = () => (window.PACK_LIST || []).filter((g) => g.pack && owned(g.pack) && window.PACK_GOALS && window.PACK_GOALS[g.id]).map((g) => g.id);
+  const playable = (g) => { if (!(REF[g] || (window.PACK_GOALS && window.PACK_GOALS[g]))) return false; const L = (window.PACK_LIST || []).find((x) => x.id === g); return !(L && L.pack && !owned(L.pack)); };
+  const inCat = (k) => Object.keys(REF).filter((g) => Modes.cat(g) === k);
+  const pickN = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const T3 = (r) => (r.n < 3 ? 0 : r.n < 7 ? 1 : 2);
+  /* req: 상점에서 사야 열리는 항목 id (없으면 무료). fixed: 시작할 때 판 목록을 정함 */
   const RUNS = {
-    marathon: { name: '마라톤', lives: 3, total: 10, pool: () => Object.keys(REF), tier: (r) => (r.n < 3 ? 0 : r.n < 7 ? 1 : 2), coin: 15 },
-    rrush: { name: '리듬 러시', lives: 2, total: 0, pool: () => Object.keys(REF).filter((g) => Modes.cat(g) === 'rhythm'), tier: (r) => Math.min(2, Math.floor(r.n / 4)), coin: 12 },
-    packrun: { name: '팩 챌린지', lives: 3, total: 5, pool: packGames, tier: () => 1, coin: 12 },
+    marathon: { name: '마라톤', desc: '랜덤 게임 10판을 이어서! 처음엔 쉬움, 갈수록 보통 · 어려움 목표예요. 목숨 3개.', lives: 3, total: 10, pool: () => Object.keys(REF), tier: T3, coin: 15, req: 'm_marathon' },
+    rrush: { name: '리듬 러시', desc: '리듬 게임만 끝없이! 4판마다 목표가 올라가요. 목숨 2개.', lives: 2, total: 0, pool: () => inCat('rhythm'), tier: (r) => Math.min(2, Math.floor(r.n / 4)), coin: 12, req: 'm_rrush' },
+    packrun: { name: '팩 챌린지', desc: '내가 산 추가팩의 게임만 5판 도전해요. 보통 목표, 목숨 3개.', lives: 3, total: 5, pool: packGames, tier: () => 1, coin: 12, req: 'm_packrun' },
+    // 무료 5개
+    reactrush: { name: '반응 러시', desc: '순발력 게임 8판. 쉬움에서 시작해 갈수록 올라가요. 목숨 3개.', lives: 3, total: 8, pool: () => inCat('reflex'), tier: (r) => (r.n < 3 ? 0 : r.n < 6 ? 1 : 2), coin: 14 },
+    memcourse: { name: '기억 코스', desc: '기억 게임 5판, 보통 목표. 목숨 2개.', lives: 2, total: 5, pool: () => inCat('memory'), tier: () => 1, coin: 12 },
+    sensemaster: { name: '감각 마스터', desc: '감각 게임 5판, 쉬움 → 보통. 목숨 3개.', lives: 3, total: 5, pool: () => inCat('sense'), tier: (r) => (r.n < 2 ? 0 : 1), coin: 10 },
+    easyprac: { name: '쉬운 연습', desc: '쉬움 목표 10판. 목숨 없이 편하게 연습해요 (실패해도 다음 판).', lives: 99, total: 10, pool: () => Object.keys(REF), tier: () => 0, coin: 25 },
+    daily5: { name: '데일리 5연전', desc: '오늘 정해진 5판을 보통 목표로. 목숨 2개. 하루 동안 같은 구성이에요.', lives: 2, total: 5, pool: () => Object.keys(REF), tier: () => 1, coin: 12, fixed: () => { const r = seeded('d5' + today()), ids = Object.keys(REF), o = []; while (o.length < 5) { const g = ids[Math.floor(r() * ids.length)]; if (!o.includes(g)) o.push(g); } return o; } },
+    // 상점 5개
+    oneshot: { name: '원 샷', desc: '목숨 1개! 보통 목표로 끝없이. 하나라도 놓치면 끝이에요.', lives: 1, total: 0, pool: () => Object.keys(REF), tier: (r) => (r.n < 6 ? 1 : 2), coin: 8, req: 'm_oneshot' },
+    hardonly: { name: '하드 챌린지', desc: '어려움 목표 5판. 목숨 3개.', lives: 3, total: 5, pool: () => Object.keys(REF), tier: () => 2, coin: 8, req: 'm_hardonly' },
+    rmaster: { name: '리듬 마스터', desc: '리듬 게임 5판을 어려움 목표로. 목숨 2개.', lives: 2, total: 5, pool: () => inCat('rhythm'), tier: () => 2, coin: 8, req: 'm_rmaster' },
+    favrun: { name: '즐겨찾기 런', desc: '즐겨찾기(★)한 게임으로 최대 8판, 보통 목표. 목숨 3개. 즐겨찾기가 3개 이상 필요해요.', lives: 3, total: 8, pool: () => (Modes.favGames ? Modes.favGames() : []).filter(playable), tier: () => 1, coin: 12, req: 'm_favrun', min: 3 },
+    allround: { name: '올라운더', desc: '순발 · 리듬 · 기억 · 감각 · 두뇌에서 한 판씩 5판, 보통 목표. 목숨 2개.', lives: 2, total: 5, pool: () => Object.keys(REF), tier: () => 1, coin: 12, req: 'm_allround', fixed: () => ['reflex', 'rhythm', 'memory', 'sense', 'brain'].map((k) => pickN(inCat(k), 1)[0]).filter(Boolean) },
   };
   const runs = {}; let curRun = '';
-  const runOk = (k) => owned('m_' + k);
+  const runOk = (k) => !RUNS[k].req || owned(RUNS[k].req);
   function startRun(k) {
-    const c = RUNS[k]; if (!c || !runOk(k) || !c.pool().length) return false;
-    runs[k] = { n: 0, lives: c.lives, points: 0, log: [], over: false }; curRun = k; nextRun(k); return true;
+    const c = RUNS[k]; if (!c || !runOk(k)) return false;
+    const pool = c.pool(); if (pool.length < (c.min || 1)) return false;
+    const games = c.fixed ? c.fixed() : null; if (games && !games.length) return false;
+    runs[k] = { n: 0, lives: c.lives, points: 0, log: [], over: false, games, total: games ? games.length : c.total }; curRun = k; nextRun(k); return true;
   }
   function nextRun(k = curRun) {
     const r = runs[k], c = RUNS[k]; if (!r || r.over) return; curRun = k;
-    if ((c.total && r.n >= c.total) || r.lives <= 0) {
+    if ((r.total && r.n >= r.total) || r.lives <= 0) {
       r.over = true; if (r.points > (st.runBest[k] || 0)) { st.runBest[k] = r.points; r.newBest = true; save(); } coin(Math.round(r.points / c.coin), c.name); onChange(); return;
     }
-    const ids = c.pool(); let g; do { g = ids[Math.floor(Math.random() * ids.length)]; } while (ids.length > 1 && r.log.length && r.log[r.log.length - 1].g === g);
+    let g;
+    if (r.games) g = r.games[r.n];
+    else { const ids = c.pool(); do { g = ids[Math.floor(Math.random() * ids.length)]; } while (ids.length > 1 && r.log.length && r.log[r.log.length - 1].g === g); }
     r.cur = g; sess = { mode: 'run', k, g, tier: c.tier(r) }; MiniGames.open(g);
   }
   MiniGames.onResult((rid, score) => {

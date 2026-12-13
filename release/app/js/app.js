@@ -50,7 +50,7 @@
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); installEvt = ev; if (state.view === 'settings') render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; toast('웹앱을 설치했어요'); render(); });
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['stage', '스테이지'], ['mission', '오늘의 미션'], ['special', '특수 미션'], ['arcade', '아케이드'], ['survival', '서바이벌'], ['boss', '보스전'], ['course', '리듬 코스'], ['timeattack', '타임 어택'], ['marathon', '마라톤'], ['rrush', '리듬 러시'], ['packrun', '팩 챌린지'], ['shop', '상점'], ['wiki', '위키'], ['community', '랭킹'], ['changelog', '업데이트 로그'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['shop', '상점'], ['wiki', '위키'], ['community', '랭킹'], ['changelog', '업데이트 로그'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   /* 게임 고르기: 검색 · 분류/기기 필터 · 즐겨찾기(★) · 정렬. 칸을 눌러 시작, 별을 눌러 즐겨찾기 */
@@ -117,6 +117,35 @@
 
   /* ---------- 모드: 스테이지 · 미션 · 아케이드 ---------- */
   const gname = (id) => (MG_LIST.find((g) => g.id === id) || { name: id }).name;
+  /* ---------- 모드 런처: 모드 목록만 보여 주고, 실제 진행은 따로 열리는 화면에서 해요 (미니게임과 같은 방식) ---------- */
+  const MODE_BASE = [
+    ['stage', '스테이지', '12단계를 차례로 깨요', () => `${Modes.st.stage} / ${Modes.STAGES.length} 클리어`],
+    ['mission', '오늘의 미션', '매일 바뀌는 3가지 과제', () => `${Modes.st.missions.filter((x) => x.done).length} / 3 완료${Modes.st.streak ? ` · ${Modes.st.streak}일 연속` : ''}`],
+    ['special', '특수 미션', '기믹이 있는 도전 3개', () => `${Modes.st.special.filter((x) => x.done).length} / 3 완료`],
+    ['arcade', '아케이드', '랜덤 5판, 목숨 3개', () => `최고 ${Modes.st.arcadeBest}점`],
+    ['survival', '서바이벌', '목숨 1개, 점점 어려워져요', () => `최고 ${Modes.st.survBest}판 연속`],
+    ['boss', '보스전', '오늘의 보스 3판 (어려움)', () => `${Modes.st.bossWins}번 격파`],
+    ['course', '리듬 코스', '리듬 5판 연속', () => `최고 ${Modes.st.courseBest}점`],
+    ['timeattack', '타임 어택', '5분 안에 최대한 많이', () => `최고 ${Modes.st.taBest}개`],
+  ];
+  const modeList = () => MODE_BASE.map(([k, n, d, st]) => ({ k, n, d, st: st(), lock: false, run: false })).concat(Object.entries(Modes.RUNS).map(([k, c]) => ({ k, n: c.name, d: c.desc.split(/[.!] /)[0].replace(/[.!]$/, ''), st: `최고 ${(Modes.st.runBest || {})[k] || 0}점`, lock: !Modes.runOk(k), run: true, price: ((window.SHOP_PACKS || []).find((p) => p.id === c.req) || {}).price })));
+  function viewModeHome() {
+    Modes.ensureDay();
+    const ls = modeList();
+    const card = (x) => `<button class="mode-card ${x.lock ? 'locked' : ''}" data-act="mode-open" data-m="${x.k}"><b>${x.lock ? '🔒 ' : ''}${esc(x.n)}</b><span>${esc(x.d)}</span><small>${x.lock ? `상점 · 🪙 ${x.price || ''}` : esc(x.st)}</small></button>`;
+    return `<div class="view-head"><h1>모드</h1><span class="muted small">${ls.length}개 · 누르면 따로 열려요</span></div>
+      <section class="panel"><h4 class="sub">기본 모드</h4><div class="mode-grid">${ls.filter((x) => !x.run).map(card).join('')}</div>
+      <h4 class="sub">도전 모드 <span class="muted small">🔒는 상점에서 코인으로 열어요</span></h4><div class="mode-grid">${ls.filter((x) => x.run).map(card).join('')}</div></section>`;
+  }
+  function renderModeScreen() {
+    let el = document.getElementById('modeScreen');
+    if (!state.mode) { if (el) el.remove(); if (document.body.classList.contains('md-open')) document.body.classList.remove('md-open'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'modeScreen'; el.className = 'mdscreen'; el.setAttribute('role', 'dialog'); document.body.append(el); }
+    const x = modeList().find((m) => m.k === state.mode); if (!x) { state.mode = null; return renderModeScreen(); }
+    const html = viewModes(state.mode).replace(/<div class="view-head">.*?<\/div>/, '');
+    el.innerHTML = `<div class="md-head"><b>${esc(x.n)}</b><button class="btn sm ghost" data-act="mode-close">✕ 닫기</button></div><div class="md-body">${html}</div>`;
+    if (!document.body.classList.contains('md-open')) document.body.classList.add('md-open');
+  }
   function viewModes(mt) {
     Modes.ensureDay();
     const m = Modes.st, arc = Modes.arc;
@@ -151,14 +180,15 @@
     const runHtml = (k) => {
       const c = Modes.RUNS[k], r = Modes.runs[k];
       if (!Modes.runOk(k)) return `<div class="arc-box"><b>🔒 ${c.name}</b><span class="muted small">상점에서 코인으로 모드를 사면 열려요 (🪙 ${((window.SHOP_PACKS || []).find((p) => p.id === 'm_' + k) || {}).price || ''})</span><button class="btn primary" data-act="go-shop">상점으로</button></div>`;
-      const rule = { marathon: '랜덤 게임 10판을 이어서! 처음엔 쉬움, 갈수록 보통 · 어려움 목표예요. 목숨 3개.', rrush: '리듬 게임만 끝없이! 4판마다 목표가 올라가요. 목숨 2개.', packrun: '내가 산 추가팩의 게임만 5판 도전해요. 보통 목표, 목숨 3개.' }[k];
+      const rule = c.desc;
       if (k === 'packrun' && !Modes.packGames().length) return `<p class="muted small">${rule}</p><div class="arc-box"><b>산 추가팩이 없어요</b><button class="btn primary" data-act="go-shop">상점에서 팩 사기</button></div>`;
+      if (c.min && c.pool().length < c.min) return `<p class="muted small">${rule}</p><div class="arc-box"><b>즐겨찾기(★)한 게임이 ${c.min}개 이상 필요해요 (지금 ${c.pool().length}개)</b></div>`;
       if (!r) return `<p class="muted small">${rule}</p><button class="btn primary" data-act="run" data-k="${k}">시작</button>`;
       if (r.over) return `<div class="arc-box"><b>끝! ${r.points}점 (${r.n}판)${r.newBest ? ' · 최고 기록!' : ''}</b><span class="muted small">${r.log.map((x) => `${esc(gname(x.g))} ${x.ok ? '✓' : '✗'}`).join(' · ')}</span><button class="btn primary" data-act="run" data-k="${k}">다시 하기</button></div>`;
-      return `<div class="arc-box"><span class="arc-lives">${'♥'.repeat(r.lives)}${'♡'.repeat(Math.max(0, c.lives - r.lives))}</span><b>${r.n + 1}${c.total ? ` / ${c.total}` : ''}판 · ${r.points}점</b><button class="btn primary" data-act="run-next" data-k="${k}">다음 게임</button></div>`;
+      return `<div class="arc-box"><span class="arc-lives">${'♥'.repeat(r.lives)}${'♡'.repeat(Math.max(0, c.lives - r.lives))}</span><b>${r.n + 1}${r.total ? ` / ${r.total}` : ''}판 · ${r.points}점</b><button class="btn primary" data-act="run-next" data-k="${k}">다음 게임</button></div>`;
     };
     const TT = { stage: '스테이지', mission: '오늘의 미션', special: '특수 미션', arcade: '아케이드', survival: '서바이벌', boss: '보스전', course: '리듬 코스', timeattack: '타임 어택', marathon: '마라톤', rrush: '리듬 러시', packrun: '팩 챌린지' };
-    return `<div class="view-head"><h1>${TT[mt]}</h1></div>
+    return `<div class="view-head"><h1>${TT[mt] || (Modes.RUNS[mt] || {}).name}</h1></div>
       <section class="panel modes">
         <div ${mt === 'stage' ? '' : 'hidden'}><h4 class="sub">스테이지 <span class="muted small">${m.stage} / ${Modes.STAGES.length} 클리어</span></h4><div class="stages">${stages}</div>
           <p class="muted small">앞 스테이지를 깨면 다음 스테이지가 열려요. 목표 점수를 넘기면 클리어예요.</p></div>
@@ -168,7 +198,7 @@
           <p class="muted small">게임 탭에서 그냥 해도 진행돼요. 매일 바뀌어요.</p></div>
         <div ${mt === 'survival' ? '' : 'hidden'}><h4 class="sub">서바이벌 <span class="muted small">최고 ${m.survBest}판 연속</span></h4>${survHtml}</div>
         <div ${mt === 'arcade' ? '' : 'hidden'}><h4 class="sub">아케이드 <span class="muted small">최고 ${m.arcadeBest}점</span></h4>${arcade}</div>
-        ${['marathon', 'rrush', 'packrun'].includes(mt) ? `<div><h4 class="sub">${TT[mt]} <span class="muted small">최고 ${(m.runBest || {})[mt] || 0}점</span></h4>${runHtml(mt)}</div>` : ''}
+        ${Modes.RUNS[mt] ? `<div><h4 class="sub">${Modes.RUNS[mt].name} <span class="muted small">최고 ${(m.runBest || {})[mt] || 0}점</span></h4>${runHtml(mt)}</div>` : ''}
         <div ${mt === 'boss' ? '' : 'hidden'}><h4 class="sub">보스전 <span class="muted small">${m.bossWins}번 격파</span></h4>${bossHtml}</div>
         <div ${mt === 'course' ? '' : 'hidden'}><h4 class="sub">리듬 코스 <span class="muted small">최고 ${m.courseBest}점</span></h4>${courseHtml}</div>
         <div ${mt === 'timeattack' ? '' : 'hidden'}><h4 class="sub">타임 어택 <span class="muted small">최고 ${m.taBest}개</span></h4>${taHtml}</div>
@@ -464,7 +494,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, stage: () => viewModes('stage'), mission: () => viewModes('mission'), special: () => viewModes('special'), arcade: () => viewModes('arcade'), survival: () => viewModes('survival'), boss: () => viewModes('boss'), course: () => viewModes('course'), timeattack: () => viewModes('timeattack'), marathon: () => viewModes('marathon'), rrush: () => viewModes('rrush'), packrun: () => viewModes('packrun'), shop: viewShop, wiki: viewWiki, community: viewCommunity, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModeHome, shop: viewShop, wiki: viewWiki, community: viewCommunity, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}${k === 'shop' && window.Shop ? ` <span class="coin-chip">🪙${Shop.coins}</span>` : ''}</button>`).join('');
     { const on = $('#tabs .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -485,6 +515,7 @@
     // 입력 중에 화면이 다시 그려져도 쓰던 글자와 커서는 그대로 둔다
     const keep = ['nickIn', 'themeCode'].map((id) => { const e = document.getElementById(id); return e ? { id, v: e.value, f: document.activeElement === e, p: e.selectionStart } : null; }).filter(Boolean);
     $('#view').innerHTML = banner + VIEWS[state.view]();
+    if (state.mode) renderModeScreen();
     keep.forEach((k) => { const e = document.getElementById(k.id); if (!e) return; e.value = k.v; if (k.f) { e.focus(); try { e.setSelectionRange(k.p, k.p); } catch (x) { /* 무시 */ } } });
   }
 
@@ -580,6 +611,8 @@
     'mg-open': (el) => { const g = MG_LIST.find((x) => x.id === el.dataset.game); if (g && isLocked(g)) { toast('상점에서 추가팩을 사면 열려요 🔒'); go('shop'); return; } Modes.cancel(); MiniGames.open(el.dataset.game); },
     buy: (el) => { const ok = Shop.buy(el.dataset.pack); toast(ok ? '구매했어요! 게임 탭에서 플레이해 보세요 🎉' : '코인이 모자라요'); render(); },
     'pack-go': (el) => { state.ser = el.dataset.ser; state.lim = 0; state.vm = 'ser'; go('games'); },
+    'mode-open': (el) => { state.mode = el.dataset.m; renderModeScreen(); },
+    'mode-close': () => { Modes.cancel(); state.mode = null; renderModeScreen(); },
     run: (el) => { if (!Modes.startRun(el.dataset.k)) toast('열 수 없어요. 상점에서 모드를 샀는지 확인해 주세요'); },
     'run-next': (el) => Modes.nextRun(el.dataset.k),
     'go-shop': () => go('shop'),
@@ -664,7 +697,7 @@
       if (last && last.mode === 'boss') { if (bs && !bs.over) { again.dataset.go = 'boss'; again.textContent = '다음 보스'; } else { again.dataset.go = 'close'; again.textContent = '결과 보기'; } }
       else if (last && last.mode === 'course') { if (cs && !cs.over && cs.n < cs.games.length && cs.lives > 0) { again.dataset.go = 'course'; again.textContent = '다음 게임'; } else { again.dataset.go = 'course'; again.textContent = '결과 보기'; } }
       else if (last && last.mode === 'timeattack') { if (tm && !tm.over) { again.dataset.go = 'ta'; again.textContent = '다음 게임'; } else { again.dataset.go = 'close'; again.textContent = '결과 보기'; } }
-      else if (last && last.mode === 'run') { const rr = Modes.runs[last.k]; again.dataset.go = 'run'; again.textContent = rr && !rr.over && rr.lives > 0 && (!Modes.RUNS[last.k].total || rr.n < Modes.RUNS[last.k].total) ? '다음 게임' : '결과 보기'; }
+      else if (last && last.mode === 'run') { const rr = Modes.runs[last.k]; again.dataset.go = 'run'; again.textContent = rr && !rr.over && rr.lives > 0 && (!rr.total || rr.n < rr.total) ? '다음 게임' : '결과 보기'; }
       else if (last && last.mode === 'arcade' && arc && !arc.over) { again.dataset.go = 'arc'; again.textContent = '다음 게임'; }
       else if (last && last.mode === 'arcade') { again.dataset.go = 'close'; again.textContent = '결과 보기'; }
       else if (last && last.mode === 'survival' && sv && !sv.over) { again.dataset.go = 'surv'; again.textContent = '다음 게임'; }
@@ -687,7 +720,7 @@
   const TOUR = [
     { t: 'GAME BOX 에 오신 걸 환영해요 🎮', b: '리듬 · 순발 · 감각 · 두뇌 · 기억까지, 짧게 즐기는 미니게임 모음이에요. 1분이면 둘러볼 수 있어요.' },
     { t: '게임', nav: 'games', b: '카드를 누르면 바로 시작해요. 카드 앞의 태그는 분류고, 위쪽 버튼으로 분류별로 걸러 볼 수 있어요. 최고 기록은 카드 아래에 남아요.' },
-    { t: '모드', nav: 'stage', b: '스테이지 · 오늘의 미션 · 특수 미션 · 아케이드 · 서바이벌이 각각 탭으로 나뉘어 있어요. 목표 점수를 넘기면 클리어예요.' },
+    { t: '모드', nav: 'modes', b: '모드 탭에는 모드 목록만 있어요. 모드를 누르면 따로 화면이 열려서 거기서 진행해요 (미니게임과 같은 방식). 스테이지 · 미션 · 아케이드 · 서바이벌 · 보스전 · 타임 어택과 도전 모드가 있고, 🔒는 상점에서 코인으로 열어요.' },
     { t: '상점', nav: 'shop', b: '게임을 하면 코인이 쌓여요. 코인으로 추가팩을 사면 새 게임 10종이 열려요. 코인은 이 기기에만 저장돼요.' },
     { t: '위키', nav: 'wiki', b: '게임마다 하는 법과 공략, 모드 목표 점수가 정리돼 있어요. 검색도 돼요.' },
     { t: '설정', nav: 'settings', b: '테마 10종과 테마 에디터, 로그인 · 기록 동기화, 업데이트 확인이 여기 있어요. 로그인하면 다른 기기에서도 기록이 이어져요.' },
@@ -744,7 +777,8 @@
     }
   });
   // 게임을 닫고 돌아오면 최고 기록을 새로 보여 준다
-  new MutationObserver(() => { if (!document.body.classList.contains('mg-open')) { if (document.body.classList.contains('res-hide')) document.body.classList.remove('res-hide'); if (state.view === 'games') render(); } })
+  let wasGame = false;
+  new MutationObserver(() => { if (!document.body.classList.contains('mg-open')) { if (document.body.classList.contains('res-hide')) document.body.classList.remove('res-hide'); if (state.view === 'games') render(); if (state.mode && wasGame) renderModeScreen(); } wasGame = document.body.classList.contains('mg-open'); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // 계정 상태가 바뀌면 설정 화면을 다시 그린다 (입력 중이 아닐 때만). 서버에서 기록을 받았으면 게임 목록의 최고 기록도 새로 그린다
@@ -760,7 +794,8 @@
   MG_LIST.forEach((g) => { Modes.NAME[g.id] = g.name; });
   Modes.cat = (id) => { const g = MG_LIST.find((x) => x.id === id); return g ? (g.r ? 'rhythm' : g.cat) : ''; };
   if (window.Shop) Shop.onChange(() => { if (!document.body.classList.contains('mg-open') && (state.view === 'shop' || state.view === 'games')) render(); });
-  Modes.onChange((msg) => { if (msg) toast(msg); if (/^(stage|mission|special|arcade|survival|boss|course|timeattack|marathon|rrush|packrun)$/.test(state.view) && !document.body.classList.contains('mg-open')) render(); });
+  Modes.onChange((msg) => { if (msg) toast(msg); if (state.mode && !document.body.classList.contains('mg-open')) renderModeScreen(); });
+  Modes.favGames = () => favs();
 
   /* ---------- 이스터 에그 ---------- */
   // 1) 로고 아이콘을 7번 빠르게 누르면 빙글 돈다  2) ↑↑↓↓←→←→ B A 를 누르면 무지개

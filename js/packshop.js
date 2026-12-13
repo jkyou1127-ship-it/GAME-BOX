@@ -32,5 +32,10 @@
     { id: 'm_marathon', kind: 'mode', name: '모드 · 마라톤', price: 400, desc: '랜덤 게임 10판을 이어서! 처음엔 쉬움, 갈수록 보통 · 어려움 목표예요. 목숨 3개. 마라톤 탭이 열려요.', games: [] },
     { id: 'm_rrush', kind: 'mode', name: '모드 · 리듬 러시', price: 400, desc: '리듬 게임만 끝없이 이어요. 목숨 2개, 4판마다 목표가 올라가요. 리듬 러시 탭이 열려요.', games: [] },
     { id: 'm_packrun', kind: 'mode', name: '모드 · 팩 챌린지', price: 500, desc: '내가 산 추가팩의 게임만 모아 5판 도전해요. 목숨 3개. 팩을 하나 이상 가지고 있어야 해요. 팩 챌린지 탭이 열려요.', games: [] },
+    { id: 'm_oneshot', kind: 'mode', name: '모드 · 원 샷', price: 500, desc: '목숨 1개로 끝없이! 보통 목표, 하나라도 놓치면 끝이에요. 원 샷 모드가 열려요.', games: [], store: true },
+    { id: 'm_hardonly', kind: 'mode', name: '모드 · 하드 챌린지', price: 600, desc: '어려움 목표로만 5판. 목숨 3개. 하드 챌린지 모드가 열려요.', games: [], store: true },
+    { id: 'm_rmaster', kind: 'mode', name: '모드 · 리듬 마스터', price: 600, desc: '리듬 게임 5판을 어려움 목표로. 목숨 2개. 리듬 마스터 모드가 열려요.', games: [], store: true },
+    { id: 'm_favrun', kind: 'mode', name: '모드 · 즐겨찾기 런', price: 500, desc: '즐겨찾기한 게임으로 도전해요. 즐겨찾기 3개 이상이 필요해요. 즐겨찾기 런 모드가 열려요.', games: [], store: true },
+    { id: 'm_allround', kind: 'mode', name: '모드 · 올라운더', price: 700, desc: '순발 · 리듬 · 기억 · 감각 · 두뇌에서 한 판씩 5판. 올라운더 모드가 열려요.', games: [], store: true },
   ];
 })();

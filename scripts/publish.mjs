@@ -27,7 +27,6 @@ const VERSION_FILE = rel('js/version.js');
 const APP_FILES = () => [
   'index.html', 'manifest.webmanifest', 'css/style.css', 'css/fonts/PretendardVariable.woff2',
   ...fs.readdirSync(rel('js')).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f}`),
-  'assets/bgm.mp3', 'assets/bgm2.mp3', 'assets/bgm3.mp3', 'assets/bgm4.mp3', 'assets/bgm5.mp3',
   ...fs.readdirSync(rel('icons')).sort().map((f) => `icons/${f}`),
 ];
 
@@ -146,6 +145,8 @@ const recent = v.CHANGELOG.slice(0, 30).map((c) => (c.only && c.only.length ? { 
 const head = v.CHANGELOG[0];
 const info = { versionCode: v.VERSION_CODE, versionName: v.CODENAME, build: v.BUILD, beta: !!v.BETA, notes, files, ...(head.only && head.only.length ? { only: head.only } : {}), recent };
 copyApp(path.join(dir, 'app'), files);
+// 음악 파일(assets/)은 용량이 커서 앱 안 업데이트 목록(files)에는 넣지 않고, 서버에 올려 두어 필요할 때 받는다
+fs.cpSync(rel('assets'), path.join(dir, 'app', 'assets'), { recursive: true });
 publishDesktop(path.join(dir, 'desktop'), v);
 fs.writeFileSync(jsonPath, `${JSON.stringify(info, null, 2)}\n`);
 fs.rmSync(rel('release/alpha'), { recursive: true, force: true }); // 예전 알파 채널 폴더 정리
