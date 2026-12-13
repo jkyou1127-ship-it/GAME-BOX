@@ -519,28 +519,12 @@
     keep.forEach((k) => { const e = document.getElementById(k.id); if (!e) return; e.value = k.v; if (k.f) { e.focus(); try { e.setSelectionRange(k.p, k.p); } catch (x) { /* 무시 */ } } });
   }
 
-  /* 오락실 이름 입력처럼: 처음 로그인하면 닉네임을 바로 묻는다 */
-  function nickEntry() {
-    if (document.getElementById('nickEntry')) return;
-    const d = document.createElement('dialog'); d.id = 'nickEntry'; d.className = 'nick-entry';
-    d.innerHTML = `<form method="dialog"><p class="ne-top">NEW PLAYER</p><h2>이름을 입력하세요</h2>
-      <div class="ne-row"><input type="text" id="neIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore name="gb-entry" placeholder="_ _ _ _" aria-label="닉네임 (2~12자)"><button type="button" class="btn primary" id="neOk">확인</button></div>
-      <p class="muted small" id="neMsg">2~12자 · 랭킹에 이 이름으로 올라가요</p>
-      <div class="row"><button type="button" class="btn ghost" id="neLater">나중에</button></div></form>`;
-    document.body.appendChild(d); d.showModal();
-    const inp = d.querySelector('#neIn'); setTimeout(() => inp.focus(), 50);
-    const ok = async (ev) => { ev.preventDefault(); const m = d.querySelector('#neMsg'); try { await Community.setNick(inp.value); d.close(); toast('닉네임을 저장했어요'); if (state.view === 'community') render(); } catch (e) { m.textContent = e.message; m.classList.add('bad'); } };
-    d.querySelector('#neOk').addEventListener('click', ok);
-    d.querySelector('form').addEventListener('submit', ok);
-    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ok(ev); });
-    d.querySelector('#neLater').addEventListener('click', (ev) => { ev.preventDefault(); d.close(); });
-    d.addEventListener('close', () => d.remove());
-  }
   const nickAsked = new Set();
+  // 로그인하면 이름 입력창을 띄우지 않고, 저장된 닉네임만 불러온다 (닉네임은 랭킹 탭에서 정해요)
   function askNick() {
     if (!Community.can() || nickAsked.has(Account.user.uid)) return;
     nickAsked.add(Account.user.uid);
-    Community.loadNick().then((n) => { if (!n && Community.can()) nickEntry(); else if (state.view === 'community') render(); });
+    Community.loadNick().then(() => { if (state.view === 'community') render(); });
   }
   const go = (v) => { state.view = v; render(); window.scrollTo(0, 0); };
 

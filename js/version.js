@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 34;
-const CODENAME = 'mg34';
-const BUILD = '1.5';
+const VERSION_CODE = 35;
+const CODENAME = 'mg35';
+const BUILD = '1.6';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 35, version: 'mg35', build: '1.6', beta: false, date: '2026-12-13', notes: ['처음 접속(로그인)할 때 뜨던 이름 입력창을 없앴어요. 닉네임은 랭킹 탭에서 정할 수 있어요'] },
   { code: 34, version: 'mg34', build: '1.5', beta: false, store: true, date: '2026-12-13', notes: ['업데이트가 안 되던 문제를 고쳤어요: 음악 파일(약 21MB)이 업데이트 목록에 들어가 있어 받다가 실패했어요. 이제 음악은 필요할 때 따로 받아요','모드가 런처로 바뀌었어요: 모드 탭에는 목록만 있고, 모드를 누르면 따로 화면이 열려서 진행해요 (미니게임과 같은 방식)','모드 10개 추가: 무료 5개(반응 러시 · 기억 코스 · 감각 마스터 · 쉬운 연습 · 데일리 5연전) + 상점 5개(원 샷 · 하드 챌린지 · 리듬 마스터 · 즐겨찾기 런 · 올라운더)','BN 팩(리듬팩, 상점 10코인): 커피 붓기 챌린지 · 방향키 콤보 러시'] },
   { code: 33, version: 'mg33', build: '1.4', beta: false, games: 500, store: true, date: '2026-12-13', notes: ['미니게임 500종 추가! 5팩으로 나눠 100종씩: 무료 3팩(기본 팩 6 · 과일, 7 · 동물, 8 · 탈것) + 유료 2팩(보물 팩 600코인, 전설 팩 800코인)','한 팩은 과녁 36 · 피하기 18 · 기억 12 · 반응 12 · 레인 14 · 박자 8로 이뤄져 있어요','상점에 보물 팩 · 전설 팩이 추가됐어요 (STORE UP!)'] },
   { code: 32, version: 'mg32', build: '1.3', beta: false, date: '2026-12-13', notes: ['커뮤니티 탭이 랭킹으로 바뀌었어요','게시판 기능을 없앴어요 (글쓰기 · 글 목록 · 삭제)'] },
