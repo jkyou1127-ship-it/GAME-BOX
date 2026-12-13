@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 20;
-const CODENAME = 'mg20';
-const BUILD = 'BOX 20';
+const VERSION_CODE = 21;
+const CODENAME = 'mg21';
+const BUILD = 'BOX 21';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 21, version: 'mg21', build: 'BOX 21', beta: true, date: '2026-12-13', notes: ['테마를 .tfrg 파일로 저장하고 가져올 수 있어요 (설정 > 테마). BEATLOG 테마 파일도 열려요'] },
   { code: 20, version: 'mg20', build: 'BOX 20', beta: true, date: '2026-12-13', notes: ['소리가 밀려서 나오던 문제를 고쳤어요: 첫 터치에서 소리 엔진을 미리 켜 두고, 켜지는 중에는 실제 시간에 맞춰 소리를 내요','짧은 입력음은 시작을 더 빠르게 했어요'] },
   { code: 19, version: 'mg19', build: 'BOX 19', beta: true, date: '2026-12-13', notes: ['리듬 게임 10종 추가! 2 · 3 · 4 · 6키 노트, 계단 노트, 동시 노트, 고속 노트, 박자 유지, 엇박 치기, 템포 연타','리듬 따라 치기: 첫 타가 박에서 살짝 어긋나도 전체가 밀린 것으로 보고 채점하고, 채점 직후 실수로 다음 판이 시작되는 문제를 막았어요','결과 창에서 닫기를 누르면 멈추고 무한 로딩되던 버그를 고쳤어요'] },
   { code: 18, version: 'mg18', build: 'BOX 18', beta: true, date: '2026-12-13', notes: ['닉네임이 정해지지 않거나 사라지던 버그를 고쳤어요 (계정별로 저장하고 로그인 직후 다시 불러와요)','닉네임을 입력하는 중에 화면이 새로고침돼 글자가 지워지던 문제를 고쳤어요'] },

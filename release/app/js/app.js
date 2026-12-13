@@ -262,7 +262,7 @@
       <div class="swatches">${swatches}</div>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="theme-make" data-lv="0">새 테마 만들기</button><button class="btn" data-act="theme-make" data-lv="1">S-에디터</button><button class="btn" data-act="theme-make" data-lv="2">ML-에디터</button>
         ${mine ? `<button class="btn" data-act="theme-edit">지금 테마 고치기</button><button class="btn danger" data-act="theme-del">지우기</button>` : ''}</div>
-      <div class="row"><button class="btn" data-act="theme-copy" data-fmt="gamebox">테마 코드 복사</button><button class="btn" data-act="theme-copy" data-fmt="beatlog">BEATLOG용 코드 복사</button></div>
+      <div class="row"><button class="btn" data-act="theme-copy" data-fmt="gamebox">테마 코드 복사</button><button class="btn" data-act="theme-copy" data-fmt="beatlog">BEATLOG용 코드 복사</button><button class="btn" data-act="theme-save">.tfrg 파일로 저장</button><button class="btn" data-act="theme-file">.tfrg 파일 가져오기</button><input type="file" id="themeFile" accept=".tfrg,.json,.txt" hidden></div>
       <div class="row"><input type="text" id="themeCode" placeholder="GAMEBOX-THEME: 또는 BEATLOG-THEME: 코드를 붙여넣기" style="flex:1;min-width:200px"><button class="btn" data-act="theme-import">가져오기</button></div>
       <p class="muted small">BEATLOG의 테마 코드를 붙여넣으면 그대로 가져와요 (BEATLOG 전용 항목은 빼고). 반대로 BEATLOG용 코드를 복사해 BEATLOG에 붙여넣을 수도 있어요.</p>
       <p class="muted small">S-에디터는 모서리 · 그림자 · 글꼴 · 무늬 같은 세부, ML-에디터는 내용 폭 · 간격 · 글자 크기까지 바꿔요. 이 기기에만 저장돼요.</p>`;
@@ -466,6 +466,13 @@
       const text = Theme.encode(sk, el.dataset.fmt === 'beatlog' ? Theme.BEATLOG_MARK : Theme.MARK);
       try { await navigator.clipboard.writeText(text); toast('테마 코드를 복사했어요'); } catch (e) { const i = $('#themeCode'); if (i) { i.value = text; i.select(); } toast('아래 칸의 코드를 직접 복사해 주세요'); }
     },
+    'theme-save': () => {
+      const sk = Theme.all().find((m) => m.id === Theme.current.skin) || Theme.snapshot();
+      const text = Theme.encode(sk, Theme.BEATLOG_MARK); if (!text) { toast('저장할 테마가 없어요'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      a.download = `${(sk.name || 'theme').replace(/[\\/:*?"<>|]/g, '_')}.tfrg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    },
+    'theme-file': () => $('#themeFile').click(),
     'theme-import': () => {
       const t = Theme.decode((($('#themeCode') || {}).value || '').trim());
       if (!t) { toast('올바른 테마 코드가 아니에요'); return; }
@@ -626,6 +633,10 @@
     if (ev.target.id === 'cmGame') { cm.game = ev.target.value; cm.rows = null; cmLoad(); }
     if (ev.target.id === 'themeCustom') { const cur = Theme.current; Theme.set(cur.skin ? { skinAccent: 'custom', custom: ev.target.value } : { accent: 'custom', custom: ev.target.value }); render(); }
     if (ev.target.id === 'autoUpd') Updater.auto = ev.target.checked;
+    if (ev.target.id === 'themeFile' && ev.target.files[0]) {
+      const f = ev.target.files[0]; ev.target.value = '';
+      f.text().then((txt) => { const t = Theme.decode(txt); if (!t) { toast('.tfrg 파일을 읽지 못했어요'); return; } Theme.saveMine(t); toast(`'${t.name}' 테마를 가져왔어요`); render(); }).catch(() => toast('.tfrg 파일을 읽지 못했어요'));
+    }
     if (ev.target.id === 'importFile' && ev.target.files[0]) {
       ev.target.files[0].text().then((t) => { Store.importJson(t); toast('기록을 가져왔어요'); render(); }).catch(() => toast('가져오지 못했어요: 올바른 백업 파일이 아니에요'));
     }

@@ -114,10 +114,9 @@ const Theme = (() => {
   const BEATLOG_MARK = 'BEATLOG-THEME:'; // BEATLOG 와 같은 형식이라 서로 주고받을 수 있다
   function encode(t, mark = MARK) { const c = clean(t); return c ? mark + JSON.stringify(c) : ''; }
   function decode(text) {
-    const s = String(text || '');
+    const s = String(text || '').replace(/^\uFEFF/, '').trim();
     const m = [MARK, BEATLOG_MARK].find((k) => s.startsWith(k));
-    if (!m) return null;
-    try { return clean(JSON.parse(s.slice(m.length))); } catch (e) { return null; }
+    try { return clean(JSON.parse(m ? s.slice(m.length).trim() : s)); } catch (e) { return null; } // .tfrg 파일: 코드 문자열이거나 JSON 그대로
   }
 
   function apply() { paint(skinOf()); }
