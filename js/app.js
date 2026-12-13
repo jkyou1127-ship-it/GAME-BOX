@@ -5,11 +5,11 @@
 
   /* ---------- 미니게임 목록 ----------
    * r: 리듬게임 관련이면 R 표식 · m: 모바일(터치) 권장이면 M 표식 */
-  const MG_CATS = [['rhythm', '<i class="mg-r">R</i> 리듬 전용'], ['reflex', '<i class="mg-tag t-reflex">순발</i> 순발력'], ['sense', '<i class="mg-tag t-sense">감각</i> 감각'], ['brain', '<i class="mg-tag t-brain">두뇌</i> 두뇌'], ['memory', '<i class="mg-tag t-memory">기억</i> 기억'], ['type', '<i class="mg-tag t-type">타자</i> 타자']];
-  const TAGS = { rhythm: ['리듬', ''], reflex: ['순발', 't-reflex'], sense: ['감각', 't-sense'], brain: ['두뇌', 't-brain'], memory: ['기억', 't-memory'], type: ['타자', 't-type'] };
+  const MG_CATS = [['rhythm', '<i class="mg-r">R</i> 리듬 전용'], ['reflex', '<i class="mg-tag t-reflex">순발</i> 순발력'], ['sense', '<i class="mg-tag t-sense">감각</i> 감각'], ['brain', '<i class="mg-tag t-brain">두뇌</i> 두뇌'], ['memory', '<i class="mg-tag t-memory">기억</i> 기억']];
+  const TAGS = { rhythm: ['리듬', ''], reflex: ['순발', 't-reflex'], sense: ['감각', 't-sense'], brain: ['두뇌', 't-brain'], memory: ['기억', 't-memory'] };
   const mgIn = (g, k) => (k === 'rhythm' ? !!g.r : !g.r && g.cat === k);
   const MG_LIST = [
-    { id: 'copy', cat: 'rhythm', r: true, name: '리듬 따라 치기', desc: '한 마디 리듬을 듣고 똑같이 치기. 5판, 갈수록 어려워져요 (소리 나요)' },
+    { id: 'copy', m: true, x: 'pc', cat: 'rhythm', r: true, name: '리듬 따라 치기', desc: '한 마디 리듬을 듣고 똑같이 치기. 5판, 갈수록 어려워져요 (소리 나요)' },
     { id: 'trill', pc: true, m: true, cat: 'rhythm', r: true, name: '트릴 연타 (10초)', desc: '왼쪽 · 오른쪽 번갈아 치기. 같은 쪽 두 번이면 콤보 끊김 (F · J)' },
     { id: 'hold', cat: 'rhythm', r: true, name: '롱노트 떼기', desc: '누르고 있다가 롱노트 끝이 판정선에 닿는 순간 떼기. 5개' },
     { id: 'speed', cat: 'rhythm', r: true, name: '하이스피드 맞추기', desc: '노트마다 내려오는 속도가 달라요. 판정선에 닿는 순간 치기. 10개' },
@@ -22,7 +22,7 @@
     { id: 'simon', m: true, cat: 'sense', name: '패턴 기억하기', desc: '소리와 함께 빛나는 4색 판 순서를 기억해서 그대로 누르기. 한 번 틀리면 끝, 갈수록 길어져요 (소리 나요)' },
     { id: 'pitch', cat: 'sense', name: '음높이 비교', desc: '두 소리 중 더 높은 쪽 고르기. 맞힐수록 차이가 작아져요 (소리 나요)' },
     /* 오리지널 (js/originals.js) */
-    { id: 'bpm', o: true, cat: 'rhythm', r: true, name: 'BPM 감 잡기', desc: '박자 8번을 듣고 같은 속도로 8번 두드리기. 3판 평균 (소리 나요)' },
+    { id: 'bpm', m: true, x: 'pc', o: true, cat: 'rhythm', r: true, name: 'BPM 감 잡기', desc: '박자 8번을 듣고 같은 속도로 8번 두드리기. 3판 평균 (소리 나요)' },
     { id: 'flick', pc: true, o: true, m: true, cat: 'rhythm', r: true, name: '방향 플릭', desc: '화살표 방향으로 밀어 넘기기 (방향키). 20초, 맞힌 수 − 틀린 수' },
     { id: 'aim', o: true, m: true, cat: 'reflex', name: '에임 연습', desc: '나타나는 동그라미를 눌러 없애기. 1.1초 안에 못 누르면 사라져요. 20초' },
     { id: 'dodge', pc: true, o: true, m: true, cat: 'reflex', name: '블록 피하기', desc: '떨어지는 블록을 피해 오래 버티기. 갈수록 빨라져요 (← → · 끌기)' },
@@ -175,7 +175,7 @@
     { t: '기록이 사라졌어요', k: '기록 삭제 초기화', b: '브라우저 데이터를 지우면 이 기기 기록도 지워져요. 로그인해 두면 복구돼요. 키 누르기는 규칙이 바뀌어 베타 중 한 번 초기화했어요.' },
     { t: '업데이트는 어떻게 하나요?', k: '업데이트 새 버전', b: '웹은 새 버전이 나오면 알림 띠가 떠요. 누르면 새로고침돼요. 앱(APK)과 PC(EXE)는 설정에서 업데이트를 확인해요.' },
     { t: 'M · PC · CROSS 표시는 뭐예요?', k: '모바일 pc cross 기기', b: 'M은 모바일 권장, PC는 PC 권장, CROSS는 둘 다 원활해요. 빨간 취소선 글자는 그 기기에서 하기 어렵다는 뜻이에요.' },
-    { t: 'R 마크는요?', k: '리듬 R', b: '리듬 게임이에요. 나머지는 순발 · 감각 · 두뇌 · 기억 · 타자 태그가 앞에 붙어요.' },
+    { t: 'R 마크는요?', k: '리듬 R', b: '리듬 게임이에요. 나머지는 순발 · 감각 · 두뇌 · 기억 태그가 앞에 붙어요.' },
     { t: '난이도는 어디서 바꿔요?', k: '난이도 쉬움 어려움', b: '일부 게임은 시작 화면 위에 쉬움 · 보통 · 어려움 버튼이 있어요. 난이도마다 기록이 따로 저장돼요.' },
     { t: 'BIG mini game UP!은 뭐예요?', k: 'big 업데이트 로그', b: '미니게임이 30종 이상 한꺼번에 추가된 업데이트에 붙는 표시예요.' },
     { t: '게임 보기 방식을 바꾸고 싶어요', k: '격자 목록 설명 보기', b: '게임 탭 위쪽의 격자 · 목록 · 설명 버튼으로 바꿔요. 선택은 기억돼요.' },
@@ -440,13 +440,14 @@
     if (document.getElementById('nickEntry')) return;
     const d = document.createElement('dialog'); d.id = 'nickEntry'; d.className = 'nick-entry';
     d.innerHTML = `<form method="dialog"><p class="ne-top">NEW PLAYER</p><h2>이름을 입력하세요</h2>
-      <input type="text" id="neIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore name="gb-entry" placeholder="_ _ _ _" aria-label="닉네임 (2~12자)">
+      <div class="ne-row"><input type="text" id="neIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore name="gb-entry" placeholder="_ _ _ _" aria-label="닉네임 (2~12자)"><button type="button" class="btn primary" id="neOk">확인</button></div>
       <p class="muted small" id="neMsg">2~12자 · 랭킹과 게시판에 이 이름으로 올라가요</p>
-      <div class="row"><button class="btn primary" value="ok" id="neOk">확인</button><button class="btn ghost" value="later" id="neLater">나중에</button></div></form>`;
+      <div class="row"><button type="button" class="btn ghost" id="neLater">나중에</button></div></form>`;
     document.body.appendChild(d); d.showModal();
     const inp = d.querySelector('#neIn'); setTimeout(() => inp.focus(), 50);
     const ok = async (ev) => { ev.preventDefault(); const m = d.querySelector('#neMsg'); try { await Community.setNick(inp.value); d.close(); toast('닉네임을 저장했어요'); if (state.view === 'community') render(); } catch (e) { m.textContent = e.message; m.classList.add('bad'); } };
     d.querySelector('#neOk').addEventListener('click', ok);
+    d.querySelector('form').addEventListener('submit', ok);
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ok(ev); });
     d.querySelector('#neLater').addEventListener('click', (ev) => { ev.preventDefault(); d.close(); });
     d.addEventListener('close', () => d.remove());
@@ -610,7 +611,7 @@
 
   /* ---------- 튜토리얼 ---------- */
   const TOUR = [
-    { t: 'GAME BOX 에 오신 걸 환영해요 🎮', b: '리듬 · 순발 · 감각 · 두뇌 · 기억 · 타자까지, 짧게 즐기는 미니게임 모음이에요. 1분이면 둘러볼 수 있어요.' },
+    { t: 'GAME BOX 에 오신 걸 환영해요 🎮', b: '리듬 · 순발 · 감각 · 두뇌 · 기억까지, 짧게 즐기는 미니게임 모음이에요. 1분이면 둘러볼 수 있어요.' },
     { t: '게임', nav: 'games', b: '카드를 누르면 바로 시작해요. 카드 앞의 태그는 분류고, 위쪽 버튼으로 분류별로 걸러 볼 수 있어요. 최고 기록은 카드 아래에 남아요.' },
     { t: '모드', nav: 'stage', b: '스테이지 · 오늘의 미션 · 특수 미션 · 아케이드 · 서바이벌이 각각 탭으로 나뉘어 있어요. 목표 점수를 넘기면 클리어예요.' },
     { t: '위키', nav: 'wiki', b: '게임마다 하는 법과 공략, 모드 목표 점수가 정리돼 있어요. 검색도 돼요.' },

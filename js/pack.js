@@ -86,41 +86,8 @@
   const ch = (id, cat, name, desc, tip, help, gen, ref = [8, 14, 20], fmt = pts, diff = false) => add(id, cat, name, desc, tip, ref, choice(name, help, gen, 30, diff), fmt, { m: true, pc: true, diff });
 
   // 계산
-  ch('addr', 'brain', '덧셈 러시', '두 자리 수 덧셈의 답을 고르기. 30초', '일의 자리부터 더하면 빨라요. 십의 자리는 어림해서 보기를 먼저 줄이세요.', '두 수의 합을 고르세요.',
-    (lv) => { const [lo, sp] = [[2, 28], [10, 80], [100, 900]][lv]; const a = lo + ri(sp); const b = lo + ri(sp); return { q: `${a} + ${b}`, a: a + b, w: near(a + b, 3, lv === 2 ? 30 : 9) }; }, [8, 14, 20], pts, true);
-  ch('subr', 'brain', '뺄셈 러시', '두 자리 수 뺄셈의 답을 고르기. 30초', '큰 수에서 10 단위로 먼저 빼고 나머지를 빼세요.', '차를 고르세요.',
-    (lv) => { const [lo, sp] = [[10, 40], [30, 70], [200, 800]][lv]; const a = lo + ri(sp); const b = 5 + ri(a - 10); return { q: `${a} − ${b}`, a: a - b, w: near(a - b, 3, lv === 2 ? 30 : 9) }; }, [8, 14, 20], pts, true);
-  ch('mulr', 'brain', '곱셈 러시', '구구단을 넘어서는 곱셈의 답을 고르기. 30초', '13 × 7 = 10 × 7 + 3 × 7 처럼 쪼개면 쉬워요.', '곱을 고르세요.',
-    (lv) => { const [a, b] = [[2 + ri(8), 2 + ri(8)], [3 + ri(17), 2 + ri(9)], [11 + ri(19), 6 + ri(9)]][lv]; return { q: `${a} × ${b}`, a: a * b, w: near(a * b, 3, lv === 0 ? 8 : 12) }; }, [6, 11, 16], pts, true);
-  ch('divr', 'brain', '나눗셈 러시', '나누어떨어지는 나눗셈의 몫을 고르기. 30초', '구구단을 거꾸로 떠올리세요: 56 ÷ 7 → 7 × ? = 56.', '몫을 고르세요.',
-    (lv) => { const [b, r] = [[2 + ri(4), 2 + ri(8)], [2 + ri(11), 2 + ri(13)], [6 + ri(15), 6 + ri(20)]][lv]; return { q: `${b * r} ÷ ${b}`, a: r, w: near(r, 3, 5) }; }, [8, 14, 20], pts, true);
-  ch('sqr', 'brain', '제곱수 러시', '제곱의 값을 고르기 (2~15). 30초', '15² = 225, 14² = 196 … 20 근처 숫자는 외워 두면 편해요.', '제곱의 값을 고르세요.',
-    (lv) => { const n = [2 + ri(8), 2 + ri(14), 12 + ri(19)][lv]; return { q: `${n}²`, a: n * n, w: near(n * n, 3, 14) }; }, [6, 11, 16], pts, true);
-  ch('mixmath', 'brain', '혼합 계산 러시', '곱셈을 먼저 하는 계산식의 답 고르기. 30초', '곱셈을 먼저! 덧셈은 마지막에 해요.', '계산하세요. (곱셈 먼저)',
-    (lv) => { const [a, b, c] = [[3 + ri(17), 2 + ri(4), 2 + ri(4)], [5 + ri(40), 2 + ri(9), 2 + ri(9)], [20 + ri(80), 6 + ri(8), 6 + ri(8)]][lv]; return { q: `${a} + ${b} × ${c}`, a: a + b * c, w: [(a + b) * c, a + b + c, a + b * c + (ri(2) ? 10 : -10)] }; }, [6, 11, 16], pts, true);
-  ch('modr', 'brain', '나머지 러시', '나눈 나머지를 고르기. 30초', '몫을 먼저 어림하고 남은 만큼만 보세요.', '나머지를 고르세요.',
-    () => { const a = 10 + ri(90); const b = 3 + ri(8); const r = a % b; return { q: `${a} ÷ ${b} 의 나머지`, a: r, w: near(r, 3, Math.max(2, b)).filter((x) => x < b + 3) }; }, [6, 11, 16]);
-  ch('pctr', 'brain', '퍼센트 러시', '○의 ○% 는 얼마인지 고르기. 30초', '10%는 자릿수를 한 칸 줄이고, 50%는 반, 25%는 반의 반이에요.', '값을 고르세요.',
-    () => { const base = 20 * (2 + ri(14)); const p = pick([10, 20, 25, 50, 75]); const r = base * p / 100; return { q: `${base} 의 ${p}%`, a: r, w: near(r, 3, 10) }; });
-  ch('bigger', 'brain', '큰 수 찾기', '네 수 중 가장 큰 수를 고르기. 30초', '자릿수가 다르면 자릿수가 많은 쪽, 같으면 맨 앞자리부터 비교해요.', '가장 큰 수를 고르세요.',
-    () => { const s = new Set(); while (s.size < 4) s.add(100 + ri(900)); const a = [...s]; const m = Math.max(...a); return { q: '가장 큰 수는?', a: m, w: a.filter((x) => x !== m) }; }, [10, 18, 26]);
-  ch('smaller', 'brain', '작은 수 찾기', '네 수 중 가장 작은 수를 고르기. 30초', '빠르게 눈으로 훑으면서 가장 작은 것에서 멈추세요.', '가장 작은 수를 고르세요.',
-    () => { const s = new Set(); while (s.size < 4) s.add(100 + ri(900)); const a = [...s]; const m = Math.min(...a); return { q: '가장 작은 수는?', a: m, w: a.filter((x) => x !== m) }; }, [10, 18, 26]);
-  ch('evenodd', 'brain', '홀짝 판별', '큰 수가 짝수인지 홀수인지 고르기. 30초', '맨 뒷자리만 보면 돼요.', '짝수인지 홀수인지 고르세요.',
-    () => { const n = 10 + ri(9990); return { q: String(n), a: n % 2 ? '홀수' : '짝수', w: [n % 2 ? '짝수' : '홀수'] }; }, [14, 26, 38]);
-  ch('seqnum', 'brain', '수열 맞추기', '규칙을 찾아 다음 수를 고르기. 30초', '차이를 보고, 안 맞으면 곱한 비를 보세요.', '? 에 들어갈 수를 고르세요.',
-    () => {
-      if (Math.random() < 0.6) { const s = 1 + ri(9); const d = 2 + ri(7); const a = [0, 1, 2, 3].map((i) => s + i * d); const r = s + 4 * d; return { q: `${a.join(', ')}, ?`, a: r, w: near(r, 3, 6) }; }
-      const s = 1 + ri(3); const m = 2 + ri(2); const a = [0, 1, 2, 3].map((i) => s * m ** i); const r = s * m ** 4; return { q: `${a.join(', ')}, ?`, a: r, w: near(r, 3, Math.max(4, m * 3)) };
-    }, [5, 9, 13]);
   const ROMAN = (n) => { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; let x = n; for (let t = 0; t < 3 && x >= 40; t++) { s += 'XL'; x -= 40; } for (const [v, r] of m) while (x >= v) { s += r; x -= v; } return s; };
-  ch('roman', 'brain', '로마 숫자', '로마 숫자를 읽어 값을 고르기 (1~39). 30초', 'X=10, V=5, I=1. 작은 수가 앞에 오면 빼요 (IV=4, IX=9).', '로마 숫자의 값을 고르세요.',
-    () => { const n = 1 + ri(39); return { q: ROMAN(n), a: n, w: near(n, 3, 5) }; }, [5, 9, 13]);
-  ch('binary', 'brain', '이진수 읽기', '이진수를 십진수로 바꿔 고르기 (1~31). 30초', '오른쪽부터 1, 2, 4, 8, 16 자리예요. 1인 자리만 더하세요.', '십진수로 바꾼 값을 고르세요.',
-    () => { const n = 1 + ri(31); return { q: n.toString(2), a: n, w: near(n, 3, 4) }; }, [4, 8, 12]);
   const PRIMES = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59];
-  ch('primeq', 'brain', '소수 찾기', '네 수 중 소수 하나를 고르기. 30초', '2, 3, 5, 7로 나누어떨어지면 소수가 아니에요.', '소수를 고르세요.',
-    () => { const p = pick(PRIMES); const comp = new Set(); while (comp.size < 3) { const c = 10 + ri(52); if (!PRIMES.includes(c) && c !== 2 && c !== 3 && c !== 5 && c !== 7 && !(c % 2 && [3, 5, 7].every((d) => c % d))) comp.add(c); } return { q: '다음 중 소수는?', a: p, w: [...comp] }; }, [5, 9, 13]);
   const EM = ['🍎', '🍌', '🍇', '🍓', '🍊', '🐶', '🐱', '🐸', '⭐', '🌙', '⚽', '🎲'];
   ch('oddone', 'brain', '다른 그림 찾기', '네 그림 중 혼자 다른 것의 위치 고르기. 30초', '두 개만 비교해 보면 혼자 다른 것을 금방 알 수 있어요.', '다른 하나가 몇 번째인지 고르세요.',
     () => { const [a, b] = shuffle(EM).slice(0, 2); const pos = ri(4); const row = [0, 1, 2, 3].map((i) => (i === pos ? b : a)); return { q: row.join(' '), a: `${pos + 1}번째`, w: [1, 2, 3, 4].filter((x) => x !== pos + 1).map((x) => `${x}번째`) }; }, [10, 18, 26]);
@@ -136,41 +103,11 @@
     () => { const [t] = pick(COLS); const c = pick(COLS.filter((x) => x[0] !== t)); return { h: `<span style="color:${c[1]};font-weight:900">${t}</span>`, a: c[0], w: COLS.map((x) => x[0]).filter((x) => x !== c[0]) }; }, [8, 14, 20]);
   const KD = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
   const KOR = (n) => (n < 10 ? KD[n] : `${n >= 20 ? KD[Math.floor(n / 10)] : ''}십${KD[n % 10]}`);
-  ch('korean', 'brain', '한자어 숫자', '"삼십오" 같은 한자어 수를 숫자로 고르기 (1~99). 30초', '십 앞의 글자가 십의 자리, 뒤의 글자가 일의 자리예요.', '숫자로 바꾼 값을 고르세요.',
-    () => { const n = 1 + ri(99); return { q: KOR(n), a: n, w: near(n, 3, 10) }; }, [6, 11, 16]);
   const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-  ch('weekday', 'brain', '요일 계산', '며칠 뒤가 무슨 요일인지 고르기. 30초', '7일이면 같은 요일이니 7로 나눈 나머지만 더하세요.', '요일을 고르세요.',
-    () => { const d = ri(7); const k = 2 + ri(25); const r = (d + k) % 7; return { q: `${DAYS[d]}요일에서 ${k}일 뒤는?`, a: `${DAYS[r]}요일`, w: shuffle(DAYS.filter((x) => x !== DAYS[r])).slice(0, 3).map((x) => `${x}요일`) }; }, [6, 11, 16]);
-  ch('fraction', 'brain', '분수 비교', '네 분수 중 가장 큰 것 고르기. 30초', '소수로 바꿔 보세요. 1/2=0.5, 1/3≈0.33, 3/4=0.75.', '가장 큰 분수를 고르세요.',
-    () => { const m = new Map(); while (m.size < 4) { const b = 2 + ri(8); const a = 1 + ri(b - 1); m.set((a / b).toFixed(4), `${a}/${b}`); } const ks = [...m.keys()].sort((x, y) => y - x); return { q: '가장 큰 분수는?', a: m.get(ks[0]), w: ks.slice(1).map((k) => m.get(k)) }; }, [6, 11, 16]);
-  ch('negsum', 'brain', '음수 계산', '음수가 섞인 덧셈의 답 고르기. 30초', '부호가 다르면 큰 쪽 부호를 따르고 두 수의 차를 구해요.', '계산하세요.',
-    () => { const a = -(1 + ri(20)); const b = 1 + ri(25); return { q: `(${a}) + ${b}`, a: a + b, w: [a - b, -(a + b), a + b + (ri(2) ? 2 : -2)].filter((x) => x !== a + b) }; }, [6, 11, 16]);
-  ch('digsum', 'brain', '자릿수 합', '수의 각 자리 숫자를 모두 더한 값 고르기. 30초', '한 자리씩 소리 내지 말고 눈으로 묶어 더하세요.', '각 자리의 합을 고르세요.',
-    () => { const n = 100 + ri(9900); const r = [...String(n)].reduce((s, c) => s + Number(c), 0); return { q: `${n} 의 각 자리 합`, a: r, w: near(r, 3, 4) }; }, [6, 11, 16]);
-  ch('reverse', 'brain', '거꾸로 읽기', '네 자리 수를 거꾸로 읽은 수 고르기. 30초', '맨 뒤 숫자부터 차례로 읽으세요.', '거꾸로 읽은 수를 고르세요.',
-    () => { let n; do { n = String(1000 + ri(9000)); } while (new Set(n).size < 3); const r = [...n].reverse().join(''); const w = new Set(); while (w.size < 3) { const a = [...r]; const i = ri(3); [a[i], a[i + 1]] = [a[i + 1], a[i]]; const s = a.join(''); if (s !== r) w.add(s); } return { q: n, a: r, w: [...w] }; }, [6, 11, 16]);
   const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   ch('alphabet', 'brain', '알파벳 건너뛰기', '알파벳에서 몇 칸 뒤 글자 고르기. 30초', 'A=1, B=2 … 숫자로 바꿔 더한 뒤 다시 글자로 바꾸세요.', '글자를 고르세요.',
     () => { const i = ri(20); const k = 2 + ri(5); const r = AZ[i + k]; return { q: `${AZ[i]} 에서 ${k}칸 뒤`, a: r, w: near(i + k, 3, 3).filter((x) => x < 26).map((x) => AZ[x]) }; }, [6, 11, 16]);
-  ch('leap', 'brain', '윤년 판별', '그 해가 윤년인지 평년인지 고르기. 30초', '4로 나누어떨어지면 윤년, 단 100으로 나누어떨어지면 평년, 400으로 나누어떨어지면 다시 윤년.', '윤년인지 평년인지 고르세요.',
-    () => { const y = 1900 + ri(201); const l = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; return { q: `${y}년`, a: l ? '윤년' : '평년', w: [l ? '평년' : '윤년'] }; }, [8, 14, 20]);
   const HM = (m) => `${Math.floor(m / 60)}시간 ${m % 60}분`;
-  ch('timesum', 'brain', '시간 더하기', '두 시간을 더한 값 고르기. 30초', '분끼리 먼저 더하고 60이 넘으면 1시간으로 올리세요.', '합을 고르세요.',
-    () => { const a = 30 + 5 * ri(30); const b = 30 + 5 * ri(30); const r = a + b; return { q: `${HM(a)} + ${HM(b)}`, a: HM(r), w: [HM(r + 10), HM(r - 10), HM(r + 60)] }; }, [5, 9, 13]);
-  ch('average', 'brain', '평균 구하기', '세 수의 평균 고르기. 30초', '합을 3으로 나눠요. 합이 3의 배수가 되도록 문제가 나와요.', '평균을 고르세요.',
-    () => { let a; let b; let c; do { a = 3 + ri(60); b = 3 + ri(60); c = 3 + ri(60); } while ((a + b + c) % 3); const r = (a + b + c) / 3; return { q: `${a}, ${b}, ${c} 의 평균`, a: r, w: near(r, 3, 6) }; }, [6, 11, 16]);
-  ch('oper', 'brain', '연산 기호 찾기', '? 에 들어갈 연산 기호 고르기. 30초', '결과가 커졌는지 작아졌는지부터 보면 후보가 줄어요.', '? 에 들어갈 기호를 고르세요.',
-    () => {
-      for (;;) {
-        const a = 3 + ri(20); const b = 2 + ri(9); const ops = { '+': a + b, '−': a - b, '×': a * b, '÷': a / b }; const k = pick(Object.keys(ops)); const r = ops[k];
-        if (!Number.isInteger(r) || Object.values(ops).filter((x) => x === r).length !== 1) continue;
-        return { q: `${a} ? ${b} = ${r}`, a: k, w: Object.keys(ops).filter((x) => x !== k) };
-      }
-    }, [5, 9, 13]);
-  ch('sumpair', 'brain', '합이 되는 쌍', '합이 목표가 되는 두 수의 쌍 고르기. 30초', '목표에서 한 수를 빼서 짝을 찾으세요.', '합이 목표인 쌍을 고르세요.',
-    () => { const t = 20 + ri(60); const x = 5 + ri(t - 10); const w = new Set(); while (w.size < 3) { const a = 5 + ri(t - 10); const b = a + ri(2) * 3 + (ri(2) ? 1 : -1) * (1 + ri(5)) + (t - 2 * a); if (a + b !== t && b > 0 && b < 90) w.add(`${a} + ${b}`); } return { q: `합이 ${t}`, a: `${x} + ${t - x}`, w: [...w] }; }, [5, 9, 13]);
-  ch('rangediff', 'brain', '범위 구하기', '가장 큰 수와 가장 작은 수의 차 고르기. 30초', '가장 큰 것과 가장 작은 것 두 개만 찾으면 돼요.', '(가장 큰 수 − 가장 작은 수) 를 고르세요.',
-    () => { const s = new Set(); while (s.size < 4) s.add(10 + ri(90)); const a = [...s]; const r = Math.max(...a) - Math.min(...a); return { q: a.join(', '), a: r, w: near(r, 3, 8) }; }, [6, 11, 16]);
 
   /* =========================================================
    * 과녁 누르기: 두더지 · 폭탄 · 좁쌀 · 움직이는 과녁 · 짝수만
@@ -384,9 +321,6 @@
       K.setCur({ root, stop() { clearInterval(iv); }, pause() { if (running) stop(false); } });
     };
   }
-  add('typeen', 'type', '영단어 타자', '나온 영어 단어를 똑같이 입력하기. 30초', '단어 전체를 한 덩어리로 눈에 담고 치세요.', [10, 18, 26], typing('영단어 타자', 'en'), (b) => `최고 ${b.score}개`, { pc: true, x: 'm' });
-  add('typeko', 'type', '낱말 타자', '나온 우리말 낱말을 똑같이 입력하기. 30초', '한글 입력기(IME)가 켜져 있어야 해요. 글자가 완성되면 바로 다음으로 넘어가요.', [10, 18, 26], typing('낱말 타자', 'ko'), (b) => `최고 ${b.score}개`, { pc: true, x: 'm' });
-  add('typenum', 'type', '숫자 타자', '나온 다섯 자리 숫자를 똑같이 입력하기. 30초', '숫자는 키패드가 있으면 훨씬 빨라요. 앞 세 자리 + 뒤 두 자리로 끊어 보세요.', [8, 14, 20], typing('숫자 타자', 'num'), (b) => `최고 ${b.score}개`, { pc: true, x: 'm' });
 
   /* =========================================================
    * 초 감각: 1초 · 3초 · 10초 — 시계가 사라진 뒤 정확한 시각에 멈추기. 3판

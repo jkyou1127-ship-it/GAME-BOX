@@ -359,3 +359,17 @@ body.res-hide .mg-out { display: none; }
 .nick-entry .bad { color: var(--ng); }
 .nick-entry .row { justify-content: center; margin-top: 10px; }
 @keyframes ne-blink { 50% { opacity: .35; } }
+
+/* 키보드가 올라와도 확인 버튼이 가려지지 않게: 창을 위쪽에 두고 입력칸 옆에 확인을 둔다 */
+.nick-entry { margin: 8vh auto auto; }
+.nick-entry .ne-row { display: flex; gap: 8px; align-items: stretch; }
+.nick-entry .ne-row input { flex: 1; min-width: 0; width: auto; }
+.nick-entry .ne-row .btn { flex-shrink: 0; min-width: 64px; min-height: 48px; font-size: 1rem; }
+
+/* 암호 해독 */
+.cp-key { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; padding: 10px; border: 1px dashed var(--line); border-radius: var(--radius); font: 700 1rem var(--mono); }
+.cp-key b { font-size: 1.3rem; color: var(--accent); }
+.cp-code { margin-top: 12px; text-align: center; font: 800 2.2rem var(--mono); letter-spacing: .15em; }
+.cp-in { text-align: center; font: 800 1.6rem var(--mono); letter-spacing: .1em; min-height: 2rem; margin: 6px 0 10px; } .cp-in.bad { color: var(--ng); }
+.cp-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 360px; margin: 0 auto 10px; }
+.cp-pad button { height: 48px; border: 2px solid var(--text); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 800 1.2rem var(--mono); touch-action: manipulation; }
