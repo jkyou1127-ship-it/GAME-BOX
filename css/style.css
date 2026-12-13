@@ -46,7 +46,7 @@ input[type=text], input:not([type]), select { background: var(--surface); border
 .panel h4.sub:first-child { margin-top: 0; }
 .log { margin: 0 0 16px; } .log h3 { font-size: .95rem; margin: 0 0 4px; } .log ul { margin: 0; padding-left: 20px; }
 .madeby { display: flex; justify-content: center; padding: 22px 0 26px; }
-.madeby img { max-width: 88%; height: 56px; width: auto; border-radius: 6px; }
+.madeby img { max-width: 88%; height: 56px; width: auto; padding: 4px 14px; background: #faf9f5; border-radius: 6px; } /* 로고는 배경이 투명이고 글자가 어두워서, 어두운 화면에서는 밝은 판 위에 올린다 */
 #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; max-width: 90vw; padding: 9px 16px; background: var(--text); color: var(--bg); font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
 .upd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; background: var(--surface-2); border: 1px solid var(--accent); }

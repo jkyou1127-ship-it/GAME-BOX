@@ -3,8 +3,8 @@
  * ControlPad(control) · BEATLOG(rgr)와 같은 방식:
  *   VERSION_CODE — 정수. 업데이트 비교에 쓴다(클수록 새 버전).
  *   CODENAME     — 코드명(versionName). 버전을 확인할 때 쓴다.
- *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'BOX 04', 정식부터는 '1.0', '1.1' … 처럼.
- *                  베타면 'BOX 04 BETA (mg04)', 정식이면 '1.1 (mg15)' 처럼 표시.
+ *   BUILD        — 빌드 번호. 화면에 보여 줄 때 쓴다. 베타 동안은 'BOX 05', 정식부터는 '1.0', '1.1' … 처럼.
+ *                  베타면 'BOX 05 BETA (mg05)', 정식이면 '1.1 (mg15)' 처럼 표시.
  * 코드명과 빌드 번호는 같게 하지 않는다.
  * 핫픽스(scripts/publish.sh --fix)는 코드명 · 빌드 번호 모두 HF년.월.일.시.분(한국 시간)으로 한다.
  *
@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 4;
-const CODENAME = 'mg04';
-const BUILD = 'BOX 04';
+const VERSION_CODE = 5;
+const CODENAME = 'mg05';
+const BUILD = 'BOX 05';
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = true;
 
@@ -30,6 +30,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 5, version: 'mg05', build: 'BOX 05', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고를 배경이 투명한 원본으로 바꿨어요'] },
   { code: 4, version: 'mg04', build: 'BOX 04', beta: true, date: '2026-12-13', notes: ['앱 이름을 GAME BOX로 바꿨어요 (APK · exe 파일 이름 GameBox, Android 패키지 com.gamebox.app)'] },
   { code: 3, version: 'mg03', build: 'BOX 03', beta: true, date: '2026-12-13', notes: ['앱 이름을 BEAT BOX로 바꿨어요'] },
   { code: 2, version: 'mg02', build: 'MINI 02', beta: true, date: '2026-12-13', notes: ['made by cupompu 로고를 새 로고로 바꿨어요'] },

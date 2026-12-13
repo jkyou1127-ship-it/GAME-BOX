@@ -4,6 +4,10 @@
 
 표시는 `빌드 번호 (코드명)`, 괄호 앞은 화면 표시용 빌드 번호, 괄호 안은 버전 확인용 코드명입니다.
 
+## BOX 05 BETA (mg05) — 2026-12-13 · 코드 5
+
+- made by cupompu 로고를 배경이 투명한 원본으로 바꿨어요
+
 ## BOX 04 BETA (mg04) — 2026-12-13 · 코드 4
 
 - 앱 이름을 GAME BOX로 바꿨어요 (APK · exe 파일 이름 GameBox, Android 패키지 com.gamebox.app)

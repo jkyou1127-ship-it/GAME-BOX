@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "mg04",
-  "build": "BOX 04",
+  "versionCode": 5,
+  "versionName": "mg05",
+  "build": "BOX 05",
   "beta": true,
-  "notes": "앱 이름을 GAME BOX로 변경",
+  "notes": "made by cupompu 로고 투명 배경",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -22,6 +22,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 5
+    },
     {
       "code": 4
     },
