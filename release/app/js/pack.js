@@ -195,12 +195,12 @@
   /* =========================================================
    * 기억: 숫자 · 거꾸로 숫자 · 위치 · 짝 맞추기
    * ========================================================= */
-  function digitsGame(title, jaum) {
-    const rev = false; const SET = jaum ? 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ' : '0123456789';
+  function digitsGame(title, rev, jaum) {
+    const SET = jaum ? 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ' : '0123456789';
     return function game() {
       const id = LIST.find((g) => g.name === title).id;
       const root = shell(title, frame(`
-        <p class="mg-help">나온 ${jaum ? '자음을' : '숫자를'} <b>그대로</b> 입력하세요. 맞힐 때마다 한 자리씩 길어지고, 틀리면 끝이에요.</p>
+        <p class="mg-help">${rev ? '나온 숫자를 <b>거꾸로</b>' : jaum ? '나온 자음을 <b>그대로</b>' : '나온 숫자를 <b>그대로</b>'} 입력하세요. 맞힐 때마다 한 자리씩 길어지고, 틀리면 끝이에요.</p>
         <div class="mg-tapstat"><span>길이 <b data-v="n">3</b></span></div>
         <div class="mg-letter" data-v="big" style="letter-spacing:.15em">?</div>
         <form class="row mg-opts" data-v="form"><input type="text" inputmode="${jaum ? 'text' : 'numeric'}" autocomplete="off" data-v="in" placeholder="여기에 입력" disabled style="max-width:220px;font-size:1.4rem;text-align:center"><button class="btn primary" type="submit" disabled data-v="ok">확인</button></form>
@@ -226,7 +226,8 @@
     };
   }
   add('digits', 'memory', '숫자 기억', '잠깐 보여 주는 숫자를 외워 그대로 입력하기. 갈수록 길어져요', '3~4개씩 끊어서 전화번호처럼 외우세요.', [5, 7, 9], digitsGame('숫자 기억', false), (b) => `최고 ${b.score}자리`);
-  add('jaumem', 'memory', '자음 기억', '잠깐 보여 주는 자음(ㄱㄴㄷ…)을 외워 그대로 입력하기. 갈수록 길어져요', '소리 내어 "기역 니은 디귿"처럼 읽으며 외우세요.', [4, 6, 8], digitsGame('자음 기억', true), (b) => `최고 ${b.score}자리`);
+  add('revdigits', 'memory', '거꾸로 숫자 기억', '보여 준 숫자를 거꾸로 입력하기. 갈수록 길어져요', '외운 뒤 마지막 숫자부터 머릿속으로 되감아 보세요.', [4, 6, 8], digitsGame('거꾸로 숫자 기억', true), (b) => `최고 ${b.score}자리`);
+  add('jaumem', 'memory', '자음 기억', '잠깐 보여 주는 자음(ㄱㄴㄷ…)을 외워 그대로 입력하기. 갈수록 길어져요', '소리 내어 "기역 니은 디귿"처럼 읽으며 외우세요.', [4, 6, 8], digitsGame('자음 기억', false, true), (b) => `최고 ${b.score}자리`);
 
   function gridmem() {
     const title = '위치 기억'; const id = 'gridmem'; const N = 4;
