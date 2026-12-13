@@ -9,7 +9,8 @@ const Community = (() => {
   const err = (e) => new Error(e && e.code === 'permission-denied' ? '서버 규칙이 이 동작을 허용하지 않아요 (Firestore 규칙을 게시했는지 확인해 주세요)' : e && e.code === 'failed-precondition' ? '서버 설정(색인)이 더 필요해요' : '불러오지 못했어요. 인터넷을 확인해 주세요');
   const can = () => !!(Account.user && !Account.anon);
   const C = {
-    get nick() { try { return localStorage.getItem(NICK_KEY) || ''; } catch (e) { return ''; } },
+    // 닉네임은 계정(uid)별로 기억한다. 다른 계정이나 로그아웃 상태에선 보이지 않는다
+    get nick() { try { return Account.user && localStorage.getItem(NICK_KEY + 'Uid') === Account.user.uid ? localStorage.getItem(NICK_KEY) || '' : ''; } catch (e) { return ''; } },
     can,
     async setNick(nick) {
       nick = String(nick || '').trim();
@@ -17,12 +18,12 @@ const Community = (() => {
       if (!can()) throw new Error('이메일로 로그인한 뒤에 정할 수 있어요');
       const { fb, db, user } = await Account.store();
       try { await fb.setDoc(fb.doc(db, 'profiles', user.uid), { nick, updatedAt: fb.serverTimestamp() }); } catch (e) { throw err(e); }
-      try { localStorage.setItem(NICK_KEY, nick); } catch (e) { /* 무시 */ }
+      try { localStorage.setItem(NICK_KEY, nick); localStorage.setItem(NICK_KEY + 'Uid', user.uid); } catch (e) { /* 무시 */ }
     },
     /** 로그인하면 서버의 닉네임을 불러온다 */
     async loadNick() {
       if (!Account.user) return '';
-      try { const { fb, db, user } = await Account.store(); const s = await fb.getDoc(fb.doc(db, 'profiles', user.uid)); if (s.exists()) { try { localStorage.setItem(NICK_KEY, s.data().nick); } catch (e) { /* 무시 */ } return s.data().nick; } } catch (e) { /* 무시 */ }
+      try { const { fb, db, user } = await Account.store(); const s = await fb.getDoc(fb.doc(db, 'profiles', user.uid)); if (s.exists()) { try { localStorage.setItem(NICK_KEY, s.data().nick); localStorage.setItem(NICK_KEY + 'Uid', user.uid); } catch (e) { /* 무시 */ } return s.data().nick; } } catch (e) { /* 무시 */ }
       return C.nick;
     },
     /** 게임 하나의 상위 20명 */

@@ -1,9 +1,9 @@
 {
-  "versionCode": 17,
-  "versionName": "mg17",
-  "build": "BOX 17",
+  "versionCode": 18,
+  "versionName": "mg18",
+  "build": "BOX 18",
   "beta": true,
-  "notes": "BOX 17: 게임 50종 추가(121종), 모드 탭 분리, 위키 FAQ, 랭킹 자동 등록",
+  "notes": "닉네임 버그 수정",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -31,6 +31,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 18
+    },
     {
       "code": 17
     },

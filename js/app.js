@@ -607,7 +607,7 @@
   // 처음 켰을 때만 자동으로 보여 준다 (이메일 로그인 링크로 들어온 경우는 건너뜀)
   try { if (localStorage.getItem('moum.tour') !== '1' && !Account.isLink(location.href)) setTimeout(() => tourShow(0), 700); } catch (e) { /* 무시 */ }
   document.addEventListener('submit', (ev) => {
-    if (ev.target.dataset.actForm === 'nick') { ev.preventDefault(); Community.setNick($('#nickIn').value).then(() => { toast('닉네임을 저장했어요'); render(); }).catch((e) => { cm.err = e.message; render(); }); return; }
+    if (ev.target.dataset.actForm === 'nick') { ev.preventDefault(); Community.setNick($('#nickIn').value).then(() => { cm.err = ''; toast('닉네임을 저장했어요'); render(); }).catch((e) => { cm.err = e.message; render(); }); return; }
     if (ev.target.dataset.actForm === 'post') { ev.preventDefault(); Community.post($('#postIn').value).then(() => cmLoad()).catch((e) => { cm.err = e.message; render(); }); return; } if (ev.target.dataset.actForm === 'signin') { ev.preventDefault(); account('signIn'); } });
   document.addEventListener('click', (ev) => {
     const nav = ev.target.closest('[data-nav]');
@@ -640,7 +640,7 @@
   const accStatText = () => { const t = { off: '로그아웃 상태', connecting: '연결하는 중…', idle: '동기화됨', syncing: '동기화됨', offline: Account.error || '오프라인', error: Account.error || '오류' }[Account.status] || ''; const w = Account.lastAt && Account.status !== 'offline' && Account.status !== 'error' ? ` (${new Date(Account.lastAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})` : ''; return `· ${t}${w}`; };
   Account.onChange(() => {
     const key = `${!!Account.user}|${Account.anon}|${Account.email}`;
-    if (key !== accKey) { accKey = key; const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if ((state.view === 'settings' && !typing) || state.view === 'community') render(); return; }
+    if (key !== accKey) { accKey = key; cm.nickLoaded = false; cm.err = ''; const typing = document.activeElement && /INPUT/.test(document.activeElement.tagName); if ((state.view === 'settings' || state.view === 'community') && !typing) render(); return; }
     const el = $('#accStat'); if (el) { const t = accStatText(); if (el.textContent !== t) el.textContent = t; }
   });
   Account.onApplied = () => { if (state.view === 'games' && !document.body.classList.contains('mg-open')) render(); toast('다른 기기의 기록을 받았어요'); };
