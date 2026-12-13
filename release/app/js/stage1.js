@@ -202,13 +202,15 @@
     ['mazerun', '미로 탈출', '60초 안에 최대한 많은 미로를 빠져나가기 (방향키 · 쓸어 넘기기)', '출구 쪽을 먼저 보고 막다른 길은 빨리 돌아 나오세요.', [2, 4, 7], maze, 'brain'],
   ];
   const GOALS = (window.PACK_GOALS = window.PACK_GOALS || {});
-  const reg = (list) => list.forEach(([id, name, desc, tip, ref, mk, cat]) => {
-    A.LIST.push({ id, cat, name, desc, tip, o: true, pack: PACK, series: SERIES, m: true, pc: true, r: false });
+  const reg = (list, pack = PACK, series = SERIES) => list.forEach(([id, name, desc, tip, ref, mk, cat]) => {
+    A.LIST.push({ id, cat, name, desc, tip, o: true, pack, series, m: true, pc: true, r: false });
     GOALS[id] = ref; MiniGames.register(id, arcade(id, name, desc, mk), PTS);
   });
   reg(defs);
   const ids = defs.map((d) => d[0]);
-  window.STAGE = { reg(list) { reg(list); list.forEach((d) => ids.push(d[0])); }, W, H };
+  window.STAGE = { reg(list) { reg(list); list.forEach((d) => ids.push(d[0])); }, W, H,
+    /** 새 무료 팩 만들기. 돌려받은 함수로 게임을 넣어요. gift 는 처음 받을 때 한 번 주는 코인 */
+    newPack(id, name, desc, gift) { const my = []; (window.SHOP_PACKS = window.SHOP_PACKS || []).push({ id, name, price: 0, free: true, gift, desc, games: my, store: true }); return (list) => { reg(list, id, name); list.forEach((d) => my.push(d[0])); }; } };
   // 상점에 올려요: 무료 팩은 가격 0 · 자동으로 가진 상태 (free)
   window.SHOP_PACKS = (window.SHOP_PACKS || []).concat([{ id: PACK, name: SERIES, price: 0, free: true, desc: '무료 팩! 규칙이 모두 다른 오락실 게임 모음이에요. 같은 게임을 난이도만 바꿔 늘리지 않아요. 계속 늘어나요.', games: ids, store: true }]);
 })();

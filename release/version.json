@@ -1,15 +1,16 @@
 {
-  "versionCode": 43,
-  "versionName": "mg43",
-  "build": "1.14",
+  "versionCode": 44,
+  "versionName": "mg44",
+  "build": "1.15",
   "beta": false,
-  "notes": "1.14: 오락실 1팩 100종",
+  "notes": "1.15: 사과팩 (2000코인 선물)",
   "files": [
     "index.html",
     "manifest.webmanifest",
     "css/style.css",
     "css/fonts/PretendardVariable.woff2",
     "js/app.js",
+    "js/apple1.js",
     "js/bgm.js",
     "js/bnpack.js",
     "js/community.js",
@@ -45,6 +46,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 44
+    },
     {
       "code": 43
     },
@@ -131,9 +135,6 @@
     },
     {
       "code": 15
-    },
-    {
-      "code": 14
     }
   ]
 }
