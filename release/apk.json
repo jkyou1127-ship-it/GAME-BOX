@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "mg21",
-  "build": "BOX 21",
+  "versionCode": 23,
+  "versionName": "mg23",
+  "build": "BOX 23",
   "beta": true,
-  "notes": ".tfrg 테마 파일"
+  "notes": "로그인 시 닉네임 입력창"
 }
