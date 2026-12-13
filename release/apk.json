@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "mg25",
-  "build": "BOX 25",
+  "versionCode": 26,
+  "versionName": "mg26",
+  "build": "BOX 26",
   "beta": true,
-  "notes": "BOX 25: 리듬 30종 · 퀴즈 · 암호 해독, 수학/타자 정리"
+  "notes": "암산 러시 삭제"
 }
