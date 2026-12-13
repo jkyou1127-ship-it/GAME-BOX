@@ -1,9 +1,9 @@
 {
-  "versionCode": 12,
-  "versionName": "mg12",
-  "build": "BOX 12",
+  "versionCode": 13,
+  "versionName": "mg13",
+  "build": "BOX 13",
   "beta": true,
-  "notes": "웹앱 업데이트 안내 문구",
+  "notes": "로고 배경 투명",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -26,10 +26,10 @@
     "icons/web-192.png",
     "icons/web-512.png"
   ],
-  "only": [
-    "web"
-  ],
   "recent": [
+    {
+      "code": 13
+    },
     {
       "code": 12,
       "only": [

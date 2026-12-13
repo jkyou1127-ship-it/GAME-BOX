@@ -137,9 +137,10 @@ const Theme = (() => {
     // 밝은 강조색 위에는 검은 글자, 어두운 강조색 위에는 흰 글자
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
     root.style.setProperty('--on-accent', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#111' : '#fff');
-    // 'made by cupompu' 로고 판: 강조색 위에 올리고, 어두운 강조색이면 글자색을 뒤집는다
-    root.style.setProperty('--logo-bg', c);
-    root.style.setProperty('--logo-filter', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? 'none' : 'invert(1)');
+    // 'made by cupompu' 로고: 배경은 투명이고, 테마 배경이 어두우면 글자색을 뒤집는다
+    const sf = (skin && skin.bg) || getComputedStyle(root).getPropertyValue('--bg').trim();
+    const [sr, sg, sb] = HEX.test(sf) ? [1, 3, 5].map((i) => parseInt(sf.slice(i, i + 2), 16) / 255) : (mode === 'light' ? [1, 1, 1] : [0.1, 0.1, 0.1]);
+    root.style.setProperty('--logo-filter', 0.2126 * sr + 0.7152 * sg + 0.0722 * sb > 0.45 ? 'none' : 'invert(1)');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = skin ? skin.bg : mode === 'light' ? '#f3f0e6' : '#0f0f0e';
   }
