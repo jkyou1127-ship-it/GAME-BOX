@@ -1,7 +1,7 @@
 {
-  "versionCode": 45,
-  "versionName": "mg45",
-  "build": "1.16",
+  "versionCode": 46,
+  "versionName": "mg46",
+  "build": "1.17",
   "beta": false,
-  "notes": "1.16: 사과팩 34종"
+  "notes": "1.17: 오락실 2팩, 사과팩 구매형, 코인 동기화, 랭킹 삭제, BGM 수정"
 }
