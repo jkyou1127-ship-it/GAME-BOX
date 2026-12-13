@@ -16,12 +16,14 @@ const Modes = (() => {
   for (const [id, t] of Object.entries(window.PACK_REF || {})) REF[id] = PACK_LOW.includes(id) ? { low: 1, t, u: 'ms' } : { t, u: t[2] > 100 ? '점' : '점' };
   const NAME = {}; // id → 이름 (app.js 가 채운다)
   const TIER = ['쉬움', '보통', '어려움'];
-  const meets = (g, score, tier) => (REF[g].low ? score <= REF[g].t[tier] : score >= REF[g].t[tier]);
-  const goalText = (g, tier) => `${REF[g].low ? '' : ''}${REF[g].t[tier]}${REF[g].u} ${REF[g].low ? '이하' : '이상'}`;
+  // 추가팩 게임은 REF 대신 PACK_GOALS(점수 기준, 높을수록 좋음)를 써요
+  const refOf = (g) => REF[g] || (window.PACK_GOALS && window.PACK_GOALS[g] ? { t: window.PACK_GOALS[g], u: '점' } : { t: [1e9, 1e9, 1e9], u: '점' });
+  const meets = (g, score, tier) => { const r = refOf(g); return r.low ? score <= r.t[tier] : score >= r.t[tier]; };
+  const goalText = (g, tier) => { const r = refOf(g); return `${r.t[tier]}${r.u} ${r.low ? '이하' : '이상'}`; };
   const STAGES = ['react', 'tap', 'stop', 'copy', 'aim', 'keys', 'bpm', 'schulte', 'dodge', 'trill', 'simon', 'flick']
     .map((g, i) => ({ g, tier: Math.min(2, Math.floor(i / 4)) }));
 
-  let st = { bossDay: '', bossWins: 0, courseBest: 0, taBest: 0, survBest: 0, special: [], stage: 0, arcadeBest: 0, day: '', missions: [], streak: 0, lastDone: '' };
+  let st = { runBest: {}, bossDay: '', bossWins: 0, courseBest: 0, taBest: 0, survBest: 0, special: [], stage: 0, arcadeBest: 0, day: '', missions: [], streak: 0, lastDone: '' };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 기본값 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } };
 
@@ -125,10 +127,32 @@ const Modes = (() => {
     ta.cur = g; sess = { mode: 'timeattack', g, tier: 0 }; MiniGames.open(g);
   }
   function endTA() { ta.over = true; if (ta.n > st.taBest) { st.taBest = ta.n; ta.newBest = true; save(); } coin(ta.n * 10, '타임 어택'); onChange(); }
+  /* 코인으로 여는 모드 3개: 마라톤 · 리듬 러시 · 팩 챌린지. 상점에서 모드를 사야 열려요 */
+  const owned = (id) => !!(window.Shop && window.Shop.owned(id));
+  const packGames = () => (window.PACK_LIST || []).filter((g) => g.pack && owned(g.pack) && window.PACK_GOALS && window.PACK_GOALS[g.id]).map((g) => g.id);
+  const RUNS = {
+    marathon: { name: '마라톤', lives: 3, total: 10, pool: () => Object.keys(REF), tier: (r) => (r.n < 3 ? 0 : r.n < 7 ? 1 : 2), coin: 15 },
+    rrush: { name: '리듬 러시', lives: 2, total: 0, pool: () => Object.keys(REF).filter((g) => Modes.cat(g) === 'rhythm'), tier: (r) => Math.min(2, Math.floor(r.n / 4)), coin: 12 },
+    packrun: { name: '팩 챌린지', lives: 3, total: 5, pool: packGames, tier: () => 1, coin: 12 },
+  };
+  const runs = {}; let curRun = '';
+  const runOk = (k) => owned('m_' + k);
+  function startRun(k) {
+    const c = RUNS[k]; if (!c || !runOk(k) || !c.pool().length) return false;
+    runs[k] = { n: 0, lives: c.lives, points: 0, log: [], over: false }; curRun = k; nextRun(k); return true;
+  }
+  function nextRun(k = curRun) {
+    const r = runs[k], c = RUNS[k]; if (!r || r.over) return; curRun = k;
+    if ((c.total && r.n >= c.total) || r.lives <= 0) {
+      r.over = true; if (r.points > (st.runBest[k] || 0)) { st.runBest[k] = r.points; r.newBest = true; save(); } coin(Math.round(r.points / c.coin), c.name); onChange(); return;
+    }
+    const ids = c.pool(); let g; do { g = ids[Math.floor(Math.random() * ids.length)]; } while (ids.length > 1 && r.log.length && r.log[r.log.length - 1].g === g);
+    r.cur = g; sess = { mode: 'run', k, g, tier: c.tier(r) }; MiniGames.open(g);
+  }
   MiniGames.onResult((rid, score) => {
     // 난이도 기록: 쉬움(ez)은 모드에 인정하지 않고, 어려움(hd)은 보통과 같은 게임으로 친다
-    if (/ez$/.test(rid) && REF[rid.slice(0, -2)]) return;
-    const id = /hd$/.test(rid) && REF[rid.slice(0, -2)] ? rid.slice(0, -2) : rid;
+    if (/ez$/.test(rid) && (REF[rid.slice(0, -2)] || (window.PACK_GOALS || {})[rid.slice(0, -2)])) return;
+    const id = /hd$/.test(rid) && (REF[rid.slice(0, -2)] || (window.PACK_GOALS || {})[rid.slice(0, -2)]) ? rid.slice(0, -2) : rid;
     trackSpecial(id, score);
     last = null;
     if (!sess || sess.g !== id) return;
@@ -142,6 +166,9 @@ const Modes = (() => {
     } else if (s.mode === 'survival') {
       if (ok) { surv.n++; surv.log.push({ g: id }); surv.tier = Math.min(2, Math.floor(surv.n / 3)); msg = `${surv.n}연속 클리어! 다음 목표: ${TIER[surv.tier]}`; if (surv.n > st.survBest) { st.survBest = surv.n; save(); } }
       else { surv.over = true; msg = `서바이벌 끝! ${surv.n}판 연속`; surv.cur = ''; coin(surv.n * 8, '서바이벌'); }
+    } else if (s.mode === 'run') {
+      const r = runs[s.k]; if (ok) { r.points += (s.tier + 1) * 100; msg = `+${(s.tier + 1) * 100}점 (${TIER[s.tier]} 목표 달성)`; } else { r.lives--; msg = `목표 ${goalText(id, s.tier)} 실패 · 목숨 -1`; }
+      r.log.push({ g: id, ok, tier: s.tier }); r.n++;
     } else if (s.mode === 'boss') {
       if (ok) { boss.n++; boss.log.push(id); if (boss.n >= boss.games.length) { boss.over = true; boss.won = true; st.bossWins++; if (st.bossDay !== today()) { st.bossDay = today(); coin(100, '보스전'); boss.reward = true; } save(); msg = '보스 격파! 🎉'; } else msg = `${boss.n}번째 클리어! 다음 보스가 기다려요`; }
       else { boss.over = true; msg = `보스에게 졌어요. 목표 ${goalText(id, 2)}`; }
@@ -156,11 +183,11 @@ const Modes = (() => {
       if (lvl >= 0) { arc.points += (lvl + 1) * 100; msg = `+${(lvl + 1) * 100}점 (${TIER[lvl]} 목표 달성)`; } else { arc.lives--; msg = `목표 ${goalText(id, 0)} 실패 · 목숨 -1`; }
       arc.log.push({ g: id, lvl }); arc.n++;
     }
-    last = { mode: s.mode, ok, msg };
+    last = { mode: s.mode, ok, msg, k: s.k };
     onChange(msg);
   });
   function prevDay(day) { const [y, m, d] = day.split('-').map(Number); const t = new Date(y, m - 1, d - 1); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; }
   const cancel = () => { sess = null; };
   const Modes = { cat: () => '' };
-  return Object.defineProperties(Modes, Object.getOwnPropertyDescriptors({ STAGES, GIMMICKS, NAME, TIER, goalText, get st() { return st; }, get arc() { return arc; }, get surv() { return surv; }, get last() { return last; }, startSurvival, nextSurvival, startBoss, nextBoss, startCourse, nextCourse, startTA, nextTA, TA_SEC, get boss() { return boss; }, get course() { return course; }, get ta() { return ta; }, resetBoss() { boss = null; }, resetCourse() { course = null; }, resetTA() { ta = null; }, resetSurvival() { surv = null; }, startStage, startMission, startArcade, nextArcade, cancel, ensureDay, onChange(fn) { onChange = fn; }, resetArcade() { arc = null; } }));
+  return Object.defineProperties(Modes, Object.getOwnPropertyDescriptors({ STAGES, GIMMICKS, NAME, TIER, goalText, get st() { return st; }, get arc() { return arc; }, get surv() { return surv; }, get last() { return last; }, startSurvival, nextSurvival, startRun, nextRun, RUNS, runOk, packGames, get runs() { return runs; }, resetRun(k) { delete runs[k]; }, startBoss, nextBoss, startCourse, nextCourse, startTA, nextTA, TA_SEC, get boss() { return boss; }, get course() { return course; }, get ta() { return ta; }, resetBoss() { boss = null; }, resetCourse() { course = null; }, resetTA() { ta = null; }, resetSurvival() { surv = null; }, startStage, startMission, startArcade, nextArcade, cancel, ensureDay, onChange(fn) { onChange = fn; }, resetArcade() { arc = null; } }));
 })();

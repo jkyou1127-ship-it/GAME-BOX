@@ -57,7 +57,8 @@ const MiniGames = (() => {
     star: { name: '별', css: svgCur('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M16 3 L20 12 L30 13 L22.500 20 L25 30 L16 24.500 L7 30 L9.500 20 L2 13 L12 12 Z" fill="#f5c400" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>', 16, 16, 'crosshair') },
     hand: { name: '손가락', css: 'pointer' },
   };
-  const curPref = () => { try { const k = localStorage.getItem('moum.mgCursor'); return CURSORS[k] ? k : 'default'; } catch (e) { return 'default'; } };
+  const curOk = (k) => CURSORS[k] && (!CURSORS[k].req || !!(window.Shop && window.Shop.owned(CURSORS[k].req)));
+  const curPref = () => { try { const k = localStorage.getItem('moum.mgCursor'); return curOk(k) ? k : 'default'; } catch (e) { return 'default'; } };
   function applyCursor(root) {
     const k = curPref(); const c = CURSORS[k].css;
     if (c) { root.dataset.cur = k; root.style.setProperty('--mg-cur', c); } else { delete root.dataset.cur; root.style.removeProperty('--mg-cur'); }
@@ -884,8 +885,10 @@ const MiniGames = (() => {
     register(id, fn, fmt) { GAMES[id] = fn; EXT_FMT[id] = fmt; },
     /** 게임을 만들 때 쓰는 공통 도구 */
     kit: { shell, setCur(c) { cur = c; }, saveBest, bestText, tone, click, audio, esc },
-    cursors: () => Object.entries(CURSORS).map(([id, c]) => ({ id, name: c.name, css: c.css })),
+    cursors: () => Object.entries(CURSORS).map(([id, c]) => ({ id, name: c.name, css: c.css, req: c.req || '' })),
+    /** 포인터 모양 더하기 (js/cursors.js). req 가 있으면 상점에서 그 항목을 사야 써요 */
+    addCursor(id, name, svg, x, y, fb, req) { CURSORS[id] = { name, css: svgCur(svg, x, y, fb || 'crosshair'), req: req || '' }; },
     getCursor: curPref,
-    setCursor(k) { if (CURSORS[k]) { try { localStorage.setItem('moum.mgCursor', k); } catch (e) { /* 무시 */ } } },
+    setCursor(k) { if (curOk(k)) { try { localStorage.setItem('moum.mgCursor', k); } catch (e) { /* 무시 */ } } },
   };
 })();

@@ -4,20 +4,24 @@
  */
 const Shop = (() => {
   const KEY = 'moum.shop';
-  let st = { coins: 0, total: 0, owned: [], log: [] };
+  let st = { coins: 0, total: 0, owned: [], log: [], gift: false };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 기본값 */ }
   if (!Array.isArray(st.owned)) st.owned = []; if (!Array.isArray(st.log)) st.log = [];
+  // 첫 실행 선물: 기본 코인 1000개 (이미 쓰던 사람도 한 번 받아요)
+  if (!st.gift) { st.gift = true; st.coins += 1000; st.total += 1000; st.log.unshift({ n: 1000, why: '기본 코인 선물', at: Date.now() }); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } }
+  const MULT = 5; // 코인 얻는 양 ×5
   const fns = new Set();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 무시 */ } fns.forEach((f) => f()); };
   const S = {
     get coins() { return st.coins; },
     get total() { return st.total; },
+    MULT,
     get log() { return st.log; },
     onChange(fn) { fns.add(fn); },
     /** 코인 얻기 */
     add(n, why = '') {
-      n = Math.floor(Number(n)); if (!(n > 0)) return;
-      st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save();
+      n = Math.floor(Number(n)) * MULT; if (!(n > 0)) return 0;
+      st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return n;
     },
     packs() { return window.SHOP_PACKS || []; },
     owned(id) { return st.owned.includes(id); },

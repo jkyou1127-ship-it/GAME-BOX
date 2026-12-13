@@ -1,9 +1,9 @@
 {
-  "versionCode": 30,
-  "versionName": "mg30",
-  "build": "1.1",
+  "versionCode": 31,
+  "versionName": "mg31",
+  "build": "1.2",
   "beta": false,
-  "notes": "GAME BOX 1기 선언",
+  "notes": "1.2: 기본팩 100, 추가팩 200, 코인 모드 3, 포인터 10",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -13,6 +13,8 @@
     "js/bgm.js",
     "js/community.js",
     "js/config.js",
+    "js/cursors.js",
+    "js/freepacks.js",
     "js/minigames.js",
     "js/modes.js",
     "js/originals.js",
@@ -21,6 +23,7 @@
     "js/pack3.js",
     "js/pack4.js",
     "js/packshop.js",
+    "js/packshop2.js",
     "js/rhythm.js",
     "js/rhythm2.js",
     "js/rhythm3.js",
@@ -44,6 +47,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 31
+    },
     {
       "code": 30
     },
@@ -136,9 +142,6 @@
     },
     {
       "code": 2
-    },
-    {
-      "code": 1
     }
   ]
 }

@@ -23,10 +23,14 @@
   reg('pkshower', 'reflex', '별똥별 사냥', '쏟아지는 별똥별을 최대한 많이 잡기. 20초', '화면 가운데를 중심으로 가까운 별부터 잡으세요.', P.targets('pkshower', '별똥별 사냥', T('⭐', 'multi', 16, 1000, 380, 400, '여기저기 떨어지는 별똥별을 최대한 많이 눌러 잡으세요.')));
   reg('pkecho', 'memory', '메아리 기억', '12칸 순서 기억 (빠르게)', '리듬으로 외우면 길게 갈 수 있어요.', P.seqGame('pkecho', '메아리 기억', { pads: 12, ms: 230, reverse: false }));
 
+  window.PACK_GOALS = Object.assign(window.PACK_GOALS || {}, { pkmeteor: [150, 250, 350], pkthunder: [8, 12, 16], pkgolden: [6, 9, 12], pkmines: [8, 12, 16], pkmaze: [3, 5, 7], pkflash: [550, 650, 750], pkextreme: [550, 650, 750], pkdeep: [150, 250, 350], pkshower: [14, 20, 26], pkecho: [4, 6, 8] });
   window.SHOP_PACKS = [
     { id: PACK, name: '어드벤처 팩', price: 300, desc: '유성우 · 번개 · 심해 · 미궁… 더 빠르고 더 어려운 도전 게임 10종이 열려요.', games: ['pkmeteor', 'pkthunder', 'pkgolden', 'pkmines', 'pkmaze', 'pkflash', 'pkextreme', 'pkdeep', 'pkshower', 'pkecho'] },
     { id: 'rpass', name: 'Rhythm Pass', price: 150, desc: '리듬 게임 BGM(Candy Coated Sprint)과 일반 게임 BGM(Final Lap)을 모든 게임에서 골라 들을 수 있어요. 게임 화면의 🎵 로 켜고 끄고 🔀 로 곡을 바꿔요. (패스가 없어도 리듬 게임은 Candy, 다른 게임은 Final Lap 이 기본으로 나와요.)', games: [] },
     { id: 'bgm3', name: 'BGM · Midnight Arcade Run', price: 200, desc: '새 BGM 한 곡이 모든 게임에서 추가돼요. 게임 화면의 🔀 로 곡을 바꿔요.', games: [] },
     { id: 'bgm4', name: 'BGM · Victory Lap', price: 200, desc: '새 BGM 한 곡이 모든 게임에서 추가돼요. 게임 화면의 🔀 로 곡을 바꿔요.', games: [] },
+    { id: 'm_marathon', kind: 'mode', name: '모드 · 마라톤', price: 400, desc: '랜덤 게임 10판을 이어서! 처음엔 쉬움, 갈수록 보통 · 어려움 목표예요. 목숨 3개. 마라톤 탭이 열려요.', games: [] },
+    { id: 'm_rrush', kind: 'mode', name: '모드 · 리듬 러시', price: 400, desc: '리듬 게임만 끝없이 이어요. 목숨 2개, 4판마다 목표가 올라가요. 리듬 러시 탭이 열려요.', games: [] },
+    { id: 'm_packrun', kind: 'mode', name: '모드 · 팩 챌린지', price: 500, desc: '내가 산 추가팩의 게임만 모아 5판 도전해요. 목숨 3개. 팩을 하나 이상 가지고 있어야 해요. 팩 챌린지 탭이 열려요.', games: [] },
   ];
 })();
