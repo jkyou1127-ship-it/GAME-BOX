@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "mg29",
-  "build": "1.0",
+  "versionCode": 31,
+  "versionName": "mg31",
+  "build": "1.2",
   "beta": false,
-  "notes": "1.0 정식: 베타 종료, 메뉴 음악"
+  "notes": "1.2: 기본팩 100, 추가팩 200, 코인 모드 3, 포인터 10"
 }
