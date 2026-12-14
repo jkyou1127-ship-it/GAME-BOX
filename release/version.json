@@ -1,9 +1,9 @@
 {
-  "versionCode": 58,
-  "versionName": "mg58",
-  "build": "1.29",
+  "versionCode": 59,
+  "versionName": "mg59",
+  "build": "1.30",
   "beta": false,
-  "notes": "에디터 칸 설정 · 팩 나누기 · 제작자",
+  "notes": "BGM 곡 목록 · 미리 듣기",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -60,6 +60,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 59
+    },
     {
       "code": 58
     },
@@ -146,9 +149,6 @@
     },
     {
       "code": 30
-    },
-    {
-      "code": 29
     }
   ]
 }

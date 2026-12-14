@@ -44,7 +44,9 @@
     const root = document.querySelector('.mg');
     if (root) attach(root); else { cur = null; if (!au.paused) stop(); }
   }).observe(document.body, { childList: true, subtree: true });
-  window.Bgm = { stop, get menuOn() { try { return localStorage.getItem('moum.menubgm') !== 'off'; } catch (e) { return true; } }, setMenuOn(v) { ls('moum.menubgm', v ? 'on' : 'off'); window.dispatchEvent(new Event('menubgm-change')); }, TRACKS, owned: () => { const own = (id) => !!(window.Shop && Shop.owned(id)); const o = [4]; if (own('rpass')) o.push(0, 1); if (own('bgm3')) o.push(2); if (own('bgm4')) o.push(3); return o.sort(); }, get track() { const v = ls('moum.bgmTrack'); return v === null || v === '' ? -1 : Number(v); }, setTrack(i) { ls('moum.bgmTrack', i < 0 ? '' : String(i)); }, get on() { return on(); }, setOn(v) { ls('moum.bgm', v ? 'on' : 'off'); } };
+  let pv = null, pvT = 0;
+  const preview = (i) => { try { if (pv) pv.pause(); clearTimeout(pvT); pv = withFallback(new Audio(TRACKS[i].src)); pv.volume = 0.5; const p = pv.play(); if (p && p.catch) p.catch(() => {}); pvT = setTimeout(() => { try { pv.pause(); } catch (e) { /* 무시 */ } }, 7000); } catch (e) { /* 무시 */ } };
+  window.Bgm = { stop, preview, lockOf(i) { return [null, 'rpass', 'bgm3', 'bgm4'][0] || ({ 0: 'rpass', 1: 'rpass', 2: 'bgm3', 3: 'bgm4' }[i] || null); }, get menuOn() { try { return localStorage.getItem('moum.menubgm') !== 'off'; } catch (e) { return true; } }, setMenuOn(v) { ls('moum.menubgm', v ? 'on' : 'off'); window.dispatchEvent(new Event('menubgm-change')); }, TRACKS, owned: () => { const own = (id) => !!(window.Shop && Shop.owned(id)); const o = [4]; if (own('rpass')) o.push(0, 1); if (own('bgm3')) o.push(2); if (own('bgm4')) o.push(3); return o.sort(); }, get track() { const v = ls('moum.bgmTrack'); return v === null || v === '' ? -1 : Number(v); }, setTrack(i) { ls('moum.bgmTrack', i < 0 ? '' : String(i)); }, get on() { return on(); }, setOn(v) { ls('moum.bgm', v ? 'on' : 'off'); } };
 })();
 
 /* 메인 화면 · 메뉴 음악: Pocket Arcade Sunday. 게임을 열면 멈추고 닫으면 다시 나와요. 오른쪽 아래 버튼으로 끄고 켜요. */
