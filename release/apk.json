@@ -1,7 +1,7 @@
 {
-  "versionCode": 57,
-  "versionName": "mg57",
-  "build": "1.28",
+  "versionCode": 58,
+  "versionName": "mg58",
+  "build": "1.29",
   "beta": false,
-  "notes": "BGM 설정 적용"
+  "notes": "에디터 칸 설정 · 팩 나누기 · 제작자"
 }
