@@ -22,7 +22,7 @@ const Account = (() => {
   const A = {
     status: 'off',   // off(로그아웃) | connecting | idle | syncing | offline | error
     error: '',
-    lastAt: 0,
+    lastAt: 0, shopDenied: false,
     onApplied: null, // 서버 기록을 받아 이 기기 기록이 바뀌었을 때 (화면을 다시 그린다)
     get user() { return user; },
     get email() { return user ? user.email || '' : ''; },
@@ -167,8 +167,8 @@ const Account = (() => {
     set('syncing');
     try {
       const doc = { minigames: cleanMinigames(Store.data.minigames), rev: Date.now(), device: deviceLabel(), app: 'game-box', updatedAt: fb.serverTimestamp() };
-      try { await fb.setDoc(ref(), window.Shop ? { ...doc, shop: Shop.snapshot() } : doc); }
-      catch (e) { if (e && e.code === 'permission-denied' && window.Shop) await fb.setDoc(ref(), doc); else throw e; } // 규칙에 shop 이 아직 없으면 기록만 올려요
+      try { await fb.setDoc(ref(), window.Shop ? { ...doc, shop: Shop.snapshot() } : doc); A.shopDenied = false; }
+      catch (e) { if (e && e.code === 'permission-denied' && window.Shop) { A.shopDenied = true; await fb.setDoc(ref(), doc); } else throw e; } // 규칙에 shop 이 아직 없으면 기록만 올려요
       A.lastAt = Date.now(); set('idle');
     } catch (e) {
       set(e && e.code === 'permission-denied' ? 'error' : 'offline', e && e.code === 'permission-denied' ? '서버가 기록 저장을 허용하지 않아요 (Firestore 규칙을 확인해 주세요)' : '인터넷이 연결되면 다시 올려요');

@@ -1,9 +1,9 @@
 {
-  "versionCode": 53,
-  "versionName": "mg53",
-  "build": "1.24",
+  "versionCode": 54,
+  "versionName": "mg54",
+  "build": "1.25",
   "beta": false,
-  "notes": "오락실 2~5팩 +20종, 메이커 팩, 에디터 10코인, BGM 설정",
+  "notes": "상점 동기화 안내",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -58,6 +58,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 54
+    },
     {
       "code": 53
     },
@@ -144,9 +147,6 @@
     },
     {
       "code": 25
-    },
-    {
-      "code": 24
     }
   ]
 }

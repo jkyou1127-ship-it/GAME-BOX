@@ -393,6 +393,7 @@
         <p class="acc-msg small ${Account.status === 'error' ? '' : 'muted'}" id="accMsg">${esc(Account.error || '')}</p>`;
     const acc = Account.user && !Account.anon ? `
         <p>${esc(Account.email)} <span class="muted small" id="accStat">· ${esc(stText[Account.status] || '')}${when}</span></p>
+        ${Account.shopDenied ? '<p class="small" style="color:#e55">⚠ 코인 · 구매 내역이 서버에 저장되지 않아요. Firebase 콘솔 → Firestore → 규칙에 최신 firestore.rules(shop 항목 포함)를 붙여 넣고 게시해 주세요. 기록만 동기화되고 있어요.</p>' : ''}
         <div class="row"><button class="btn" data-act="sync">지금 동기화</button><button class="btn ghost" data-act="signout">로그아웃</button><button class="btn danger" data-act="delete">계정 삭제</button></div>
         <p class="acc-msg small muted" id="accMsg"></p>
         <p class="muted small">같은 계정으로 로그인한 웹 · PC 앱 · Android 앱이 같은 최고 기록을 써요. 기기마다 기록이 다르면 게임마다 더 좋은 기록이 남아요.</p>` : Account.user ? `
