@@ -1,7 +1,7 @@
 {
-  "versionCode": 55,
-  "versionName": "mg55",
-  "build": "1.26",
+  "versionCode": 57,
+  "versionName": "mg57",
+  "build": "1.28",
   "beta": false,
-  "notes": "팩 10종 이상, 영어, 검색 한글 수정"
+  "notes": "BGM 설정 적용"
 }
