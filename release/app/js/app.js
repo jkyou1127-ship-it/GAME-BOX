@@ -406,6 +406,10 @@
         <h4 class="sub">테마</h4>${themeUi()}
         <h4 class="sub">글꼴</h4>
         <div class="seg">${Theme.FONTS.map(([k, l]) => `<button class="${Theme.getFont() === k ? 'on' : ''}" data-act="font" data-font="${k}">${l}</button>`).join('')}</div>
+        <h4 class="sub">배경음악</h4>
+        <div class="seg"><button class="${window.Bgm && Bgm.on ? 'on' : ''}" data-act="bgm-on">게임 BGM 켬</button><button class="${window.Bgm && !Bgm.on ? 'on' : ''}" data-act="bgm-off">끔</button></div>
+        <div class="seg">${window.Bgm ? `<button class="${Bgm.track < 0 ? 'on' : ''}" data-act="bgm-track" data-i="-1">자동</button>` + Bgm.owned().map((i) => `<button class="${Bgm.track === i ? 'on' : ''}" data-act="bgm-track" data-i="${i}">${esc(Bgm.TRACKS[i].name)}</button>`).join('') : ''}</div>
+        <p class="muted small">게임을 하는 동안 나오는 음악이에요. 곡은 상점에서 더 살 수 있어요.</p>
         <h4 class="sub">게임 안 마우스 포인터</h4>
         <div class="seg">${curChips}</div>
         <p class="muted small">미니게임을 하는 동안 마우스 포인터 모양이에요 (컴퓨터에서만 보여요).</p>
@@ -523,6 +527,7 @@
   const ACTS = {
     pwa: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* 무시 */ } installEvt = null; render(); },
     'theme-skin': (el) => { Theme.set({ skin: el.dataset.skin }); render(); },
+    'bgm-on': () => { Bgm.setOn(true); render(); }, 'bgm-off': () => { Bgm.setOn(false); if (window.Bgm) Bgm.stop(); render(); }, 'bgm-track': (el) => { Bgm.setTrack(Number(el.dataset.i)); render(); },
     'theme-mode': (el) => { Theme.set({ mode: el.dataset.mode }); render(); },
     'theme-accent': (el) => { Theme.set(Theme.current.skin ? { skinAccent: el.dataset.accent } : { accent: el.dataset.accent }); render(); },
     'theme-copy': async (el) => {

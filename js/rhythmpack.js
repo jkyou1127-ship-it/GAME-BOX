@@ -18,7 +18,7 @@
   /* 박자 엔진: 노트 시간표 → 판정. cfg 로 입력 규칙만 바꿔요 */
   const gen = (cfg) => (a) => {
     const ctl = { bpm: cfg.bpm }; const lead = cfg.lead || 1.2; const N = cfg.n || 40; const sched = cfg.sched ? cfg.sched() : null;
-    let T = -1.4; let nextT = 0.7; let idx = 0; let notes = []; let score = 0; let lives = 5; let combo = 0; let fb = ''; let fbT = 0; let endT = 0; let over = false; let sx = 0; let sy = 0; let active = null;
+    let T = -1.4; let nextT = 0.7; let idx = 0; let notes = []; let score = 0; let lives = cfg.lives || 5; let combo = 0; let fb = ''; let fbT = 0; let endT = 0; let over = false; let sx = 0; let sy = 0; let active = null;
     const fin = () => { if (!over) { over = true; a.end(); } };
     const lose = (why) => { lives--; combo = 0; fb = why; fbT = 0.5; a.beep(120, 0.08); if (lives <= 0) fin(); };
     const spawn = () => { while (idx < N) { let t; let spec; if (sched) { if (idx >= sched.length) { idx = N; break; } spec = sched[idx]; t = spec.t; } else { t = nextT; spec = cfg.mk(idx); } if (t - lead > T) break; (Array.isArray(spec) ? spec : [spec]).forEach((s) => notes.push({ t, i: idx, done: false, cnt: 0, ...s })); idx++; if (!sched) nextT += cfg.gap ? cfg.gap(idx, ctl.bpm) : 60 / ctl.bpm; } };

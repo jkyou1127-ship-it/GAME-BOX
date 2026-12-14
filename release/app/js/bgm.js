@@ -7,7 +7,7 @@
   // 파일이 앱 · 사이트에 없거나 받지 못하면 서버(release/app/assets)에서 받아요
   const REMOTE = 'https://raw.githubusercontent.com/jkyou1127-ship-it/mini-game-moum/claude/affectionate-bohr-3si2e9/release/app/';
   const withFallback = (el) => { el.addEventListener('error', () => { const s = el.currentSrc || el.src || ''; if (s && !s.startsWith(REMOTE)) { const m = s.match(/assets\/[^/?#]+\.mp3/); if (m) { el.src = REMOTE + m[0]; try { el.load(); } catch (e) { /* 무시 */ } } } }); return el; };
-  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }];
+  const TRACKS = [{ src: 'assets/bgm.mp3', name: 'Candy Coated Sprint' }, { src: 'assets/bgm2.mp3', name: 'Final Lap' }, { src: 'assets/bgm3.mp3', name: 'Midnight Arcade Run' }, { src: 'assets/bgm4.mp3', name: 'Victory Lap' }, { src: 'assets/bgm5.mp3', name: 'Pocket Arcade Sunday' }];
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 무시 */ } return null; };
   const au = withFallback(new Audio()); au.loop = true; au.preload = 'auto'; au.volume = 0.45;
   const on = () => ls('moum.bgm') !== 'off';
@@ -28,8 +28,8 @@
     if (root.dataset.bgm) return; root.dataset.bgm = '1';
     const own = (id) => !!(window.Shop && Shop.owned(id));
     const def = isRhythm(root) ? 0 : 1;
-    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3);
-    let ti = Number(ls('moum.bgmTrack')); if (!avail.includes(ti)) ti = def;
+    const avail = own('rpass') ? [0, 1] : [def]; if (own('bgm3')) avail.push(2); if (own('bgm4')) avail.push(3); avail.push(4);
+    const svt = ls('moum.bgmTrack'); let ti = svt === null || svt === '' ? -1 : Number(svt); if (!avail.includes(ti)) ti = def;
     const pass = avail.length > 1;
     const head = root.querySelector('.mg-head'); if (!head) return;
     const mk = (t) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.type = 'button'; b.textContent = t; head.insertBefore(b, head.querySelector('[data-mg="close"]')); return b; };
@@ -44,7 +44,7 @@
     const root = document.querySelector('.mg');
     if (root) attach(root); else { cur = null; if (!au.paused) stop(); }
   }).observe(document.body, { childList: true, subtree: true });
-  window.Bgm = { stop };
+  window.Bgm = { stop, TRACKS, owned: () => { const own = (id) => !!(window.Shop && Shop.owned(id)); const o = [4]; if (own('rpass')) o.push(0, 1); if (own('bgm3')) o.push(2); if (own('bgm4')) o.push(3); return o.sort(); }, get track() { const v = ls('moum.bgmTrack'); return v === null || v === '' ? -1 : Number(v); }, setTrack(i) { ls('moum.bgmTrack', i < 0 ? '' : String(i)); }, get on() { return on(); }, setOn(v) { ls('moum.bgm', v ? 'on' : 'off'); } };
 })();
 
 /* 메인 화면 · 메뉴 음악: Pocket Arcade Sunday. 게임을 열면 멈추고 닫으면 다시 나와요. 오른쪽 아래 버튼으로 끄고 켜요. */
