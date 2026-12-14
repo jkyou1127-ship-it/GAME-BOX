@@ -15,7 +15,7 @@
   const peel = (a) => { const pts = []; for (let i = 0; i < 160; i++) { const t = i / 160; const r = 110 - t * 90; pts.push({ x: W / 2 + Math.cos(t * 16) * r, y: 240 + Math.sin(t * 16) * r }); } let k = 0; let dn = false; let tl = 25; let off = 0; return {
     update(dt) { tl -= dt; if (tl <= 0) a.end(); },
     draw() { const c = a.c; apple(c, W / 2, 240, 118, '#c33'); c.strokeStyle = '#efc'; c.lineWidth = 8; c.beginPath(); pts.forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); c.strokeStyle = '#4d8'; c.lineWidth = 8; c.beginPath(); pts.slice(0, k).forEach((p, i) => { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.stroke(); txt(c, `껍질을 바깥에서 안쪽으로 끊기지 않게 따라가요 · ${Math.ceil(tl)}초`, W / 2, 24, '#9aa', 12); void off; },
-    hit(p) { if (k < pts.length && d2(p.x, p.y, pts[k].x, pts[k].y) < 22 * 22) { while (k < pts.length - 1 && d2(p.x, p.y, pts[k + 1].x, pts[k + 1].y) < 22 * 22) k++; k++; a.set(k / 1.6); } else if (dn && k > 0 && d2(p.x, p.y, pts[k - 1].x, pts[k - 1].y) > 40 * 40) { a.end(); } if (k >= pts.length) a.end(); }, down(p) { dn = true; this.hit(p); }, move(p) { if (dn) this.hit(p); }, up() { dn = false; } }; };
+    hit(p) { if (k < pts.length && d2(p.x, p.y, pts[k].x, pts[k].y) < 22 * 22) { while (k < pts.length - 1 && d2(p.x, p.y, pts[k + 1].x, pts[k + 1].y) < 22 * 22) k++; k++; a.set(k / 1.6); } else if (dn && k > 0 && d2(p.x, p.y, pts[k - 1].x, pts[k - 1].y) > 40 * 40) { a.end(); } if (k >= pts.length) { a.set(100 + Math.round(tl * 4)); a.end(); } }, down(p) { dn = true; this.hit(p); }, move(p) { if (dn) this.hit(p); }, up() { dn = false; } }; };
 
   const halve = (a) => { let rd = 0; let tot = 0; let drag = null; let ap = null; let msg = ''; const nw = () => { ap = { x: 130 + Math.random() * 100, y: 200 + Math.random() * 80, r: 70 + Math.random() * 25 }; }; nw(); return {
     update() {}, draw() { const c = a.c; apple(c, ap.x, ap.y, ap.r, '#d33'); if (drag) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(drag.x0, drag.y0); c.lineTo(drag.x, drag.y); c.stroke(); } txt(c, `사과를 정확히 반으로 가르는 선을 그어요 (가운데를 지나게) · ${rd + 1}/5 ${msg}`, W / 2, 24, '#9aa', 12); },
@@ -100,7 +100,7 @@
     down(p) { const x = Math.floor((p.x - 28) / s); const y = Math.floor((p.y - 80) / s); if (x < 0 || y < 0 || x >= N || y >= N) return; const i = y * N + x; ang[i] = (ang[i] + 1) % 4; if (x < N - 1) ang[i + 1] = (ang[i + 1] + 1) % 4; a.beep(300, 0.02); if (ang.every((v) => v === 0)) { n++; a.set(n); tl += 20; nw(); a.beep(900, 0.1); } } }; };
 
   REG([
-    ['applepeel', '사과 껍질 깎기', '사과 껍질 소용돌이를 바깥에서 안쪽으로 끊기지 않게 손가락으로 따라가기', '속도보다 선에서 벗어나지 않는 게 중요해요.', [40, 80, 120], peel, 'sense'],
+    ['applepeel', '사과 껍질 깎기', '사과 껍질 소용돌이를 바깥에서 안쪽으로 끊기지 않게 손가락으로 따라가기. 완주하면 남은 시간 1초당 4점이 더해져요', '빨리 끝낼수록 남은 시간만큼 점수가 더해져요. 그래도 선에서 벗어나지 않는 게 중요해요.', [40, 80, 120], peel, 'sense'],
     ['applehalf', '사과 반으로', '사과를 정확히 반으로 가르는 선을 긋기. 5개', '사과의 가운데를 지나는 선을 길게 그으세요.', [20, 35, 45], halve, 'sense'],
     ['appleripe', '익은 사과 따기', '떨어지는 사과 중 빨간 익은 사과만 누르기. 초록 · 갈색은 누르면 끝', '색을 읽기보다 빨간색만 보세요.', [10, 25, 50], pickripe, 'reflex'],
     ['applesize', '사과 크기 순서', '작은 사과부터 큰 사과 순서로 누르기. 갈수록 많아져요', '가장 작은 것부터 눈으로 먼저 훑으세요.', [2, 5, 9], sizeorder, 'sense'],

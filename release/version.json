@@ -1,9 +1,9 @@
 {
-  "versionCode": 54,
-  "versionName": "mg54",
-  "build": "1.25",
+  "versionCode": 55,
+  "versionName": "mg55",
+  "build": "1.26",
   "beta": false,
-  "notes": "상점 동기화 안내",
+  "notes": "팩 10종 이상, 영어, 검색 한글 수정",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -18,11 +18,13 @@
     "js/arcade5.js",
     "js/arcade6.js",
     "js/arcade7.js",
+    "js/arcade8.js",
     "js/bgm.js",
     "js/bnpack.js",
     "js/config.js",
     "js/cursors.js",
     "js/editor.js",
+    "js/i18n.js",
     "js/labpack.js",
     "js/minigames.js",
     "js/modehud.js",
@@ -58,6 +60,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 55
+    },
     {
       "code": 54
     },
@@ -144,9 +149,6 @@
     },
     {
       "code": 26
-    },
-    {
-      "code": 25
     }
   ]
 }

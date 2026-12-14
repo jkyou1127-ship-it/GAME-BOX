@@ -39,7 +39,7 @@
     const d = devOf(g);
     if (g.x === 'm') return '<i class="mg-pc" title="PC 전용 (모바일에서는 안 돼요)">PC</i><i class="mg-m no" title="모바일에서는 안 돼요">M</i>';
     if (g.x === 'pc') return '<i class="mg-m" title="모바일 전용 (PC에서는 안 돼요)">M</i><i class="mg-pc no" title="PC에서는 안 돼요">PC</i>';
-    return d.m && d.pc ? '<i class="mg-cross" title="모바일 · PC 모두 원활">CROSS</i>' : d.m ? '<i class="mg-m" title="모바일(터치) 권장">M</i>' : '<i class="mg-pc" title="PC(키보드 · 마우스) 권장">PC</i>';
+    return d.m && d.pc ? '<i class="mg-m" title="모바일 · PC 모두 원활">M</i>' : d.m ? '<i class="mg-m" title="모바일(터치) 권장">M</i>' : '<i class="mg-pc" title="PC(키보드 · 마우스) 권장">PC</i>';
   };
   /* 분류 표시: 리듬은 R 마크, 나머지는 글자 태그 */
   const catTag = (g) => { const t = TAGS[g.r ? 'rhythm' : g.cat]; return g.r ? '<i class="mg-r" title="리듬게임">R</i>' : `<i class="mg-tag ${t[1]}">${t[0]}</i>`; };
@@ -93,7 +93,7 @@
     const cats = [['all', '전체'], ['fav', '★ 즐겨찾기'], ...MG_CATS];
     const inCat = (g, k) => (k === 'all' ? true : k === 'fav' ? f.includes(g.id) : mgIn(g, k));
     const chips = cats.map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l} <span>${ML.filter((g) => inCat(g, k)).length}</span></button>`).join('');
-    const devs = [['all', '기기 전체'], ['m', 'M 모바일'], ['pc', 'PC'], ['cross', 'CROSS']].map(([k, l]) => `<button class="${dev === k ? 'on' : ''}" data-act="dev" data-dev="${k}">${l}</button>`).join('');
+    const devs = [['all', '기기 전체'], ['m', 'M 모바일'], ['pc', 'PC']].map(([k, l]) => `<button class="${dev === k ? 'on' : ''}" data-act="dev" data-dev="${k}">${l}</button>`).join('');
     const okDev = (g) => { const d = devOf(g); return dev === 'all' || (dev === 'cross' ? d.m && d.pc : dev === 'm' ? d.m : d.pc); };
     const list = ML.filter((g) => (!state.ser || serOf(g) === state.ser) && inCat(g, c) && okDev(g) && (!q || (g.name + ' ' + g.desc + ' ' + TAGS[g.r ? 'rhythm' : g.cat][0]).toLowerCase().includes(q)));
     const sorted = state.sort === 'played' ? list.slice().sort((a, b) => hasRec(b) - hasRec(a)) : state.sort === 'new' ? list.slice().reverse() : list;
@@ -111,7 +111,7 @@
         <div class="seg mg-cats chiprow" role="tablist">${chips}</div>
         <div class="seg chiprow">${devs}</div>
         ${sorted.length || home ? body : '<p class="muted">조건에 맞는 게임이 없어요</p>'}
-        <p class="muted small">칸을 누르면 시작하고, ☆ 를 누르면 즐겨찾기에 담아요. 앞의 태그는 분류예요 · <i class="mg-m">M</i> 모바일(터치) 권장 · <i class="mg-pc">PC</i> PC(키보드 · 마우스) 권장 · <i class="mg-cross">CROSS</i> 모바일 · PC 모두 원활 · <i class="mg-m no">M</i> 빨간 글씨는 그 기기에서 안 되는 게임이에요. 설명은 칸에 마우스를 올리거나 위키에서 볼 수 있어요. 최고 기록은 이 기기에 저장돼요.</p>
+        <p class="muted small">칸을 누르면 시작하고, ☆ 를 누르면 즐겨찾기에 담아요. 앞의 태그는 분류예요 · <i class="mg-m">M</i> 모바일(터치) 권장 · <i class="mg-pc">PC</i> PC(키보드 · 마우스) 권장 · <i class="mg-m no">M</i> 빨간 글씨는 그 기기에서 안 되는 게임이에요. 설명은 칸에 마우스를 올리거나 위키에서 볼 수 있어요. 최고 기록은 이 기기에 저장돼요.</p>
       </section>`;
   }
 
@@ -217,7 +217,7 @@
         ${own ? (p.kind === 'mode' ? '<p class="small">위쪽 탭에서 플레이해요.</p>' : p.kind === 'cursor' ? '<p class="small">설정 > 게임 포인터에서 골라요.</p>' : p.games.length ? `<p class="small">게임 탭의 <b>${esc(p.name)}</b> 시리즈에서 플레이해요.</p><button class="btn" data-act="pack-go" data-ser="${esc(p.name)}">게임 보러 가기</button>` : '<p class="small">어떤 게임을 열어도 위쪽 🎵 로 끄고 켜고, 🔀 로 곡을 바꿀 수 있어요.</p>') : `<button class="btn primary" data-act="buy" data-pack="${p.id}"${can ? '' : ' disabled'}>${can ? '구매하기' : `코인이 ${p.price - Shop.coins}개 모자라요`}</button>`}</div>`; }).join('');
     const log = Shop.log.slice(0, 8).map((x) => `<li><span>${x.n > 0 ? '+' : ''}${x.n} 🪙</span> <span class="muted small">${esc(x.why)}</span></li>`).join('');
     return `<div class="view-head"><h1>상점</h1><span class="coin">🪙 ${Shop.coins}</span></div>
-      <section class="panel"><p class="muted small">게임을 하고 모드를 깨면 코인이 쌓여요. 새 최고 기록 +50 · 보통 플레이 +15 · 스테이지 +100 · 미션 +150 · 보스전 +500 (처음 1000코인은 선물!). 코인과 구매 내역은 이 기기에만 저장돼요.</p>
+      <section class="panel"><p class="muted small">게임을 하고 모드를 깨면 코인이 쌓여요. 새 최고 기록 +50 · 보통 플레이 +15 · 스테이지 +100 · 미션 +150 · 보스전 +500 (처음 1000코인은 선물!). 코인과 구매 내역은 로그인하면 계정과 동기화돼요.</p>
         <div class="packs">${cards || '<p class="muted">준비 중이에요</p>'}</div>
         <h4 class="sub">최근 코인</h4>${log ? `<ul class="coinlog">${log}</ul>` : '<p class="muted small">아직 없어요. 게임을 해 보세요!</p>'}</section>`;
   }
@@ -257,14 +257,14 @@
     { t: '업데이트 · 설치', k: '업데이트 apk exe 웹앱 설치 ios', b: `<ul><li>웹: 열 때마다 최신 버전을 써요. 새 버전이 있으면 안내 문구가 떠요.</li><li>Android(APK) · PC(exe): 설정의 <b>켤 때 새 버전을 바로 받기</b>가 켜져 있으면 자동으로 업데이트해요.</li><li>iOS: Safari → 공유 → 홈 화면에 추가.</li><li>로고 아래 배지 = 사용 중인 플랫폼(android · pc · ios · wedapp)과 버전 코드명이에요.</li></ul>` },
   ];
   const gameWiki = () => MG_LIST.map((g) => { const [tag, cls] = TAGS[g.r ? 'rhythm' : g.cat];
-    return { t: g.name, k: `${g.name} ${tag} ${g.desc}`, g, b: `<p>${esc(g.desc)}</p><p class="small">💡 ${esc(g.tip || TIPS[g.id] || '')}</p><p class="muted small">${(() => { const d = devOf(g); return g.x === 'm' ? 'PC 전용 (모바일에서는 안 돼요)' : g.x === 'pc' ? '모바일 전용 (PC에서는 안 돼요)' : d.m && d.pc ? 'CROSS: 모바일 · PC 모두 원활' : d.m ? '모바일(터치) 권장' : 'PC(키보드 · 마우스) 권장'; })()}</p><p class="small muted">모드 목표: ${Modes.TIER.map((t, i) => `${t} ${Modes.goalText(g.id, i)}`).join(' · ')}</p><button class="btn sm" data-act="mg-open" data-game="${g.id}">이 게임 하기</button>`, pre: catTag(g) }; });
+    return { t: g.name, k: `${g.name} ${tag} ${g.desc}`, g, b: `<p>${esc(g.desc)}</p><p class="small">💡 ${esc(g.tip || TIPS[g.id] || '')}</p><p class="muted small">${(() => { const d = devOf(g); return g.x === 'm' ? 'PC 전용 (모바일에서는 안 돼요)' : g.x === 'pc' ? '모바일 전용 (PC에서는 안 돼요)' : d.m && d.pc ? 'M: 모바일 권장 (PC에서도 돼요)' : d.m ? '모바일(터치) 권장' : 'PC(키보드 · 마우스) 권장'; })()}</p><p class="small muted">모드 목표: ${Modes.TIER.map((t, i) => `${t} ${Modes.goalText(g.id, i)}`).join(' · ')}</p><button class="btn sm" data-act="mg-open" data-game="${g.id}">이 게임 하기</button>`, pre: catTag(g) }; });
   const FAQ = [
     { t: '기록은 어디에 저장돼요?', k: '기록 저장 로그인 동기화', b: '기본은 이 기기에 저장돼요. 설정에서 이메일로 로그인하면 계정에 올라가서 다른 기기에서도 이어져요. 백업 파일은 없고 계정끼리만 옮겨요.' },
     { t: '로그인 없이도 할 수 있나요?', k: '로그인 게스트', b: '네, 모든 게임을 로그인 없이 할 수 있어요.' },
     { t: '기록이 사라졌어요', k: '기록 삭제 초기화', b: '브라우저 데이터를 지우면 이 기기 기록도 지워져요. 로그인해 두면 복구돼요. 키 누르기는 규칙이 바뀌어 베타 중 한 번 초기화했어요.' },
     { t: '업데이트는 어떻게 하나요?', k: '업데이트 새 버전', b: '웹은 새 버전이 나오면 알림 띠가 떠요. 누르면 새로고침돼요. 앱(APK)과 PC(EXE)는 설정에서 업데이트를 확인해요.' },
-    { t: 'M · PC · CROSS 표시는 뭐예요?', k: '모바일 pc cross 기기', b: 'M은 모바일 권장, PC는 PC 권장, CROSS는 둘 다 원활해요. 빨간 취소선 글자는 그 기기에서 하기 어렵다는 뜻이에요.' },
-    { t: '코인은 어떻게 모아요?', k: '코인 상점 추가팩 구매', b: '게임을 끝낼 때마다 15개(새 최고 기록이면 50개), 스테이지 100 · 미션 150 · 보스전 500 같은 보상을 받아요. 처음에 1000코인을 선물로 줘요. 상점 탭에서 추가팩을 살 수 있어요. 코인은 이 기기에만 저장돼요.' },
+    { t: 'M · PC 표시는 뭐예요?', k: '모바일 pc 기기', b: 'M은 모바일(터치) 권장이고 PC에서도 되는 게임이에요. PC는 PC 전용 느낌의 게임이에요. 빨간 취소선 글자는 그 기기에서 하기 어렵다는 뜻이에요.' },
+    { t: '코인은 어떻게 모아요?', k: '코인 상점 추가팩 구매', b: '게임을 끝낼 때마다 15개(새 최고 기록이면 50개), 스테이지 100 · 미션 150 · 보스전 500 같은 보상을 받아요. 처음에 1000코인을 선물로 줘요. 상점 탭에서 추가팩을 살 수 있어요. 코인과 구매 내역은 로그인하면 계정과 동기화돼요.' },
     { t: '시리즈로 보기가 뭐예요?', k: '시리즈 묶음 전체 보기', b: '비슷한 게임을 묶어 보여 줘요. 시리즈를 눌러 안으로 들어가고, 위쪽 "전체 보기"를 누르면 모든 게임을 한 번에 봐요. 검색이나 필터를 쓰면 자동으로 전체 목록이 나와요.' },
     { t: 'R 마크는요?', k: '리듬 R', b: '리듬 게임이에요. 나머지는 순발 · 감각 · 두뇌 · 기억 태그가 앞에 붙어요.' },
     { t: '난이도는 어디서 바꿔요?', k: '난이도 쉬움 어려움', b: '일부 게임은 시작 화면 위에 쉬움 · 보통 · 어려움 버튼이 있어요. 난이도마다 기록이 따로 저장돼요.' },
@@ -407,6 +407,9 @@
         <h4 class="sub">테마</h4>${themeUi()}
         <h4 class="sub">글꼴</h4>
         <div class="seg">${Theme.FONTS.map(([k, l]) => `<button class="${Theme.getFont() === k ? 'on' : ''}" data-act="font" data-font="${k}">${l}</button>`).join('')}</div>
+        <h4 class="sub">언어 / Language</h4>
+        <div class="seg"><button class="${!window.I18N || I18N.get() === 'ko' ? 'on' : ''}" data-act="lang" data-l="ko">한국어</button><button class="${window.I18N && I18N.get() === 'en' ? 'on' : ''}" data-act="lang" data-l="en">English</button></div>
+        <p class="muted small">English: menus, settings, shop and buttons are translated. Game names and descriptions are still in Korean for now.</p>
         <h4 class="sub">배경음악</h4>
         <div class="seg"><button class="${window.Bgm && Bgm.on ? 'on' : ''}" data-act="bgm-on">게임 BGM 켬</button><button class="${window.Bgm && !Bgm.on ? 'on' : ''}" data-act="bgm-off">끔</button></div>
         <div class="seg">${window.Bgm ? `<button class="${Bgm.track < 0 ? 'on' : ''}" data-act="bgm-track" data-i="-1">자동</button>` + Bgm.owned().map((i) => `<button class="${Bgm.track === i ? 'on' : ''}" data-act="bgm-track" data-i="${i}">${esc(Bgm.TRACKS[i].name)}</button>`).join('') : ''}</div>
@@ -528,6 +531,7 @@
   const ACTS = {
     pwa: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* 무시 */ } installEvt = null; render(); },
     'theme-skin': (el) => { Theme.set({ skin: el.dataset.skin }); render(); },
+    lang: (el) => { if (window.I18N) I18N.set(el.dataset.l); },
     'bgm-on': () => { Bgm.setOn(true); render(); }, 'bgm-off': () => { Bgm.setOn(false); if (window.Bgm) Bgm.stop(); render(); }, 'bgm-track': (el) => { Bgm.setTrack(Number(el.dataset.i)); render(); },
     'theme-mode': (el) => { Theme.set({ mode: el.dataset.mode }); render(); },
     'theme-accent': (el) => { Theme.set(Theme.current.skin ? { skinAccent: el.dataset.accent } : { accent: el.dataset.accent }); render(); },
@@ -682,7 +686,7 @@
     { t: 'GAME BOX 에 오신 걸 환영해요 🎮', b: '리듬 · 순발 · 감각 · 두뇌 · 기억까지, 짧게 즐기는 미니게임 모음이에요. 1분이면 둘러볼 수 있어요.' },
     { t: '게임', nav: 'games', b: '카드를 누르면 바로 시작해요. 카드 앞의 태그는 분류고, 위쪽 버튼으로 분류별로 걸러 볼 수 있어요. 최고 기록은 카드 아래에 남아요.' },
     { t: '모드', nav: 'modes', b: '모드 탭에는 모드 목록만 있어요. 모드를 누르면 따로 화면이 열려서 거기서 진행해요 (미니게임과 같은 방식). 스테이지 · 미션 · 아케이드 · 서바이벌 · 보스전 · 타임 어택과 도전 모드가 있고, 🔒는 상점에서 코인으로 열어요.' },
-    { t: '상점', nav: 'shop', b: '게임을 하면 코인이 쌓여요. 코인으로 추가팩을 사면 새 게임 10종이 열려요. 코인은 이 기기에만 저장돼요.' },
+    { t: '상점', nav: 'shop', b: '게임을 하면 코인이 쌓여요. 코인으로 추가팩을 사면 새 게임 10종이 열려요. 코인과 구매 내역은 로그인하면 계정과 동기화돼요.' },
     { t: '위키', nav: 'wiki', b: '게임마다 하는 법과 공략, 모드 목표 점수가 정리돼 있어요. 검색도 돼요.' },
     { t: '설정', nav: 'settings', b: '테마 20종과 테마 에디터, 로그인 · 기록 동기화, 업데이트 확인이 여기 있어요. 로그인하면 다른 기기에서도 기록이 이어져요.' },
     { t: '업데이트 로그', nav: 'changelog', b: '새 버전에서 바뀐 점이 쌓여요. 베타 기간 기록은 접었다 펼 수 있어요. 이제 게임을 즐겨 보세요!' },
@@ -717,7 +721,16 @@
     const el = ev.target.closest('[data-act]');
     if (el && ACTS[el.dataset.act]) ACTS[el.dataset.act](el);
   });
+  /* 한글 입력 중(조합 중)에는 화면을 다시 그리지 않아요. 다시 그리면 글자가 ㅎ ㅏ ㄴ 처럼 풀어져 써져요 */
+  const searchRender = (t) => {
+    const g = t.id === 'gameQ';
+    if (g) state.gq = t.value; else state.wq = t.value;
+    const pos = t.selectionStart; render();
+    const n = $(g ? '#gameQ' : '#wikiQ'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* 무시 */ } }
+  };
+  document.addEventListener('compositionend', (ev) => { if (ev.target.id === 'gameQ' || ev.target.id === 'wikiQ') searchRender(ev.target); });
   document.addEventListener('input', (ev) => {
+    if ((ev.target.id === 'gameQ' || ev.target.id === 'wikiQ') && ev.isComposing) { if (ev.target.id === 'gameQ') state.gq = ev.target.value; else state.wq = ev.target.value; return; }
     if (ev.target.id === 'gameQ') { state.gq = ev.target.value; const pos = ev.target.selectionStart; render(); const n = $('#gameQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (ev.target.id !== 'wikiQ') return;
     state.wq = ev.target.value; const pos = ev.target.selectionStart; render();
