@@ -1,7 +1,7 @@
 {
-  "versionCode": 60,
-  "versionName": "mg60",
-  "build": "1.31",
+  "versionCode": 61,
+  "versionName": "mg61",
+  "build": "1.32",
   "beta": false,
-  "notes": "장터(코인 거래)"
+  "notes": "장터 가격 제안"
 }
