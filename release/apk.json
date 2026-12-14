@@ -1,7 +1,7 @@
 {
-  "versionCode": 52,
-  "versionName": "mg52",
-  "build": "1.23",
+  "versionCode": 53,
+  "versionName": "mg53",
+  "build": "1.24",
   "beta": false,
-  "notes": "모드 전용 UI · 테마 20종 · 에디터 템플릿"
+  "notes": "오락실 2~5팩 +20종, 메이커 팩, 에디터 10코인, BGM 설정"
 }
