@@ -291,7 +291,7 @@
     const item = (c, i) => {
       const only = Array.isArray(c.only) && c.only.length ? c.only.map((t) => plats[t] || t).join(' · ') + ' 전용' : '';
       const mine = Updater.PLATFORM.matches(c.only);
-      const hot = (i === 0 ? '<i class="lg-tag new">NEW</i>' : '') + (c.games >= 30 ? '<i class="lg-tag big">BIG mini game UP!</i>' : '') + (c.store ? '<i class="lg-tag big">STORE UP!</i>' : '');
+      const hot = (i === 0 ? '<i class="lg-tag new">NEW</i>' : '') + (c.games >= 30 ? '<i class="lg-tag big">BIG mini game UP!</i>' : '') + (c.store ? '<i class="lg-tag big">STORE UP!</i>' : '') + (c.mini ? '<i class="lg-tag big">MINI UP!</i>' : '');
       const body = `<ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
       return `<article class="lg ${i === 0 ? 'latest' : ''} ${mine ? '' : 'other'}"><span class="lg-dot"></span>
         <header><b class="lg-ver">${esc(c.version)}</b>${hot}${c.version === CODENAME ? '<i class="lg-tag now">지금 버전</i>' : ''}${only ? `<i class="lg-tag only">${esc(only)}</i>` : ''}

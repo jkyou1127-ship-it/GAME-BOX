@@ -29,9 +29,9 @@ const Shop = (() => {
       if (!r || typeof r !== 'object') return false;
       const before = JSON.stringify(S.snapshot());
       const u = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].filter((x) => typeof x === 'string'))];
-      const newer = Number(r.at) > (st.at || 0);
+      const rt = Number(r.total) || 0; const newer = rt > (st.total || 0) || (rt === (st.total || 0) && Number(r.at) > (st.at || 0)); // 번 코인이 더 많은 쪽(새로 깐 기기가 덮어쓰지 않게)이 먼저, 같으면 나중에 바뀐 쪽
       st.owned = u(st.owned, r.owned); st.got = u(st.got, r.got); st.gift = st.gift || !!r.gift;
-      if (newer && Number.isFinite(r.coins) && Number.isFinite(r.total)) { st.coins = Math.max(0, Math.floor(r.coins)); st.total = Math.max(0, Math.floor(r.total)); if (Array.isArray(r.log)) st.log = r.log.slice(0, 20); st.at = r.at; }
+      if (newer && Number.isFinite(r.coins) && Number.isFinite(r.total)) { st.coins = Math.max(0, Math.floor(r.coins)); st.total = Math.max(0, Math.floor(r.total)); if (Array.isArray(r.log)) st.log = r.log.slice(0, 20); st.at = Number(r.at) || st.at; }
       if (JSON.stringify(S.snapshot()) === before) return false;
       quiet = true; save(); quiet = false; fns.forEach((f) => f()); return true;
     },

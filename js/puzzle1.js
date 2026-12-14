@@ -6,12 +6,14 @@
   const d2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
   const circ = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
   const txt = (c, s, x, y, col = '#9aa', size = 14) => { c.fillStyle = col; c.font = `${size}px sans-serif`; c.textAlign = 'center'; c.fillText(s, x, y); c.textAlign = 'left'; };
-  const REG = S.newPack('puz1', '두뇌 퍼즐팩', '유료 팩(코인). 선 풀기 · 점 색칠 · 한붓그리기 · 페그 점프 · 구슬 줄 맞추기 · 색 합치기. 푸는 방법이 모두 다른 퍼즐이에요. 계속 늘어나요.', 0, 600);
+  const REG = S.newPack('puz1', '두뇌 퍼즐팩', '유료 팩(70코인). 퍼즐 15종 + 리듬 5종. 선 풀기 · 점 색칠 · 한붓그리기 · 퀸 놓기 · 세트 찾기 · 고양이 가두기 · 열쇠와 문 · 가짜 구슬 찾기처럼 푸는 방법이 모두 다른 퍼즐과, 쌍둥이 원 · 바뀌는 규칙 · 마지막 박만 같은 리듬 게임이 들어 있어요.', 0, 70);
   const COLS = ['#2a2d3a', '#e55', '#4c6', '#48f', '#fc4', '#c6f', '#4cc'];
 
   /* 겹치지 않는 선(원 둘레의 점들을 바깥 둘레 + 안쪽 대각선으로 이은 그래프) */
   const outer = (n, extra) => { const E = []; for (let i = 0; i < n; i++) E.push([i, (i + 1) % n]); const crossing = (p, q) => { const [a, b] = p[0] < p[1] ? p : [p[1], p[0]]; const inside = (x) => x > a && x < b; const [c, d] = q; return (inside(c) !== inside(d)) && c !== a && c !== b && d !== a && d !== b; }; let tries = 0; const ch = []; while (ch.length < extra && tries++ < 200) { const a = ri(n); const b = ri(n); if (a === b || Math.abs(a - b) < 2 || Math.abs(a - b) === n - 1) continue; const e = [Math.min(a, b), Math.max(a, b)]; if (ch.some((q) => (q[0] === e[0] && q[1] === e[1]) || crossing(e, q) || crossing(q, e))) continue; ch.push(e); } return E.concat(ch); };
   const segX = (p1, p2, p3, p4) => { const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return o(p1, p2, p3) * o(p1, p2, p4) < 0 && o(p3, p4, p1) * o(p3, p4, p2) < 0; };
+
+  window.PUZ = { REG, COLS, outer };
 
   /* 선 풀기 */
   const untangle = (a) => { let n = 0; let tl = 90; let pts = []; let E = []; let drag = -1; const nw = () => { const k = 6 + Math.min(5, n); E = outer(k, 2 + Math.min(4, n)); pts = Array.from({ length: k }, () => [40 + Math.random() * 280, 110 + Math.random() * 330]); if (cross().length === 0) pts[0] = [pts[0][0], pts[0][1]]; }; const cross = () => { const bad = new Set(); for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const [a1, b1] = E[i]; const [a2, b2] = E[j]; if (a1 === a2 || a1 === b2 || b1 === a2 || b1 === b2) continue; if (segX(pts[a1], pts[b1], pts[a2], pts[b2])) { bad.add(i); bad.add(j); } } return [...bad]; }; nw(); return {

@@ -177,7 +177,9 @@ const Account = (() => {
   }
 
   Store.onSave(() => schedulePush());
-  setTimeout(() => { if (window.Shop) Shop.onChange(() => schedulePush()); }, 0);
+  // 상점은 이 파일보다 늦게 불러와져요. 느린 모바일에서 놓치지 않게 다 불러온 뒤에 연결해요
+  const hookShop = () => { if (window.Shop && !hookShop.done) { hookShop.done = true; Shop.onChange(() => schedulePush()); } };
+  hookShop(); document.addEventListener('DOMContentLoaded', hookShop); window.addEventListener('load', hookShop);
   window.addEventListener('online', () => { if (user && (A.status === 'offline')) schedulePush(0); });
   return A;
 })();
