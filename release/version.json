@@ -1,9 +1,9 @@
 {
-  "versionCode": 55,
-  "versionName": "mg55",
-  "build": "1.26",
+  "versionCode": 56,
+  "versionName": "mg56",
+  "build": "1.27",
   "beta": false,
-  "notes": "팩 10종 이상, 영어, 검색 한글 수정",
+  "notes": "돌린 사과 모양 삭제",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -60,6 +60,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 56
+    },
     {
       "code": 55
     },
@@ -146,9 +149,6 @@
     },
     {
       "code": 27
-    },
-    {
-      "code": 26
     }
   ]
 }
