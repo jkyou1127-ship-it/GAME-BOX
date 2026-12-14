@@ -1,9 +1,9 @@
 {
-  "versionCode": 56,
-  "versionName": "mg56",
-  "build": "1.27",
+  "versionCode": 57,
+  "versionName": "mg57",
+  "build": "1.28",
   "beta": false,
-  "notes": "돌린 사과 모양 삭제",
+  "notes": "BGM 설정 적용",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -60,6 +60,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 57
+    },
     {
       "code": 56
     },
@@ -146,9 +149,6 @@
     },
     {
       "code": 28
-    },
-    {
-      "code": 27
     }
   ]
 }

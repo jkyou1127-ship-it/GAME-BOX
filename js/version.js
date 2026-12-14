@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 56;
-const CODENAME = 'mg56';
-const BUILD = '1.27';
+const VERSION_CODE = 57;
+const CODENAME = 'mg57';
+const BUILD = '1.28';
 const ERA_HALF_FROM = 50; // 이 버전부터 1.5기 (그 전은 1기 기록으로 접어 둬요)
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
@@ -31,6 +31,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 57, version: 'mg57', build: '1.28', beta: false, date: '2026-12-14', notes: ['설정의 배경음악에 메뉴 음악 켜고 끄기를 더했어요. 설정에서 바꾼 음악 · 켬/끔이 바로 적용돼요 (게임 BGM은 다음에 게임을 열 때부터 바뀐 곡이 나와요)'] },
   { code: 56, version: 'mg56', build: '1.27', beta: false, date: '2026-12-14', notes: ['도형 · 수학 문제 같은 사과팩의 "돌린 사과 모양"을 없앴어요 (사과팩 33종)'] },
   { code: 55, version: 'mg55', build: '1.26', beta: false, date: '2026-12-14', store: true, notes: ['모든 팩이 게임 10종 이상이 됐어요. 메이커 팩은 10종(고리 돌리기 · 전선 잇기 · 진자 투하 · 다른 시계 · 팝콘 튀기기 추가), BN 팩은 10종(슬롯카 · 잔디 깎기 · 시소 균형 · 폭죽 맞추기 · 파리 잡기 · 등대 안내 · 노 젓기 · 못 박기 추가)','영어를 지원해요 (설정 > 언어 / Language). 메뉴 · 설정 · 상점 · 버튼이 영어로 바뀌어요. 게임 이름과 설명은 아직 한국어예요','검색창에 한글을 칠 때 글자가 ㅎ ㅏ ㄴ 처럼 풀어져 써지던 오류를 고쳤어요','사과 껍질 깎기: 껍질을 다 깎으면 남은 시간만큼 점수가 더해져요','기기 표시 CROSS를 M으로 바꿨어요','"코인과 구매 내역은 이 기기에만 저장돼요" 안내를 없앴어요 (계정과 동기화돼요)'] },
   { code: 54, version: 'mg54', build: '1.25', beta: false, date: '2026-12-14', notes: ['상점 구매 내역이 서버에 저장되지 못할 때(Firestore 규칙에 shop 항목이 없을 때) 설정 > 계정에 빨간 안내가 떠요. 그 안내가 보이면 규칙을 다시 게시해 주세요'] },

@@ -412,6 +412,7 @@
         <p class="muted small">English: menus, settings, shop and buttons are translated. Game names and descriptions are still in Korean for now.</p>
         <h4 class="sub">배경음악</h4>
         <div class="seg"><button class="${window.Bgm && Bgm.on ? 'on' : ''}" data-act="bgm-on">게임 BGM 켬</button><button class="${window.Bgm && !Bgm.on ? 'on' : ''}" data-act="bgm-off">끔</button></div>
+        <div class="seg"><button class="${window.Bgm && Bgm.menuOn ? 'on' : ''}" data-act="menubgm" data-v="1">메뉴 음악 켬</button><button class="${window.Bgm && !Bgm.menuOn ? 'on' : ''}" data-act="menubgm" data-v="0">끔</button></div>
         <div class="seg">${window.Bgm ? `<button class="${Bgm.track < 0 ? 'on' : ''}" data-act="bgm-track" data-i="-1">자동</button>` + Bgm.owned().map((i) => `<button class="${Bgm.track === i ? 'on' : ''}" data-act="bgm-track" data-i="${i}">${esc(Bgm.TRACKS[i].name)}</button>`).join('') : ''}</div>
         <p class="muted small">게임을 하는 동안 나오는 음악이에요. 곡은 상점에서 더 살 수 있어요.</p>
         <h4 class="sub">게임 안 마우스 포인터</h4>
@@ -532,6 +533,7 @@
     pwa: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* 무시 */ } installEvt = null; render(); },
     'theme-skin': (el) => { Theme.set({ skin: el.dataset.skin }); render(); },
     lang: (el) => { if (window.I18N) I18N.set(el.dataset.l); },
+    menubgm: (el) => { Bgm.setMenuOn(el.dataset.v === '1'); render(); },
     'bgm-on': () => { Bgm.setOn(true); render(); }, 'bgm-off': () => { Bgm.setOn(false); if (window.Bgm) Bgm.stop(); render(); }, 'bgm-track': (el) => { Bgm.setTrack(Number(el.dataset.i)); render(); },
     'theme-mode': (el) => { Theme.set({ mode: el.dataset.mode }); render(); },
     'theme-accent': (el) => { Theme.set(Theme.current.skin ? { skinAccent: el.dataset.accent } : { accent: el.dataset.accent }); render(); },
