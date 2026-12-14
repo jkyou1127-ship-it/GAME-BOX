@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 61;
-const CODENAME = 'mg61';
-const BUILD = '1.32';
+const VERSION_CODE = 62;
+const CODENAME = 'mg62';
+const BUILD = '1.33';
 const ERA_HALF_FROM = 50; // 이 버전부터 1.5기 (그 전은 1기 기록으로 접어 둬요)
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
@@ -31,6 +31,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 62, version: 'mg62', build: '1.33', beta: false, date: '2026-12-14', store: true, mini: true, games: 12, notes: ['새 유료 팩 "손맛 팩" (70코인) — 빙글빙글 · 곧은 선 · 기억 길 · 뜨겁고 차갑게 · 거울 펜 · 지연 커서 · 몸집 바꾸기 · 구슬 뿌리기 · 포탑 지키기 · 템포 유지 · 사라지는 길 · 그네 밀기 (12종)'] },
   { code: 61, version: 'mg61', build: '1.32', beta: false, date: '2026-12-14', notes: ['장터에 가격 제안이 생겼어요. 사려는 사람이 더 낮은 가격을 제안하면, 올린 사람이 "받은 가격 제안"에서 수락 · 거절해요. 수락되면 그 가격으로 살 수 있어요 (firestore.rules 를 다시 게시해야 해요)'] },
   { code: 60, version: 'mg60', build: '1.31', beta: false, date: '2026-12-14', notes: ['장터 탭이 생겼어요! 에디터로 만든 게임(또는 내 게임 전부를 팩으로)을 코인을 붙여 올리고(받기), 다른 사람의 게임을 코인을 내고 가져와요(주기). 팔린 코인은 내가 앱을 열 때 자동으로 들어와요. 이메일로 로그인한 계정이 필요해요','장터를 쓰려면 Firestore 규칙에 listings · sales 가 들어간 새 firestore.rules 를 게시해야 해요'] },
   { code: 59, version: 'mg59', build: '1.30', beta: false, date: '2026-12-14', notes: ['설정 > 배경음악에서 모든 곡이 보여요. 곡을 누르면 7초 미리 듣기가 나오고, 가진 곡은 바로 고를 수 있어요. 아직 없는 곡은 🔒로 보이고 상점에서 살 수 있어요 (이전에는 가진 곡만 보여서 바꿀 곡이 없어 보였어요)'] },

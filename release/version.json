@@ -1,9 +1,9 @@
 {
-  "versionCode": 61,
-  "versionName": "mg61",
-  "build": "1.32",
+  "versionCode": 62,
+  "versionName": "mg62",
+  "build": "1.33",
   "beta": false,
-  "notes": "장터 가격 제안",
+  "notes": "손맛 팩",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -41,6 +41,7 @@
     "js/rhythm.js",
     "js/rhythmpack.js",
     "js/shop.js",
+    "js/skillpack.js",
     "js/stage1.js",
     "js/stage2.js",
     "js/stage3.js",
@@ -61,6 +62,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 62
+    },
     {
       "code": 61
     },
@@ -147,9 +151,6 @@
     },
     {
       "code": 33
-    },
-    {
-      "code": 32
     }
   ]
 }
