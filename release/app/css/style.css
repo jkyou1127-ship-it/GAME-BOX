@@ -476,3 +476,21 @@ body.md-open { overflow: hidden; } body.md-open .menu-bgm { display: none; }
 .ed-n { width: 28px; text-align: right; font-size: 10px; color: #889; padding-right: 4px; }
 .ed-cell { flex: 1; height: 26px; border: 1px solid #445; background: #1c2030; border-radius: 4px; cursor: pointer; } .ed-cell.on.l0 { background: #e55; } .ed-cell.on.l1 { background: #4c6; } .ed-cell.on.l2 { background: #48f; } .ed-cell.on.l3 { background: #fc4; }
 .ed-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #333; } .ed-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* 모드 전용 꾸밈 + 게임 안 모드 표시줄 */
+.mdscreen[data-mode] .md-head { border-bottom: 3px solid var(--mc, var(--line)); background: color-mix(in srgb, var(--mc, #888) 14%, var(--bg)); }
+.mdscreen[data-mode] .md-head b { color: var(--mc); }
+.mdscreen[data-mode] .md-body { background-image: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--mc, #888) 12%, transparent), transparent 55%); }
+.mdscreen[data-mode="stage"] .md-body { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--mc) 8%, transparent) 0 14px, transparent 14px 28px); }
+.mdscreen[data-mode="survival"] .md-body, .mdscreen[data-mode="boss"] .md-body { background-image: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--mc) 25%, transparent), transparent 60%); }
+.mdscreen[data-mode="timeattack"] .md-body, .mdscreen[data-mode="speedrun"] .md-body { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--mc) 10%, transparent) 0 2px, transparent 2px 24px); }
+.mdscreen[data-mode="course"] .md-body { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--mc) 9%, transparent) 0 3px, transparent 3px 20px); }
+.mdscreen[data-mode="arcade"] .md-body, .mdscreen[data-mode="credit"] .md-body { background-image: radial-gradient(color-mix(in srgb, var(--mc) 22%, transparent) 1.5px, transparent 2px); background-size: 18px 18px; }
+.mdscreen[data-mode="mission"] .md-body { background-image: linear-gradient(color-mix(in srgb, var(--mc) 10%, transparent) 1px, transparent 1px); background-size: 100% 28px; }
+.mdscreen[data-mode="run"] .md-body { background-image: linear-gradient(135deg, color-mix(in srgb, var(--mc) 14%, transparent), transparent 50%); }
+.mhud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; display: flex; align-items: center; gap: 10px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--mc, #888) 22%, var(--surface, #111)); border-top: 3px solid var(--mc, #888); color: var(--text); font-size: .92rem; pointer-events: none; }
+.mhud .mh-e { font-size: 1.2rem; }
+.mhud b { color: var(--mc); }
+.mhud .mh-s { margin-left: auto; opacity: .9; }
+body[data-hud] .mg-head { border-bottom: 3px solid var(--mc, var(--line)); }
+body[data-hud] .mg-body { padding-bottom: 44px; }

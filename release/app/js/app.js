@@ -143,7 +143,8 @@
     if (!el) { el = document.createElement('div'); el.id = 'modeScreen'; el.className = 'mdscreen'; el.setAttribute('role', 'dialog'); document.body.append(el); }
     const x = modeList().find((m) => m.k === state.mode); if (!x) { state.mode = null; return renderModeScreen(); }
     const html = viewModes(state.mode).replace(/<div class="view-head">.*?<\/div>/, '');
-    el.innerHTML = `<div class="md-head"><b>${esc(x.n)}</b><button class="btn sm ghost" data-act="mode-close">✕ 닫기</button></div><div class="md-body">${html}</div>`;
+    el.dataset.mode = window.ModeHUD ? window.ModeHUD.key(state.mode) : state.mode; el.style.setProperty('--mc', window.ModeHUD ? window.ModeHUD.look(state.mode).c : '#888');
+    el.innerHTML = `<div class="md-head"><b>${window.ModeHUD ? window.ModeHUD.look(state.mode).e + ' ' : ''}${esc(x.n)}</b><button class="btn sm ghost" data-act="mode-close">✕ 닫기</button></div><div class="md-body">${html}</div>`;
     if (!document.body.classList.contains('md-open')) document.body.classList.add('md-open');
   }
   function viewModes(mt) {
@@ -250,7 +251,7 @@
     { t: '모드', k: '스테이지 미션 아케이드 모드', b: `<ul><li><b>스테이지</b>: 12단계. 목표 점수를 넘기면 클리어되고 다음 단계가 열려요.</li>
       <li><b>오늘의 미션</b>: 날짜마다 3개(쉬움 · 보통 · 어려움). 셋 다 깨면 연속 일수가 올라가요.</li>
       <li><b>아케이드</b>: 랜덤 5판. 쉬움 목표를 못 넘기면 목숨이 줄어요(3개). 점수는 쉬움 100 · 보통 200 · 어려움 300.</li></ul><p class="muted small">모드 진행은 이 기기에 저장돼요.</p>` },
-    { t: '테마 · 에디터', k: '테마 색 에디터 다크 라이트', b: `<p>설정 → 테마에서 10종 중 고르거나 강조색을 바꿔요. <b>새 테마 만들기</b>는 색만, <b>S-에디터</b>는 모서리 · 그림자 · 글꼴 · 무늬까지, <b>ML-에디터</b>는 내용 폭 · 간격 · 글자 크기까지 바꿔요. 만든 테마는 이 기기에 저장돼요.</p>` },
+    { t: '테마 · 에디터', k: '테마 색 에디터 다크 라이트', b: `<p>설정 → 테마에서 20종 중 고르거나 강조색을 바꿔요. <b>새 테마 만들기</b>는 색만, <b>S-에디터</b>는 모서리 · 그림자 · 글꼴 · 무늬까지, <b>ML-에디터</b>는 내용 폭 · 간격 · 글자 크기까지 바꿔요. 만든 테마는 이 기기에 저장돼요.</p>` },
     { t: '계정 · 동기화', k: '로그인 계정 동기화 게스트 이메일', b: `<ul><li>이메일 + 비밀번호, 이메일 링크, 게스트(익명) 로그인을 쓸 수 있어요.</li><li>같은 계정이면 웹 · PC · Android의 최고 기록이 같아져요. 기기마다 다르면 게임마다 더 좋은 기록이 남아요.</li>
       <li>게스트는 로그아웃하면 다시 들어올 수 없어요. 이메일을 연결해 두세요.</li><li>계정을 삭제하면 서버 기록과 계정이 지워져요 (이 기기 기록은 남아요).</li></ul>` },
     { t: '업데이트 · 설치', k: '업데이트 apk exe 웹앱 설치 ios', b: `<ul><li>웹: 열 때마다 최신 버전을 써요. 새 버전이 있으면 안내 문구가 떠요.</li><li>Android(APK) · PC(exe): 설정의 <b>켤 때 새 버전을 바로 받기</b>가 켜져 있으면 자동으로 업데이트해요.</li><li>iOS: Safari → 공유 → 홈 화면에 추가.</li><li>로고 아래 배지 = 사용 중인 플랫폼(android · pc · ios · wedapp)과 버전 코드명이에요.</li></ul>` },
@@ -677,7 +678,7 @@
     { t: '모드', nav: 'modes', b: '모드 탭에는 모드 목록만 있어요. 모드를 누르면 따로 화면이 열려서 거기서 진행해요 (미니게임과 같은 방식). 스테이지 · 미션 · 아케이드 · 서바이벌 · 보스전 · 타임 어택과 도전 모드가 있고, 🔒는 상점에서 코인으로 열어요.' },
     { t: '상점', nav: 'shop', b: '게임을 하면 코인이 쌓여요. 코인으로 추가팩을 사면 새 게임 10종이 열려요. 코인은 이 기기에만 저장돼요.' },
     { t: '위키', nav: 'wiki', b: '게임마다 하는 법과 공략, 모드 목표 점수가 정리돼 있어요. 검색도 돼요.' },
-    { t: '설정', nav: 'settings', b: '테마 10종과 테마 에디터, 로그인 · 기록 동기화, 업데이트 확인이 여기 있어요. 로그인하면 다른 기기에서도 기록이 이어져요.' },
+    { t: '설정', nav: 'settings', b: '테마 20종과 테마 에디터, 로그인 · 기록 동기화, 업데이트 확인이 여기 있어요. 로그인하면 다른 기기에서도 기록이 이어져요.' },
     { t: '업데이트 로그', nav: 'changelog', b: '새 버전에서 바뀐 점이 쌓여요. 베타 기간 기록은 접었다 펼 수 있어요. 이제 게임을 즐겨 보세요!' },
   ];
   let tourI = -1;

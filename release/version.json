@@ -1,9 +1,9 @@
 {
-  "versionCode": 51,
-  "versionName": "mg51",
-  "build": "1.22",
+  "versionCode": 52,
+  "versionName": "mg52",
+  "build": "1.23",
   "beta": false,
-  "notes": "두뇌 퍼즐팩 · 모바일 상점 동기화 수정",
+  "notes": "모드 전용 UI · 테마 20종 · 에디터 템플릿",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -22,6 +22,7 @@
     "js/cursors.js",
     "js/editor.js",
     "js/minigames.js",
+    "js/modehud.js",
     "js/modes.js",
     "js/originals.js",
     "js/pack.js",
@@ -54,6 +55,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 52
+    },
     {
       "code": 51
     },
@@ -140,9 +144,6 @@
     },
     {
       "code": 23
-    },
-    {
-      "code": 22
     }
   ]
 }

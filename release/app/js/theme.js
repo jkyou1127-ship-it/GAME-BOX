@@ -1,4 +1,4 @@
-/* GAME BOX 테마: 모드(다크 · 라이트 · 시스템) + 강조색 + 테마 10종 + 테마 에디터(BEATLOG 와 같은 방식). 이 기기에만 저장한다. */
+/* GAME BOX 테마: 모드(다크 · 라이트 · 시스템) + 강조색 + 테마 20종 + 테마 에디터(BEATLOG 와 같은 방식). 이 기기에만 저장한다. */
 const Theme = (() => {
   const KEY = 'moum.theme';
   // 강조색 = 형광펜 색. 제목 · 고른 탭 · 태그를 이 색으로 칠한다.
@@ -24,6 +24,16 @@ const Theme = (() => {
     { id: 'news', name: '신문', base: 'light', accent: '#111111', bg: '#ecebe6', surface: '#f6f5f1', surface2: '#dddbd3', line: '#a9a69c', text: '#141414', text2: '#5e5c55' },
     { id: 'sakura', name: '벚꽃', base: 'light', accent: '#d63c78', bg: '#fbeff3', surface: '#fff8fa', surface2: '#f5dde6', line: '#e5b6c7', text: '#3a1d29', text2: '#8a6474' },
     { id: 'sea', name: '바다', base: 'light', accent: '#00838f', bg: '#e8f3f8', surface: '#f5fafc', surface2: '#d3e7f0', line: '#a5c9d8', text: '#0f2a36', text2: '#4f7282' },
+    { id: 'neon', name: '네온 거리', base: 'dark', accent: '#ff2bd6', bg: '#0a0612', surface: '#120a20', surface2: '#1b1030', line: '#3d2468', text: '#fbeaff', text2: '#a98cc8' },
+    { id: 'forest', name: '숲속', base: 'dark', accent: '#8fd16a', bg: '#0f1b14', surface: '#15241b', surface2: '#1c2f23', line: '#2f4a3a', text: '#e6f2e3', text2: '#8fae98' },
+    { id: 'midnight', name: '한밤', base: 'dark', accent: '#7aa2ff', bg: '#070b18', surface: '#0d1326', surface2: '#141c36', line: '#26335c', text: '#e4ebff', text2: '#7f8db8' },
+    { id: 'lava', name: '용암', base: 'dark', accent: '#ff5a1f', bg: '#170807', surface: '#220d0b', surface2: '#2e1310', line: '#5a2519', text: '#ffe9e0', text2: '#b88174' },
+    { id: 'ocean', name: '심해', base: 'dark', accent: '#35e0c2', bg: '#04141b', surface: '#082029', surface2: '#0d2d39', line: '#1c4a5b', text: '#dcf7f2', text2: '#6fa7a6' },
+    { id: 'lemon', name: '레몬', base: 'light', accent: '#c79a00', bg: '#fffbe0', surface: '#fffdf0', surface2: '#fbf0b3', line: '#e6d77a', text: '#3a3000', text2: '#7d7330' },
+    { id: 'mint', name: '민트 사탕', base: 'light', accent: '#12a37f', bg: '#e6faf3', surface: '#f4fdf9', surface2: '#cdf1e3', line: '#9bd9c4', text: '#0e3329', text2: '#4c8574' },
+    { id: 'lavender', name: '라벤더', base: 'light', accent: '#7b52d6', bg: '#f1ecfb', surface: '#faf7ff', surface2: '#e0d6f5', line: '#c3b2e6', text: '#2a1b4d', text2: '#7a6aa3' },
+    { id: 'peach', name: '복숭아', base: 'light', accent: '#ef6b4a', bg: '#fff0e8', surface: '#fff8f4', surface2: '#fbd9c8', line: '#efb9a2', text: '#4a2217', text2: '#9a6b5a' },
+    { id: 'mono', name: '흑백 인쇄', base: 'light', accent: '#000000', bg: '#f2f2f2', surface: '#ffffff', surface2: '#e0e0e0', line: '#9a9a9a', text: '#0a0a0a', text2: '#5a5a5a' },
   ];
   const VARS = { bg: '--bg', surface: '--surface', surface2: '--surface-2', line: '--line', text: '--text', text2: '--text-2' };
 
