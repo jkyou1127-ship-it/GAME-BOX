@@ -1,7 +1,7 @@
 {
-  "versionCode": 50,
-  "versionName": "mg50",
-  "build": "1.21",
+  "versionCode": 51,
+  "versionName": "mg51",
+  "build": "1.22",
   "beta": false,
-  "notes": "1.21: 리듬 마스터팩, 에디터, 1.5기"
+  "notes": "두뇌 퍼즐팩 · 모바일 상점 동기화 수정"
 }
