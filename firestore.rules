@@ -14,5 +14,38 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+
+    // 장터: 만든 게임(코드)을 코인을 붙여 올려요. 올린 사람만 지울 수 있어요.
+    match /listings/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerUid
+        && request.resource.data.keys().hasOnly(['ownerUid', 'ownerName', 'name', 'price', 'code', 'count', 'at'])
+        && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 1000
+        && request.resource.data.code is string && request.resource.data.code.size() <= 60000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 20
+        && request.resource.data.count is int && request.resource.data.count >= 1 && request.resource.data.count <= 40
+        && request.resource.data.at == request.time;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 거래 기록: 산 사람이 만들고(글 하나당 한 번), 파는 사람이 코인을 받은 뒤 claimed 만 true 로 바꿔요.
+    match /sales/{sid} {
+      allow read: if request.auth != null && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid);
+      allow create: if request.auth != null
+        && sid == request.resource.data.listingId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['listingId', 'buyerUid', 'sellerUid', 'price', 'name', 'claimed', 'at'])
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.sellerUid != request.auth.uid
+        && request.resource.data.sellerUid == get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.ownerUid
+        && request.resource.data.price == get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.price
+        && request.resource.data.claimed == false
+        && request.resource.data.at == request.time;
+      allow update: if request.auth != null && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed'])
+        && request.resource.data.claimed == true;
+      allow delete: if false;
+    }
   }
 }

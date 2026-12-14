@@ -40,6 +40,9 @@ const Shop = (() => {
       n = Math.floor(Number(n)) * MULT; if (!(n > 0)) return 0;
       st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return n;
     },
+    /** 장터: 코인 내기(성공하면 true) · 받기 (배수 없이 그대로) */
+    pay(n, why = '') { n = Math.floor(Number(n)); if (!(n > 0) || st.coins < n) return false; st.coins -= n; st.log.unshift({ n: -n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return true; },
+    credit(n, why = '') { n = Math.floor(Number(n)); if (!(n > 0)) return 0; st.coins += n; st.total += n; st.log.unshift({ n, why, at: Date.now() }); st.log = st.log.slice(0, 20); save(); return n; },
     /** 팩에 gift(코인)가 있으면 그 팩이 처음 보일 때 한 번 줘요 (예: 사과팩 2000코인) */
     packs() {
       const L = window.SHOP_PACKS || []; if (!Array.isArray(st.got)) st.got = [];

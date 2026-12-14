@@ -25,6 +25,8 @@ const Account = (() => {
     lastAt: 0, shopDenied: false,
     onApplied: null, // 서버 기록을 받아 이 기기 기록이 바뀌었을 때 (화면을 다시 그린다)
     get user() { return user; },
+    /** 장터용: 로그인돼 있으면 Firestore 도구를 줘요 */
+    async fs() { await A.ready(); return user ? { fb, db, user } : null; },
     get email() { return user ? user.email || '' : ''; },
     /** 게스트(익명) 계정인지 */
     get anon() { return !!(user && user.isAnonymous); },

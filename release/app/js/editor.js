@@ -140,6 +140,10 @@
 
   window.EDITOR = {
     list: () => st.list,
+    codeOf: (id) => { const g = st.list.find((x) => x.id === id); return g ? encode(g) : ''; },
+    packCode: (name) => (st.list.length ? encodePack(st.list, name) : ''),
+    importCode: (txt, ask) => importText(txt, ask),
+    maker,
     html() {
       if (!(window.Shop && window.Shop.owned('editor'))) return `<div class="view-head"><h1>에디터</h1></div><section class="panel"><p>미니게임 에디터는 <b>미니게임 에디터</b>(🪙 10)를 사면 열려요. 리듬 채보와 과녁 · 피하기 · 순서 기억 · 반응 · 초 감각 틀로 나만의 게임을 만들고 목숨도 정할 수 있어요.</p>${st.list.length ? `<p class="muted small">이미 만든 게임 ${st.list.length}개는 게임 목록의 "내가 만든 게임"에서 그대로 할 수 있어요.</p>` : ''}<button class="btn primary" data-act="go-shop">상점으로 가기</button><p class="muted small">다른 사람이 만든 게임은 에디터 없이도 가져와서 할 수 있어요.</p><h4 class="sub">코드로 가져오기</h4><textarea id="edCode" rows="3" placeholder="GBX1:... 또는 GBXP:..." style="width:100%"></textarea><button class="btn" data-act="ed-import">가져오기</button></section>`;
       const importBox = '<h4 class="sub">코드로 가져오기</h4><textarea id="edCode" rows="3" placeholder="GBX1:... 또는 GBXP:..." style="width:100%"></textarea><button class="btn" data-act="ed-import">가져오기</button>';

@@ -50,7 +50,7 @@
   window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); installEvt = ev; if (state.view === 'settings') render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; toast('웹앱을 설치했어요'); render(); });
   const state = { view: 'games', cat: 'all', update: null, exeReady: null };
-  const TABS = [['games', '게임'], ['modes', '모드'], ['editor', '에디터'], ['shop', '상점'], ['wiki', '위키'], ['changelog', '업데이트 로그'], ['settings', '설정']];
+  const TABS = [['games', '게임'], ['modes', '모드'], ['editor', '에디터'], ['shop', '상점'], ['market', '장터'], ['wiki', '위키'], ['changelog', '업데이트 로그'], ['settings', '설정']];
 
   /* ---------- 화면 ---------- */
   /* 게임 고르기: 검색 · 분류/기기 필터 · 즐겨찾기(★) · 정렬. 칸을 눌러 시작, 별을 눌러 즐겨찾기 */
@@ -483,7 +483,7 @@
       </section>`;
   }
 
-  const VIEWS = { games: viewGames, modes: viewModeHome, editor: () => (window.EDITOR ? window.EDITOR.html() : '<p>에디터를 불러오지 못했어요</p>'), shop: viewShop, wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
+  const VIEWS = { games: viewGames, modes: viewModeHome, editor: () => (window.EDITOR ? window.EDITOR.html() : '<p>에디터를 불러오지 못했어요</p>'), shop: viewShop, market: () => (window.MARKET ? window.MARKET.html() : '<p>장터를 불러오지 못했어요</p>'), wiki: viewWiki, changelog: viewChangelog, settings: viewSettings, privacy: viewPrivacy };
   function render() {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${state.view === k ? 'on' : ''}" data-nav="${k}">${l}${k === 'shop' && window.Shop ? ` <span class="coin-chip">🪙${Shop.coins}</span>` : ''}</button>`).join('');
     { const on = $('#tabs .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -578,6 +578,7 @@
     'mg-open': (el) => { const g = MG_LIST.find((x) => x.id === el.dataset.game); if (g && isLocked(g)) { toast('상점에서 추가팩을 사면 열려요 🔒'); go('shop'); return; } Modes.cancel(); MiniGames.open(el.dataset.game); },
     buy: (el) => { const ok = Shop.buy(el.dataset.pack); toast(ok ? '구매했어요! 게임 탭에서 플레이해 보세요 🎉' : '코인이 모자라요'); render(); },
     'pack-go': (el) => { state.ser = el.dataset.ser; state.lim = 0; state.vm = 'ser'; go('games'); },
+    'mk-refresh': (el) => window.MARKET.act('mk-refresh', el.dataset), 'mk-sell': (el) => window.MARKET.act('mk-sell', el.dataset), 'mk-buy': (el) => window.MARKET.act('mk-buy', el.dataset), 'mk-del': (el) => window.MARKET.act('mk-del', el.dataset),
     'ed-new': (el) => window.EDITOR.act('ed-new', el.dataset), 'ed-play': (el) => window.EDITOR.act('ed-play', el.dataset), 'ed-edit': (el) => window.EDITOR.act('ed-edit', el.dataset), 'ed-code': (el) => window.EDITOR.act('ed-code', el.dataset), 'ed-del': (el) => window.EDITOR.act('ed-del', el.dataset), 'ed-import': (el) => window.EDITOR.act('ed-import', el.dataset), 'ed-packcode': (el) => window.EDITOR.act('ed-packcode', el.dataset), 'ed-packlink': (el) => window.EDITOR.act('ed-packlink', el.dataset),
     'mode-open': (el) => { const pm = (window.PACK_MODES || []).find((m) => m.k === el.dataset.m); if (pm) { pm.open(); return; } state.mode = el.dataset.m; renderModeScreen(); },
     'mode-close': () => { Modes.cancel(); state.mode = null; renderModeScreen(); },
@@ -768,6 +769,7 @@
   MG_LIST.forEach((g) => { Modes.NAME[g.id] = g.name; });
   Modes.cat = (id) => { const g = MG_LIST.find((x) => x.id === id); return g ? (g.r ? 'rhythm' : g.cat) : ''; };
   if (window.Shop) Shop.onChange(() => { if (!document.body.classList.contains('mg-open') && (state.view === 'shop' || state.view === 'games')) render(); });
+  window.addEventListener('market-change', () => { if (state.view === 'market' && !document.body.classList.contains('mg-open')) { const t = document.activeElement; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return; render(); } });
   window.addEventListener('editor-change', () => { if (!document.body.classList.contains('mg-open')) render(); });
   window.__toast = toast;
   window.addEventListener('pm-close', () => { if (state.view === 'modes') render(); });

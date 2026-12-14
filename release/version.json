@@ -1,9 +1,9 @@
 {
-  "versionCode": 59,
-  "versionName": "mg59",
-  "build": "1.30",
+  "versionCode": 60,
+  "versionName": "mg60",
+  "build": "1.31",
   "beta": false,
-  "notes": "BGM 곡 목록 · 미리 듣기",
+  "notes": "장터(코인 거래)",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -26,6 +26,7 @@
     "js/editor.js",
     "js/i18n.js",
     "js/labpack.js",
+    "js/market.js",
     "js/minigames.js",
     "js/modehud.js",
     "js/modes.js",
@@ -60,6 +61,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 60
+    },
     {
       "code": 59
     },
@@ -146,9 +150,6 @@
     },
     {
       "code": 31
-    },
-    {
-      "code": 30
     }
   ]
 }
