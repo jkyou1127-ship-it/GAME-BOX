@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 57;
-const CODENAME = 'mg57';
-const BUILD = '1.28';
+const VERSION_CODE = 58;
+const CODENAME = 'mg58';
+const BUILD = '1.29';
 const ERA_HALF_FROM = 50; // 이 버전부터 1.5기 (그 전은 1기 기록으로 접어 둬요)
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
@@ -31,6 +31,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 58, version: 'mg58', build: '1.29', beta: false, date: '2026-12-14', notes: ['에디터 강화: 리듬 게임의 칸 수(16~256) · 박당 칸 · 레인 수(2~6)를 마음대로 정할 수 있어요. 새 틀 3개: 받기 · 칸 두더지(칸 수 선택) · 탑 쌓기. 모든 틀에서 목숨을 정해요','제작자 이름과 게임 이름을 적을 수 있어요. 게임을 코드로 주고받을 때 같이 가요','게임을 팩으로 묶어 나눌 수 있어요 (팩 코드 · 팩 링크). 받은 사람은 에디터 없이도 가져와서 할 수 있고, 링크를 열면 가져올지 물어봐요. 만들 수 있는 게임은 40개까지예요'] },
   { code: 57, version: 'mg57', build: '1.28', beta: false, date: '2026-12-14', notes: ['설정의 배경음악에 메뉴 음악 켜고 끄기를 더했어요. 설정에서 바꾼 음악 · 켬/끔이 바로 적용돼요 (게임 BGM은 다음에 게임을 열 때부터 바뀐 곡이 나와요)'] },
   { code: 56, version: 'mg56', build: '1.27', beta: false, date: '2026-12-14', notes: ['도형 · 수학 문제 같은 사과팩의 "돌린 사과 모양"을 없앴어요 (사과팩 33종)'] },
   { code: 55, version: 'mg55', build: '1.26', beta: false, date: '2026-12-14', store: true, notes: ['모든 팩이 게임 10종 이상이 됐어요. 메이커 팩은 10종(고리 돌리기 · 전선 잇기 · 진자 투하 · 다른 시계 · 팝콘 튀기기 추가), BN 팩은 10종(슬롯카 · 잔디 깎기 · 시소 균형 · 폭죽 맞추기 · 파리 잡기 · 등대 안내 · 노 젓기 · 못 박기 추가)','영어를 지원해요 (설정 > 언어 / Language). 메뉴 · 설정 · 상점 · 버튼이 영어로 바뀌어요. 게임 이름과 설명은 아직 한국어예요','검색창에 한글을 칠 때 글자가 ㅎ ㅏ ㄴ 처럼 풀어져 써지던 오류를 고쳤어요','사과 껍질 깎기: 껍질을 다 깎으면 남은 시간만큼 점수가 더해져요','기기 표시 CROSS를 M으로 바꿨어요','"코인과 구매 내역은 이 기기에만 저장돼요" 안내를 없앴어요 (계정과 동기화돼요)'] },

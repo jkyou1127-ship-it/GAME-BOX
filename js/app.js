@@ -578,7 +578,7 @@
     'mg-open': (el) => { const g = MG_LIST.find((x) => x.id === el.dataset.game); if (g && isLocked(g)) { toast('상점에서 추가팩을 사면 열려요 🔒'); go('shop'); return; } Modes.cancel(); MiniGames.open(el.dataset.game); },
     buy: (el) => { const ok = Shop.buy(el.dataset.pack); toast(ok ? '구매했어요! 게임 탭에서 플레이해 보세요 🎉' : '코인이 모자라요'); render(); },
     'pack-go': (el) => { state.ser = el.dataset.ser; state.lim = 0; state.vm = 'ser'; go('games'); },
-    'ed-new': (el) => window.EDITOR.act('ed-new', el.dataset), 'ed-play': (el) => window.EDITOR.act('ed-play', el.dataset), 'ed-edit': (el) => window.EDITOR.act('ed-edit', el.dataset), 'ed-code': (el) => window.EDITOR.act('ed-code', el.dataset), 'ed-del': (el) => window.EDITOR.act('ed-del', el.dataset), 'ed-import': (el) => window.EDITOR.act('ed-import', el.dataset),
+    'ed-new': (el) => window.EDITOR.act('ed-new', el.dataset), 'ed-play': (el) => window.EDITOR.act('ed-play', el.dataset), 'ed-edit': (el) => window.EDITOR.act('ed-edit', el.dataset), 'ed-code': (el) => window.EDITOR.act('ed-code', el.dataset), 'ed-del': (el) => window.EDITOR.act('ed-del', el.dataset), 'ed-import': (el) => window.EDITOR.act('ed-import', el.dataset), 'ed-packcode': (el) => window.EDITOR.act('ed-packcode', el.dataset), 'ed-packlink': (el) => window.EDITOR.act('ed-packlink', el.dataset),
     'mode-open': (el) => { const pm = (window.PACK_MODES || []).find((m) => m.k === el.dataset.m); if (pm) { pm.open(); return; } state.mode = el.dataset.m; renderModeScreen(); },
     'mode-close': () => { Modes.cancel(); state.mode = null; renderModeScreen(); },
     run: (el) => { if (!Modes.startRun(el.dataset.k)) toast('열 수 없어요. 상점에서 모드를 샀는지 확인해 주세요'); },
