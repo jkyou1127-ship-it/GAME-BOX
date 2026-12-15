@@ -1,7 +1,7 @@
 {
-  "versionCode": 64,
-  "versionName": "mg64",
-  "build": "1.35",
+  "versionCode": 65,
+  "versionName": "mg65",
+  "build": "1.36",
   "beta": false,
-  "notes": "물리 실험실 팩 + 에디터 확장팩"
+  "notes": "자유 제작"
 }
