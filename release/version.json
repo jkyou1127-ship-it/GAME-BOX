@@ -1,9 +1,9 @@
 {
-  "versionCode": 62,
-  "versionName": "mg62",
-  "build": "1.33",
+  "versionCode": 63,
+  "versionName": "mg63",
+  "build": "1.34",
   "beta": false,
-  "notes": "손맛 팩",
+  "notes": "하루 한 판 팩",
   "files": [
     "index.html",
     "manifest.webmanifest",
@@ -23,6 +23,7 @@
     "js/bnpack.js",
     "js/config.js",
     "js/cursors.js",
+    "js/daily1.js",
     "js/editor.js",
     "js/i18n.js",
     "js/labpack.js",
@@ -62,6 +63,9 @@
     "icons/web-512.png"
   ],
   "recent": [
+    {
+      "code": 63
+    },
     {
       "code": 62
     },
@@ -148,9 +152,6 @@
     },
     {
       "code": 34
-    },
-    {
-      "code": 33
     }
   ]
 }

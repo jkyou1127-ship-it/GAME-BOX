@@ -76,6 +76,7 @@
     st.bought.add(id);
     const ok = window.EDITOR.importCode(l.code, false);
     toast(ok ? '가져왔어요! 게임 목록의 "내가 만든 게임"에서 해 보세요' : '가져오지 못했어요 (내 게임이 가득 찼는지 확인해 주세요)');
+    refresh();
   }
 
   async function offer(id) {
