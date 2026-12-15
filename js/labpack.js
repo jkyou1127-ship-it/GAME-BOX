@@ -3,6 +3,7 @@
   const S = window.STAGE; const A = window.PACK_API; if (!S || !A) return;
   const REG = S.newPack('lab', '메이커 팩', '퍼즐 5종(나이트 순회 · 도미노 잇기 · 개구리 자리 바꾸기 · 사분면 돌리기 · 줄 밀기)과 모드 "내 게임 챌린지"(내가 만든 게임을 차례로 푸는 작업대 화면)가 들어 있어요.', 0, 70);
   (window.SHOP_PACKS = window.SHOP_PACKS || []).push({ id: 'editor', kind: 'mode', name: '미니게임 에디터', price: 10, desc: '에디터 탭이 열려요. 리듬 채보와 과녁 · 피하기 · 순서 기억 · 반응 · 초 감각 틀로 나만의 게임을 만들고 목숨도 정해요. 만든 게임은 코드로 주고받을 수 있어요.', games: [], store: true });
+  (window.SHOP_PACKS = window.SHOP_PACKS || []).push({ id: 'editor2', kind: 'mode', name: '에디터 확장팩', price: 10, desc: '에디터에서 만들 수 있는 게임 틀 10종이 더 열려요: 풍선 키우기 · 신호등 건너기 · 손전등 찾기 · 자석 구슬 · 스프링 점프 · 지연 커서 · 그네 밀기 · 우산 쓰기 · 막대 세우기 · 몸집 바꾸기. 목숨과 난이도 슬라이더로 나만의 게임을 만들어요. (에디터가 있어야 해요)', games: [], store: true });
   if (Array.isArray(window.PUZ_SPARE) && window.PUZ_SPARE.length) REG(window.PUZ_SPARE);
 
   const KIT = () => window.PM_KIT;
