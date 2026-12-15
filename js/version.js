@@ -12,9 +12,9 @@
  * (맨 위 항목의 version은 CODENAME과 같아야 한다). 그다음 scripts/publish.sh "바뀐 점".
  */
 const APP_NAME = 'GAME BOX';
-const VERSION_CODE = 64;
-const CODENAME = 'mg64';
-const BUILD = '1.35';
+const VERSION_CODE = 65;
+const CODENAME = 'mg65';
+const BUILD = '1.36';
 const ERA_HALF_FROM = 50; // 이 버전부터 1.5기 (그 전은 1기 기록으로 접어 둬요)
 /** 베타 기간 표시. 베타 동안 true, 정식(1.0)부터 false. 비교에는 쓰지 않는다(VERSION_CODE 로 비교). */
 const BETA = false;
@@ -31,6 +31,7 @@ const APP_VERSION_LABEL = versionLabel(BUILD, CODENAME, BETA);
  * only(선택) = 특정 플랫폼 버그만 고친 패치: ['android'] · ['pc'] · ['ios'] · ['wedapp'] · ['web'](웹 전부).
  */
 const CHANGELOG = [
+  { code: 65, version: 'mg65', build: '1.36', beta: false, date: '2026-12-15', store: true, notes: ['에디터 확장팩(10코인)에 "자유 제작"이 생겼어요! 조작 · 플레이어 · 오브젝트(모양 · 크기 · 움직임 · 속도 · 등장 빈도)와, 닿을 때 · 누를 때 · 놓칠 때의 점수 · 목숨 변화, 제한 시간 · 목표 점수를 처음부터 끝까지 직접 정해 어떤 게임이든 만들 수 있어요. 피하기 · 받기 · 두더지 · 쫓고 쫓기 · 점프 러너 예시도 있어요. 만든 게임은 코드와 장터로 주고받을 수 있어요'] },
   { code: 64, version: 'mg64', build: '1.35', beta: false, date: '2026-12-15', store: true, mini: true, games: 12, notes: ['새 유료 팩 "물리 실험실 팩" (70코인) — 공중 그네 · 바람 대포 · 미니 핀볼 · 자석 구슬 · 스프링 점프 · 한 방 당구 · 선 그어 굴리기 · 원판 밀치기 · 낙하산 · 위성 궤도 · 구슬 미로 · 막대 세우기 (12종)', '상점에 "에디터 확장팩" (10코인) — 에디터에서 만들 수 있는 게임 틀 10종 추가 (풍선 키우기 · 신호등 건너기 · 손전등 찾기 · 자석 구슬 · 스프링 점프 · 지연 커서 · 그네 밀기 · 우산 쓰기 · 막대 세우기 · 몸집 바꾸기). 에디터가 있어야 써요'] },
   { code: 63, version: 'mg63', build: '1.34', beta: false, date: '2026-12-15', store: true, mini: true, games: 12, notes: ['새 무료 팩 "하루 한 판 팩" — 풍선 키우기 · 설거지 · 신호등 건너기 · 호떡 굽기 · 책 정리 · 비눗방울 · 그림자 맞추기 · 빙판 펭귄 · 손전등 찾기 · 눈치 게임 · 우산 쓰기 · 동전 밀기 (12종)', '장터에서 사기 · 팔기 · 제안 · 내리기를 하면 바로 목록이 새로고침돼요'] },
   { code: 62, version: 'mg62', build: '1.33', beta: false, date: '2026-12-14', store: true, mini: true, games: 12, notes: ['새 유료 팩 "손맛 팩" (70코인) — 빙글빙글 · 곧은 선 · 기억 길 · 뜨겁고 차갑게 · 거울 펜 · 지연 커서 · 몸집 바꾸기 · 구슬 뿌리기 · 포탑 지키기 · 템포 유지 · 사라지는 길 · 그네 밀기 (12종)'] },

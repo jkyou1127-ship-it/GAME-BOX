@@ -68,5 +68,75 @@
       draw() { const c = a.c; c.fillStyle = '#223'; c.fillRect(0, 300, 360, 8); items.forEach((i) => { if (i.gap) { c.fillStyle = '#c75'; c.fillRect(i.x - 14, 120, 28, 150); c.fillRect(i.x - 14, 285, 28, 15); } else { c.fillStyle = '#889'; c.fillRect(i.x - 14, 210, 28, 90); } }); const r = big ? 36 : 12; circ(c, 70, 300 - r, r, big ? '#e84' : '#4cf'); hearts(c, lives); txt(c, `${n}`, 220, 82, '#fff', 15); },
       down() { big = !big; a.beep(big ? 250 : 500, 0.03); } }; } };
 
+
+  /* ───── 자유 제작: 처음부터 끝까지 내가 규칙을 정해 만드는 게임 ───── */
+  const CTL = { x: '좌우로 끌어요 (아래쪽에서)', xy: '손가락을 따라와요 (어디든)', jump: '눌러서 점프해요 (달리기)', none: '플레이어 없음 (오브젝트를 눌러요)' };
+  const MOVE = { fall: '위에서 떨어져요', rise: '아래에서 올라와요', left: '오른쪽에서 달려와요', right: '왼쪽에서 달려가요', bounce: '튕겨 다녀요', chase: '플레이어를 쫓아와요', float: '둥둥 떠다녀요', static: '가만히 있어요' };
+  const ICONS = ['⭐', '🍎', '💣', '👾', '🐭', '🔥', '💎', '🪙', '🐛', '☄️', '🐦', '🧱', '🎈', '🐟', '🍄', '⚡'];
+  const PICONS = ['🙂', '🚀', '🐱', '🛸', '🐸', '⚽', '🦊', '🤖'];
+  const num = (v, lo, hi, d) => { v = Math.round(Number(v)); return v >= lo && v <= hi ? v : d; };
+  const newObj = () => ({ icon: '⭐', size: 3, move: 'fall', speed: 3, rate: 3, max: 5, life: 0, tScore: 0, tLife: 0, tGone: 1, kScore: 0, kLife: 0, kGone: 1, mScore: 0, mLife: 0 });
+  const PRE = {
+    dodge: { name: '피하기', ctl: 'x', psize: 3, picon: '🚀', lives: 3, time: 0, goal: 0, objs: [{ ...newObj(), icon: '☄️', move: 'fall', speed: 3, rate: 3, max: 6, tLife: -1, mScore: 1 }] },
+    catch: { name: '받기', ctl: 'x', psize: 3, picon: '🐱', lives: 3, time: 0, goal: 0, objs: [{ ...newObj(), icon: '🍎', tScore: 1, mLife: -1 }, { ...newObj(), icon: '💣', rate: 1, speed: 3, tLife: -1 }] },
+    whack: { name: '두더지', ctl: 'none', psize: 3, picon: '🙂', lives: 5, time: 30, goal: 0, objs: [{ ...newObj(), icon: '🐭', move: 'static', life: 1.2, max: 3, rate: 4, kScore: 1 }, { ...newObj(), icon: '💣', move: 'static', life: 1.5, max: 1, rate: 1, kLife: -1 }] },
+    chase: { name: '쫓고 쫓기', ctl: 'xy', psize: 3, picon: '🐸', lives: 3, time: 30, goal: 0, objs: [{ ...newObj(), icon: '🪙', move: 'static', max: 3, rate: 4, tScore: 1 }, { ...newObj(), icon: '👾', move: 'chase', speed: 2, max: 2, rate: 1, tLife: -1, tGone: 0 }] },
+    run: { name: '점프 러너', ctl: 'jump', psize: 3, picon: '🦊', lives: 3, time: 0, goal: 0, objs: [{ ...newObj(), icon: '🧱', move: 'left', speed: 3, rate: 3, max: 3, tLife: -1, mScore: 1 }] },
+  };
+  const FREE = {
+    def: () => JSON.parse(JSON.stringify(PRE.dodge)),
+    clean(o) { o = o && typeof o === 'object' ? o : {}; const objs = (Array.isArray(o.objs) ? o.objs : []).slice(0, 6).map((d) => { d = d || {}; return { icon: String(d.icon || '⭐').slice(0, 4), size: num(d.size, 1, 5, 3), move: MOVE[d.move] ? d.move : 'fall', speed: num(d.speed, 1, 5, 3), rate: num(d.rate, 1, 5, 3), max: num(d.max, 1, 10, 5), life: Math.max(0, Math.min(30, Number(d.life) || 0)), tScore: num(d.tScore, -99, 99, 0), tLife: num(d.tLife, -3, 3, 0), tGone: d.tGone ? 1 : 0, kScore: num(d.kScore, -99, 99, 0), kLife: num(d.kLife, -3, 3, 0), kGone: d.kGone ? 1 : 0, mScore: num(d.mScore, -99, 99, 0), mLife: num(d.mLife, -3, 3, 0) }; }); if (!objs.length) objs.push(newObj()); return { name: String(o.name || '자유 게임').slice(0, 20), ctl: CTL[o.ctl] ? o.ctl : 'x', psize: num(o.psize, 1, 5, 3), picon: String(o.picon || '🙂').slice(0, 4), lives: num(o.lives, 1, 9, 3), time: num(o.time, 0, 180, 0), goal: num(o.goal, 0, 999, 0), objs }; },
+    goals: (s) => (s.goal > 0 ? [Math.max(1, Math.round(s.goal * 0.4)), Math.max(2, Math.round(s.goal * 0.7)), s.goal] : [10, 25, 50]),
+    ends: (s) => s.time > 0 || s.goal > 0 || s.objs.some((d) => d.tLife < 0 || d.kLife < 0 || d.mLife < 0),
+    html(g, esc, maker) {
+      const s = g.spec; const sel = (k, map, v, oi) => `<select data-fk="${k}"${oi === undefined ? '' : ` data-fo="${oi}"`}>${Object.entries(map).map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
+      const nin = (k, v, lo, hi, oi, step) => `<input type="number" data-fk="${k}"${oi === undefined ? '' : ` data-fo="${oi}"`} min="${lo}" max="${hi}"${step ? ` step="${step}"` : ''} value="${v}" style="width:60px">`;
+      const isel = (k, list, v, oi) => `<select data-fk="${k}"${oi === undefined ? '' : ` data-fo="${oi}"`}>${list.map((i) => `<option${i === v ? ' selected' : ''}>${i}</option>`).join('')}</select>`;
+      const objs = s.objs.map((d, i) => `<div class="ed-item" style="display:block"><b>오브젝트 ${i + 1}</b> <button class="btn sm ghost" data-ed="f-del" data-i="${i}">삭제</button>
+        <div class="ed-bar"><label>모양 ${isel('icon', ICONS, d.icon, i)}</label><label>크기 ${nin('size', d.size, 1, 5, i)}</label><label>움직임 ${sel('move', MOVE, d.move, i)}</label><label>속도 ${nin('speed', d.speed, 1, 5, i)}</label><label>자주 나옴 ${nin('rate', d.rate, 1, 5, i)}</label><label>동시에 ${nin('max', d.max, 1, 10, i)}개</label><label>사라지는 시간(초, 0=안 사라짐) ${nin('life', d.life, 0, 30, i, 0.1)}</label></div>
+        <div class="ed-bar"><span>플레이어가 <b>닿으면</b></span><label>점수 ${nin('tScore', d.tScore, -99, 99, i)}</label><label>목숨 ${nin('tLife', d.tLife, -3, 3, i)}</label><label><input type="checkbox" data-fk="tGone" data-fo="${i}"${d.tGone ? ' checked' : ''}> 사라짐</label></div>
+        <div class="ed-bar"><span>손가락으로 <b>누르면</b></span><label>점수 ${nin('kScore', d.kScore, -99, 99, i)}</label><label>목숨 ${nin('kLife', d.kLife, -3, 3, i)}</label><label><input type="checkbox" data-fk="kGone" data-fo="${i}"${d.kGone ? ' checked' : ''}> 사라짐</label></div>
+        <div class="ed-bar"><span>그냥 <b>놓치면</b> (화면 밖 · 시간 끝)</span><label>점수 ${nin('mScore', d.mScore, -99, 99, i)}</label><label>목숨 ${nin('mLife', d.mLife, -3, 3, i)}</label></div></div>`).join('');
+      return `<div class="md-head"><b>🧩 자유 제작</b><button class="btn sm ghost" data-ed="close">✕ 닫기</button></div><div class="md-body">
+        <p class="muted small">규칙을 직접 정해서 처음부터 끝까지 만들어요. 아래 예시를 눌러 시작해도 되고, 처음부터 바꿔도 돼요. 목숨이 줄거나(−), 시간이 끝나거나, 목표 점수를 채우면 게임이 끝나요.</p>
+        <div class="ed-bar">${Object.entries(PRE).map(([k, v]) => `<button class="btn sm" data-ed="f-pre" data-k="${k}">예시: ${v.name}</button>`).join(' ')}</div>
+        <div class="ed-bar"><label>게임 이름 <input id="edName" maxlength="20" value="${esc(g.name)}"></label><label>제작자 <input id="edAuthor" maxlength="12" value="${esc(g.author || maker)}" style="width:100px"></label></div>
+        <div class="ed-bar"><label>조작 ${sel('ctl', CTL, s.ctl)}</label><label>플레이어 ${isel('picon', PICONS, s.picon)}</label><label>크기 ${nin('psize', s.psize, 1, 5)}</label><label>목숨 ${nin('lives', s.lives, 1, 9)}</label><label>제한 시간(초, 0=없음) ${nin('time', s.time, 0, 180)}</label><label>목표 점수(0=없음) ${nin('goal', s.goal, 0, 999)}</label></div>
+        <h4 class="sub">오브젝트 (최대 6개)</h4>${objs}
+        <div class="ed-actions"><button class="btn" data-ed="f-add">+ 오브젝트 추가</button><button class="btn" data-ed="test">시험 플레이</button><button class="btn primary" data-ed="save">저장</button></div></div>`;
+    },
+    read(g, root) {
+      const s = g.spec; root.querySelectorAll('[data-fk]').forEach((el) => { const k = el.dataset.fk; const t = el.dataset.fo === undefined ? s : s.objs[Number(el.dataset.fo)]; if (!t) return; if (el.type === 'checkbox') t[k] = el.checked ? 1 : 0; else if (el.tagName === 'SELECT') t[k] = el.value; else if (el.value !== '') t[k] = Number(el.value); });
+    },
+    act(g, a, d) {
+      const s = g.spec;
+      if (a === 'f-add') { if (s.objs.length < 6) s.objs.push(newObj()); }
+      else if (a === 'f-del') { if (s.objs.length > 1) s.objs.splice(Number(d.i), 1); }
+      else if (a === 'f-pre') { const p = JSON.parse(JSON.stringify(PRE[d.k])); g.spec = p; g.name = g.name && g.name !== '자유 제작' ? g.name : p.name; }
+    },
+    mk: (s) => (a) => {
+      const W = a.W; const H = a.H; const pr = 8 + s.psize * 3; const has = s.ctl !== 'none'; let px = s.ctl === 'jump' ? 80 : W / 2; let py = s.ctl === 'xy' ? 300 : 430; let pvy = 0; let tx = px; let ty = py; let objs = []; const timers = s.objs.map(() => 0.4); let score = 0; let lives = s.lives; let tl = s.time; let t = 0;
+      const apply = (sc, li) => { if (sc) { score += sc; a.set(Math.max(0, score)); } if (li) { lives = Math.min(9, lives + li); } if (sc > 0 || li > 0) a.beep(700, 0.04); else if (sc < 0 || li < 0) a.beep(150, 0.08); if (lives <= 0) { a.end(); return; } if (s.goal > 0 && score >= s.goal) a.end(); };
+      const spawn = (i) => { const d = s.objs[i]; const r = 6 + d.size * 5; const v = 40 + d.speed * 40; const o = { i, r, x: 0, y: 0, vx: 0, vy: 0, age: 0, cd: 0, w: 0 }; const jump = s.ctl === 'jump';
+        if (d.move === 'fall') { o.x = rr(r, W - r); o.y = 100 - r; o.vy = v; } else if (d.move === 'rise') { o.x = rr(r, W - r); o.y = H + r; o.vy = -v; } else if (d.move === 'left' || d.move === 'right') { o.x = d.move === 'left' ? W + r : -r; o.y = jump ? 440 - r - (Math.random() < 0.3 ? 55 : 0) : rr(120, 440); o.vx = (d.move === 'left' ? -1 : 1) * v; } else if (d.move === 'chase') { const side = Math.random() < 0.5; o.x = side ? -r : W + r; o.y = rr(110, 440); } else { let k = 0; do { o.x = rr(r + 10, W - r - 10); o.y = rr(110 + r, 440 - r); k++; } while (has && k < 20 && d2(o.x, o.y, px, py) < 100 * 100); if (d.move === 'bounce') { const an = rr(0, 6.28); o.vx = Math.cos(an) * v; o.vy = Math.sin(an) * v; } }
+        objs.push(o); };
+      const miss = (o) => { const d = s.objs[o.i]; if (d.mScore || d.mLife) apply(d.mScore, d.mLife); };
+      return {
+        update(dt) { t += dt; if (tl > 0) { tl -= dt; if (tl <= 0) { a.end(); return; } }
+          if (has) { if (s.ctl === 'jump') { pvy += 1500 * dt; py += pvy * dt; if (py >= 430) { py = 430; pvy = 0; } } else { px += (tx - px) * Math.min(1, dt * 14); if (s.ctl === 'xy') py += (ty - py) * Math.min(1, dt * 14); } px = cl(px, pr, W - pr); py = cl(py, 100 + pr, 440); }
+          s.objs.forEach((d, i) => { timers[i] -= dt; if (timers[i] <= 0) { timers[i] = (2.2 - d.rate * 0.4) * rr(0.6, 1.2); if (objs.filter((o) => o.i === i).length < d.max) spawn(i); } });
+          const keep = []; for (const o of objs) { const d = s.objs[o.i]; o.age += dt; o.cd -= dt; const v = 40 + d.speed * 40;
+            if (d.move === 'chase' && has) { const dx = px - o.x; const dy = py - o.y; const l = Math.hypot(dx, dy) || 1; o.x += dx / l * v * 0.7 * dt; o.y += dy / l * v * 0.7 * dt; } else if (d.move === 'float') { o.w -= dt; if (o.w <= 0) { const an = rr(0, 6.28); o.vx = Math.cos(an) * v * 0.6; o.vy = Math.sin(an) * v * 0.6; o.w = rr(0.6, 1.4); } o.x += o.vx * dt; o.y += o.vy * dt; if (o.x < o.r || o.x > W - o.r) { o.vx = -o.vx; o.x = cl(o.x, o.r, W - o.r); } if (o.y < 100 + o.r || o.y > 440 - o.r) { o.vy = -o.vy; o.y = cl(o.y, 100 + o.r, 440 - o.r); } } else if (d.move === 'bounce') { o.x += o.vx * dt; o.y += o.vy * dt; if (o.x < o.r || o.x > W - o.r) { o.vx = -o.vx; o.x = cl(o.x, o.r, W - o.r); } if (o.y < 100 + o.r || o.y > 440 - o.r) { o.vy = -o.vy; o.y = cl(o.y, 100 + o.r, 440 - o.r); } } else { o.x += o.vx * dt; o.y += o.vy * dt; }
+            if (d.life > 0 && o.age > d.life) { miss(o); if (lives <= 0) return; continue; }
+            if ((d.move === 'fall' || d.move === 'rise' || d.move === 'left' || d.move === 'right') && (o.y > H + 40 || o.y < 60 || o.x < -50 || o.x > W + 50)) { miss(o); if (lives <= 0) return; continue; }
+            if (has && o.cd <= 0 && d2(o.x, o.y, px, py) < (o.r + pr * 0.8) ** 2) { if (d.tScore || d.tLife) apply(d.tScore, d.tLife); if (lives <= 0) return; if (d.tGone) continue; o.cd = 0.7; }
+            keep.push(o); } objs = keep; },
+        draw() { const c = a.c; c.textAlign = 'center'; if (s.ctl === 'jump') { c.fillStyle = '#334'; c.fillRect(0, 440, W, 4); } objs.forEach((o) => { c.font = `${o.r * 1.9}px sans-serif`; c.fillText(s.objs[o.i].icon, o.x, o.y + o.r * 0.65); }); if (has) { c.font = `${pr * 1.9}px sans-serif`; c.fillText(s.picon, px, py + pr * 0.65); } c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '15px sans-serif'; c.fillText(`${'♥'.repeat(Math.max(0, lives))}  ${Math.max(0, score)}점${s.goal > 0 ? ' / ' + s.goal : ''}${tl > 0 ? '  ⏱' + Math.ceil(tl) : ''}`, 14, 84); },
+        down(pt) { for (let k = objs.length - 1; k >= 0; k--) { const o = objs[k]; const d = s.objs[o.i]; if ((d.kScore || d.kLife) && d2(o.x, o.y, pt.x, pt.y) < (o.r + 12) ** 2) { apply(d.kScore, d.kLife); if (d.kGone) objs.splice(k, 1); return; } } if (s.ctl === 'jump') { if (py >= 429) pvy = -600; } else { tx = pt.x; ty = pt.y; } },
+        move(pt) { if (s.ctl === 'x' || s.ctl === 'xy') { tx = pt.x; ty = pt.y; } } };
+    },
+  };
+  X.free = { name: '자유 제작', icon: '🧩', desc: '규칙을 직접 정해 처음부터 끝까지 만들어요. 오브젝트를 놓고, 닿거나 누를 때 점수와 목숨이 어떻게 변할지 정해요.', p: [], goals: () => [10, 25, 50], mk: () => () => ({}) };
+  window.EDITOR_FREE = FREE;
   window.EDITOR_X = X;
 })();
